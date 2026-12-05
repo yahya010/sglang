@@ -38,14 +38,16 @@ class HiDraftConfig(msgspec.Struct, frozen=True):
             -1 auto-selects the middle full-attention layer of the target.
         offload: Keep full draft KV off GPU in a dynamically page-pooled pinned
             host store when using a bounded GPU draft ring.
-        host_memory_gb: Capacity cap (GiB) of the dynamically page-pooled pinned
-            host draft KV store per TP rank.
+        host_memory_gb: Pinned host draft KV pool per TP rank (GiB). 0 sizes it
+            to the target KV pool's token capacity plus 25% for the prefix
+            cache, capped at a quarter of available host RAM per rank.
         stage_slots: Per-active-long-request GPU LRU staging slots (pages).
             Must be >= 2 * max_picked_pages so the previous pick is never
             evicted while still read.
         stage_memory_mb: Total GPU staging pool budget (MiB) shared across
-            active long-context requests (0 = size for up to 16 active long
-            requests, bounded by max_running_requests).
+            active long-context requests (0 = room for 32 concurrent long
+            requests, bounded by max_running_requests). Long requests beyond
+            it fall back to the native window.
         overlap: Run target query keep, page scan, selection, and host->stage
             fetch on a side stream overlapped with the remaining target layers
             inside the verify CUDA graph.
@@ -65,7 +67,7 @@ class HiDraftConfig(msgspec.Struct, frozen=True):
     recent: int = 512
     pick_layer: int = -1
     offload: bool = True
-    host_memory_gb: float = 8.0
+    host_memory_gb: float = 0.0
     stage_slots: int = 48
     stage_memory_mb: int = 0
     overlap: bool = True
@@ -138,9 +140,9 @@ def validate_hidraft_config(cfg: HiDraftConfig) -> None:
                 f"hidraft far budget ({far} = budget - recent) exceeds max "
                 f"{HIDRAFT_PAGE_SIZE * HIDRAFT_MAX_PICKED_PAGES}"
             )
-    if cfg.host_memory_gb <= 0:
+    if cfg.host_memory_gb < 0:
         raise ValueError(
-            f"hidraft host_memory_gb must be > 0, got {cfg.host_memory_gb}"
+            f"hidraft host_memory_gb must be >= 0, got {cfg.host_memory_gb}"
         )
     if cfg.stage_slots < 2 * HIDRAFT_MAX_PICKED_PAGES:
         raise ValueError(

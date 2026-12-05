@@ -1351,13 +1351,13 @@ def _resolve_hidraft(server_args: ServerArgs) -> None:
 
     logger.info(
         "HiDraft enabled: algo=%s, budget=%s, recent=%d, pick_layer=%d, "
-        "offload=%s (host_memory_gb=%.1f), compact_rope=%s, overlap=%s",
+        "offload=%s (host_memory_gb=%s), compact_rope=%s, overlap=%s",
         cfg.speculative_algorithm,
         "auto" if hcfg.budget == 0 else hcfg.budget,
         hcfg.recent,
         hcfg.pick_layer,
         hcfg.offload,
-        hcfg.host_memory_gb,
+        hcfg.host_memory_gb or "auto",
         hcfg.compact_rope,
         hcfg.overlap,
     )

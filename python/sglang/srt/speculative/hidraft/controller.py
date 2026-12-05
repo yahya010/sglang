@@ -28,7 +28,7 @@ from sglang.kernels.ops.speculative.hidraft.mtp_rows import build_sparse_indices
 from sglang.srt.layers.logits_processor import LogitsProcessor
 from sglang.srt.layers.radix_attention import AttentionType, RadixAttention
 from sglang.srt.mem_cache.memory_pool import KVWriteLoc
-from sglang.srt.runtime_context import get_spec
+from sglang.srt.runtime_context import get_parallel, get_spec
 from sglang.srt.speculative.hidraft.config import (
     HIDRAFT_DEFAULT_BUDGET,
     HIDRAFT_MAX_PICKED_PAGES,
@@ -186,6 +186,8 @@ class HiDraftController:
                 rpr=int(self.ring.rows_per_req),
                 sink=int(self.ring.sink_rows),
                 min_pos=min_pos,
+                target_tokens=int(target_model_runner.max_total_num_tokens),
+                tp_size=int(get_parallel().tp_size),
             )
             self.sink = int(self.ring.sink_rows)
             self.rpr = int(self.ring.rows_per_req)
