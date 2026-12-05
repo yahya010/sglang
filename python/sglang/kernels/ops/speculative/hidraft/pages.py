@@ -571,6 +571,86 @@ def pooled_host_copy_from_ring(
     )
 
 
+@triton.jit(do_not_specialize=["s_hpt", "r", "floor", "p0", "rpr", "sink", "h_cap"])
+def _fill_ring_from_host_kernel(
+    RK_PTRS,
+    RV_PTRS,
+    HOST,
+    HPT,
+    srk_r,
+    srv_r,
+    s_hpt,
+    r,
+    floor,
+    p0,
+    rpr,
+    sink,
+    h_cap,
+    L: tl.constexpr,
+    ROW: tl.constexpr,
+    ROW_PAD: tl.constexpr,
+):
+    """Grid (num_positions, L). Copy host pages back into slot ``r``'s ring rows."""
+    pos = p0.to(tl.int64) + tl.program_id(0)
+    li = tl.program_id(1)
+    hp = tl.load(HPT + r.to(tl.int64) * s_hpt + pos // 64).to(tl.int64)
+    if (hp >= 0) & (hp < h_cap):
+        ring_row = sink.to(tl.int64) + r.to(tl.int64) * rpr + (pos - floor) % rpr
+        base = ((hp * L + li) * 2 * 64 + pos % 64) * ROW
+        o = tl.arange(0, ROW_PAD)
+        m = o < ROW
+        rk = tl.load(RK_PTRS + li).to(tl.pointer_type(HOST.dtype.element_ty))
+        rv = tl.load(RV_PTRS + li).to(tl.pointer_type(HOST.dtype.element_ty))
+        tl.store(rk + ring_row * srk_r + o, tl.load(HOST + base + o, mask=m), mask=m)
+        tl.store(
+            rv + ring_row * srv_r + o,
+            tl.load(HOST + base + 64 * ROW + o, mask=m),
+            mask=m,
+        )
+
+
+def fill_ring_from_host(
+    ring_k_ptrs: torch.Tensor,
+    ring_v_ptrs: torch.Tensor,
+    srk_r: int,
+    srv_r: int,
+    host_dev: torch.Tensor,
+    host_page_table: torch.Tensor,
+    req_slot: int,
+    floor: int,
+    p0: int,
+    p1: int,
+    *,
+    rpr: int,
+    sink: int,
+) -> None:
+    """Restore positions ``[p0, p1)`` of slot ``req_slot`` from host pages into its
+    ring, whose rows are relative to ``floor``."""
+    if p1 <= p0:
+        return
+    h_cap, L, _, _, KVH, D = host_dev.shape
+    row = KVH * D
+    _fill_ring_from_host_kernel[(p1 - p0, L)](
+        ring_k_ptrs,
+        ring_v_ptrs,
+        host_dev,
+        host_page_table,
+        srk_r,
+        srv_r,
+        host_page_table.stride(0),
+        req_slot,
+        floor,
+        p0,
+        rpr,
+        sink,
+        h_cap,
+        L=L,
+        ROW=row,
+        ROW_PAD=triton.next_power_of_2(row),
+        num_warps=4,
+    )
+
+
 @dataclass
 class PooledPageCache:
     """Shared GPU staging cache for up to ``G`` active long-context requests."""

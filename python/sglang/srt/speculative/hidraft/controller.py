@@ -205,9 +205,13 @@ class HiDraftController:
             min_pos=min_pos,
             is_tree=self._eagle_topk > 1,
             on_pick_selected=_on_pick if self.tier is not None else None,
-            on_slot_reset=self.tier.release_slot if self.tier is not None else None,
+            on_slot_reset=self._release_slot if self.tier is not None else None,
         )
         self.sel = self.scorer.sel
+        # Live (or finished, not yet retired) ring requests by slot.
+        self._slot_req: dict[int, object] = {}
+        if self.tier is not None:
+            self.ring.restore_floors = self._restore_floors
 
         # Sparse-index MTP helpers.
         self._sparse_width = 0
@@ -226,7 +230,6 @@ class HiDraftController:
 
         # Active prefill slot mapping (used during DFlash context KV materialization).
         self._prefill_slot: Optional[torch.Tensor] = None
-        self._tier_floor_gen: list[int] = [-1] * int(R)
 
         # Bind target & draft hooks.
         _bind_target_hooks(target_model_runner, self.scorer, self)
@@ -386,14 +389,6 @@ class HiDraftController:
         if self.tier is None:
             return
         slots = [req.kv.req_pool_idx for req in batch.reqs]
-        self.scorer.sync_generations(slots)
-        self.tier.reclaim(self.tmr.req_to_token_pool.free_slots)
-        for req, pref in zip(batch.reqs, batch.prefix_lens):
-            r = req.kv.req_pool_idx
-            g = int(self.scorer.req_generation[r])
-            if self._tier_floor_gen[r] != g:
-                self._tier_floor_gen[r] = g
-                self.tier.set_min_pos(r, int(pref))
         self.tier.ensure_pages_for_prefill(slots, batch.prefix_lens, batch.extend_lens)
         rpi = batch.req_pool_indices.to(torch.int32)
         self._prefill_slot = torch.repeat_interleave(
@@ -418,6 +413,39 @@ class HiDraftController:
             for req in batch.reqs
         ]
         self.tier.ensure_pages_for_decode(slots, upper_lens)
+
+    # ---- Ring floors and the draft prefix cache -------------------------------------
+
+    def _restore_floors(self, reqs, prefix_lens: list[int]) -> list[int]:
+        """``DFlashDraftKVRing.record_floors`` hook for freshly placed requests:
+        restore a radix-cached prefix's draft KV from the host prefix cache and
+        floor the ring at 0, else at the prefix length."""
+        slots = [req.kv.req_pool_idx for req in reqs]
+        self.scorer.sync_generations(slots)  # Retires the slots' previous requests.
+        free = set(self.tmr.req_to_token_pool.free_slots)
+        for r in [r for r in self._slot_req if r in free]:
+            self._release_slot(r)
+        floors = []
+        for req, r, prefix_len in zip(reqs, slots, prefix_lens):
+            floor = int(prefix_len)
+            if self.cfg.prefix_cache and floor > 0:
+                tokens = (req.origin_input_ids + req.output_ids)[:floor]
+                floor = self.tier.restore(r, tokens, floor)
+            self.tier.set_min_pos(r, floor)
+            self._slot_req[r] = req
+            floors.append(floor)
+        return floors
+
+    def _release_slot(self, r: int) -> None:
+        """A slot's request finished (or its slot was reused): cache its draft
+        pages, then free its tier resources."""
+        req = self._slot_req.pop(r, None)
+        if req is not None and self.cfg.prefix_cache:
+            # Committed positions have target KV, hence draft KV (written in the
+            # same prefill / verify step, earlier on the stream).
+            ids = req.origin_input_ids + req.output_ids
+            self.tier.retire(r, ids, min(req.kv.kv_committed_len, len(ids)))
+        self.tier.release_slot(r)
 
     def on_draft_ctx_kv(
         self,

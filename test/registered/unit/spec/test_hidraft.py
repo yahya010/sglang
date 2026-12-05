@@ -706,12 +706,72 @@ def test_tier_incremental_alloc_and_reclaim():
         tier.host_page_table[1, hi:] == -1
     ).all()
     assert tier.stats()["stage_groups_used"] == 1
-    tier.reclaim(free_slots=[0, 2, 3])  # slot 1 still running
-    assert tier.stats()["host_pages_used"] == hi
-    tier.reclaim(free_slots=[0, 1, 2, 3])  # slot 1 finished
+    tier.release_slot(1)
     st = tier.stats()
     assert st["host_pages_used"] == 0 and st["stage_groups_used"] == 0
     assert (tier.host_page_table[1] == -1).all()
+
+
+def test_tier_prefix_cache_retire_and_restore():
+    """A finished request's draft pages are cached by token prefix; a prefix hit
+    maps them back (copying the partial last page) and refills the ring."""
+    torch.manual_seed(5)
+    dev = "cuda"
+    R, CTX, L, KVH, D, rpr, sink = 4, 8192, 2, 2, 64, 2176, 64
+    ring_k = [
+        torch.randn(sink + R * rpr, KVH, D, dtype=torch.bfloat16, device=dev)
+        for _ in range(L)
+    ]
+    ring_v = [torch.randn_like(ring_k[0]) for _ in range(L)]
+    cfg = HiDraftConfig(budget=2047, recent=512, host_memory_gb=0.01)
+    tier = DraftPageTier(
+        cfg=cfg,
+        max_reqs=R,
+        max_ctx=CTX,
+        num_layers=L,
+        num_kv_heads=KVH,
+        head_dim=D,
+        dtype=torch.bfloat16,
+        device=dev,
+        budget=2047,
+        ring_k=ring_k,
+        ring_v=ring_v,
+        rpr=rpr,
+        sink=sink,
+        min_pos=torch.zeros(R, dtype=torch.int32, device=dev),
+    )
+    tokens = list(range(1000))
+    # Short request in slot 1 (draft KV only in its ring) finishes.
+    tier.set_min_pos(1, 0)
+    tier.retire(1, tokens, 999)
+    tier.release_slot(1)
+    assert tier.stats()["host_pages_cached"] == 16
+
+    # Prefix hit of 900 tokens in slot 2: 14 shared pages + a private copy of page 14.
+    assert tier.restore(2, tokens[:900], 900) == 0
+    cached = [int(tier.host_page_table[2, j]) for j in range(15)]
+    assert all(tier._ref[hp] == 2 for hp in cached[:14])
+    assert tier._ref[cached[14]] == 1 and cached[14] not in tier._cached
+    torch.cuda.synchronize()
+    pos = torch.arange(900, device=dev)
+    for li in range(L):
+        assert torch.equal(
+            ring_k[li][sink + 2 * rpr + pos], ring_k[li][sink + rpr + pos]
+        )
+        assert torch.equal(
+            ring_v[li][sink + 2 * rpr + pos], ring_v[li][sink + rpr + pos]
+        )
+
+    # A different prefix misses; a sub-page prefix restores from a partial match.
+    assert tier.restore(3, tokens[:500] + [-1] * 400, 900) == 900
+    assert tier.restore(3, tokens[:40], 40) == 0
+    tier.release_slot(3)
+
+    # Releasing slot 2 keeps the cache; pool pressure evicts idle cached pages.
+    tier.release_slot(2)
+    assert tier.stats()["host_pages_cached"] == 16
+    assert tier._take(tier.host_cap) is not None
+    assert tier.stats()["host_pages_cached"] == 0
 
 
 @pytest.mark.parametrize("page_size", [1, 16])

@@ -4,16 +4,21 @@ Short-context requests (length <= spill_threshold) allocate zero host pages,
 zero GPU staging slots, and perform zero PCIe writes. Long-context requests
 allocate 64-token pages on demand from a fixed host-memory budget and share a
 bounded pool of GPU staging groups. A request owns one contiguous logical page
-range ``[lo, hi)``, so per-step allocation is O(new pages). Resources return to
-the free-lists when the slot is reused (new req_generation) or reclaimed after
-the request finishes (``reclaim``).
+range ``[lo, hi)``, so per-step allocation is O(new pages).
+
+Host pages are reference counted. When a request finishes (``retire``), its
+pages stay in the pool keyed by their token prefix; a later request whose radix
+prefix hit covers them maps them back and refills its GPU ring (``restore``)
+instead of losing the cached prefix's draft KV. Cached pages are evicted LRU
+when the pool runs short.
 """
 
 from __future__ import annotations
 
 import logging
 import time
-from typing import Optional
+from collections import OrderedDict
+from typing import Optional, Sequence
 
 import torch
 
@@ -22,6 +27,7 @@ from sglang.kernels.ops.speculative.hidraft.pages import (
     PAGE_SIZE,
     PooledPageCache,
     alloc_host_pool,
+    fill_ring_from_host,
     pooled_host_copy_from_ring,
     pooled_host_write,
     spill_ring_to_host,
@@ -127,6 +133,13 @@ class DraftPageTier:
         self._req_phys: list[list[int]] = [[] for _ in range(self.R)]
         self._req_group: list[int] = [-1] * self.R
         self._warned_saturation = False
+        # Host page refcounts: one per slot mapping the page, plus one if cached.
+        self._ref: list[int] = [0] * self.host_cap
+        # Prefix cache: parent prefix hash -> {page tokens: host page}; a full page's
+        # child prefix hash is hash((parent, tokens)). Partial pages (fewer than 64
+        # valid rows) are leaves.
+        self._children: dict[int, dict[tuple, int]] = {}
+        self._cached: OrderedDict[int, tuple[int, tuple]] = OrderedDict()  # LRU
         self._req_min_pos_cpu: list[int] = [0] * self.R
         row_elems = self.KVH * self.D
         rk_flat = [rk.reshape(-1, row_elems) for rk in self.ring_k]
@@ -156,13 +169,11 @@ class DraftPageTier:
     def active_long_requests(self) -> int:
         return self.num_groups - len(self._free_groups)
 
-    def _owns(self, r: int) -> bool:
-        return self._req_hi[r] > self._req_lo[r] or self._req_group[r] >= 0
-
     def release_slot(self, r: int) -> None:
-        """Return all host pages and GPU stage group owned by slot ``r``."""
+        """Drop slot ``r``'s page mappings and GPU stage group."""
+        for hp in self._req_phys[r]:
+            self._unref(hp)
         if self._req_phys[r]:
-            self._free_host.extend(self._req_phys[r])
             self._req_phys[r] = []
             self.host_page_table[r, self._req_lo[r] : self._req_hi[r]].fill_(-1)
         self._req_lo[r] = self._req_hi[r] = 0
@@ -174,18 +185,120 @@ class DraftPageTier:
             self._free_groups.append(g)
         self._req_min_pos_cpu[r] = 0
 
-    def reclaim(self, free_slots) -> None:
-        """Release resources still held by finished requests (slots in ``free_slots``)."""
-        owners = [r for r in range(self.R) if self._owns(r)]
-        if not owners:
-            return
-        free = set(free_slots)
-        for r in owners:
-            if r in free:
-                self.release_slot(r)
-
     def set_min_pos(self, r: int, min_pos: int) -> None:
         self._req_min_pos_cpu[r] = int(min_pos)
+
+    # ---- prefix cache -----------------------------------------------------------
+
+    def restore(self, r: int, tokens: Sequence[int], prefix_len: int) -> int:
+        """Map cached draft pages covering ``tokens[:prefix_len]`` into slot ``r``
+        and refill its ring. Returns the slot's floor: 0 on success, else
+        ``prefix_len`` (the cached prefix has no draft KV)."""
+        if prefix_len <= 0:
+            return prefix_len
+        shared, parent = [], 0
+        for start in range(0, prefix_len, PAGE_SIZE):
+            need = tuple(tokens[start : min(start + PAGE_SIZE, prefix_len)])
+            hp = self._lookup(parent, need)
+            if hp is None:
+                return prefix_len
+            shared.append(hp)
+            parent = hash((parent, need))
+        for hp in shared:  # Pin before _take can evict.
+            self._ref[hp] += 1
+        phys = shared
+        if prefix_len % PAGE_SIZE:
+            # The last page is only partly shared: copy it, the request extends it.
+            own = self._take(1)
+            if own is None:
+                for hp in shared:
+                    self._unref(hp)
+                return prefix_len
+            self.host_dev[own[0]].copy_(self.host_dev[shared[-1]])
+            self._ref[own[0]] = 1
+            self._unref(shared[-1])
+            phys = shared[:-1] + own
+        self._req_phys[r] = phys
+        self._req_lo[r], self._req_hi[r] = 0, len(phys)
+        self.host_page_table[r, : len(phys)].copy_(
+            torch.tensor(phys, dtype=torch.int32), non_blocking=True
+        )
+        fill_ring_from_host(
+            self._ring_k_ptrs,
+            self._ring_v_ptrs,
+            self._ring_k_stride,
+            self._ring_v_stride,
+            self.host_dev,
+            self.host_page_table,
+            r,
+            0,
+            max(0, prefix_len - self.rpr),
+            prefix_len,
+            rpr=self.rpr,
+            sink=self.sink,
+        )
+        return 0
+
+    def retire(self, r: int, tokens: Sequence[int], valid_len: int) -> None:
+        """Keep the draft KV of a finished request's first ``valid_len`` positions
+        as cached pages (only when its draft KV starts at position 0)."""
+        if self._req_min_pos_cpu[r] != 0 or valid_len <= 0:
+            return
+        n_pages = -(-valid_len // PAGE_SIZE)
+        if not self._req_phys[r]:
+            # Short request: its draft KV is only in the GPU ring.
+            if valid_len > self.rpr or self._alloc_pages(r, 0, n_pages)[1] == 0:
+                return
+            self._spill(r, 0, 0, n_pages)
+        n_pages = min(n_pages, self._req_hi[r])
+        parent = 0
+        for j, hp in enumerate(self._req_phys[r][:n_pages]):
+            start = j * PAGE_SIZE
+            page = tuple(tokens[start : min(start + PAGE_SIZE, valid_len)])
+            kids = self._children.setdefault(parent, {})
+            if hp not in self._cached and page not in kids:
+                kids[page] = hp
+                self._cached[hp] = (parent, page)
+                self._ref[hp] += 1
+            parent = hash((parent, page))
+
+    def _lookup(self, parent: int, need: tuple) -> Optional[int]:
+        kids = self._children.get(parent)
+        if not kids:
+            return None
+        hp = kids.get(need)
+        if hp is None and len(need) < PAGE_SIZE:
+            n = len(need)
+            hp = next((h for t, h in kids.items() if t[:n] == need), None)
+        if hp is not None:
+            self._cached.move_to_end(hp)
+        return hp
+
+    def _unref(self, hp: int) -> None:
+        self._ref[hp] -= 1
+        if self._ref[hp] == 0:
+            self._free_host.append(hp)
+
+    def _take(self, n: int) -> Optional[list[int]]:
+        """Pop ``n`` free host pages, evicting idle cached pages (LRU) if needed."""
+        if n > len(self._free_host):
+            for hp in list(self._cached):
+                if len(self._free_host) >= n:
+                    break
+                if self._ref[hp] == 1:  # Only the cache holds it.
+                    parent, page = self._cached.pop(hp)
+                    kids = self._children[parent]
+                    del kids[page]
+                    if not kids:
+                        del self._children[parent]
+                    self._unref(hp)
+        if n > len(self._free_host):
+            return None
+        out = self._free_host[-n:]
+        del self._free_host[-n:]
+        return out
+
+    # ---- per-step allocation ----------------------------------------------------
 
     def ensure_pages_for_prefill(
         self,
@@ -193,55 +306,59 @@ class DraftPageTier:
         prefix_lens: list[int],
         extend_lens: list[int],
     ) -> None:
-        """Allocate host pages + stage group only for requests crossing spill_threshold."""
+        """Map host pages for long (or restored) requests before the prefill writes."""
         for r, pref, ext in zip(slots, prefix_lens, extend_lens):
-            min_pos = self._req_min_pos_cpu[r]
             end_len = int(pref) + int(ext)
-            if (end_len - min_pos) <= self.spill_threshold and not self._req_phys[r]:
-                continue
-            self._ensure_stage_group(r)
-            end_page = min(self.P_MAX, -(-end_len // PAGE_SIZE))
-            self._alloc_pages(r, min_pos // PAGE_SIZE, end_page)
+            self._grow(r, end_len, -(-end_len // PAGE_SIZE), int(pref))
 
     def ensure_pages_for_decode(
         self,
         slots: list[int],
         upper_seq_lens: list[int],
     ) -> None:
-        """Ensure host pages exist for long decode requests; lazily spill short->long transitions."""
+        """Map host pages for long decode requests; lazily spill short->long transitions."""
         for r, ulen in zip(slots, upper_seq_lens):
             ulen = int(ulen)
-            min_pos = self._req_min_pos_cpu[r]
-            was_short = not self._req_phys[r]
-            if was_short and (ulen - min_pos) <= self.spill_threshold:
-                continue
-            end_page = min(self.P_MAX, -(-ulen // PAGE_SIZE) + 1)
+            end_page = -(-ulen // PAGE_SIZE) + 1
             if (
-                not was_short
+                self._req_phys[r]
                 and end_page <= self._req_hi[r]
-                and self._req_group[r] >= 0
+                and (self._req_group[r] >= 0 or not self._is_long(r, ulen))
             ):
                 continue  # Steady state: nothing to allocate.
+            self._grow(r, ulen, end_page, ulen)
+
+    def _is_long(self, r: int, seq_len: int) -> bool:
+        return seq_len - self._req_min_pos_cpu[r] > self.spill_threshold
+
+    def _grow(self, r: int, seq_len: int, end_page: int, written: int) -> None:
+        """Cover ``[min_pos, end_page)`` with host pages once ``r`` is long (or
+        already tiered); on a short->long transition, spill the ``written``
+        positions that so far live only in the GPU ring."""
+        long = self._is_long(r, seq_len)
+        was_short = not self._req_phys[r]
+        if was_short and not long:
+            return
+        if long:
             self._ensure_stage_group(r)
-            lo, hi = self._alloc_pages(r, min_pos // PAGE_SIZE, end_page)
-            if was_short and hi > lo:
-                # Short->long transition: spill pages already materialized in the GPU ring.
-                spill_hi = min(hi, ulen // PAGE_SIZE)
-                if spill_hi > lo:
-                    page_ids = torch.arange(
-                        lo, spill_hi, dtype=torch.int32, device=self.device
-                    )
-                    spill_ring_to_host(
-                        self.ring_k,
-                        self.ring_v,
-                        self.host_dev,
-                        self.host_page_table,
-                        r,
-                        min_pos,
-                        page_ids,
-                        rpr=self.rpr,
-                        sink=self.sink,
-                    )
+        min_pos = self._req_min_pos_cpu[r]
+        lo, hi = self._alloc_pages(r, min_pos // PAGE_SIZE, min(self.P_MAX, end_page))
+        if was_short and hi > lo:
+            self._spill(r, min_pos, lo, min(hi, -(-written // PAGE_SIZE)))
+
+    def _spill(self, r: int, min_pos: int, lo: int, hi: int) -> None:
+        if hi > lo:
+            spill_ring_to_host(
+                self.ring_k,
+                self.ring_v,
+                self.host_dev,
+                self.host_page_table,
+                r,
+                min_pos,
+                torch.arange(lo, hi, dtype=torch.int32, device=self.device),
+                rpr=self.rpr,
+                sink=self.sink,
+            )
 
     def _ensure_stage_group(self, r: int) -> None:
         if self._req_group[r] >= 0:
@@ -264,14 +381,14 @@ class DraftPageTier:
         if not self._req_phys[r]:
             self._req_lo[r] = self._req_hi[r] = start_page
         lo = self._req_hi[r]
-        n = end_page - lo
-        if n <= 0:
+        if end_page <= lo:
             return lo, lo
-        if n > len(self._free_host):
+        phys = self._take(end_page - lo)
+        if phys is None:
             self._warn_saturated("host page pool")
             return lo, lo
-        phys = self._free_host[-n:]
-        del self._free_host[-n:]
+        for hp in phys:
+            self._ref[hp] = 1
         self._req_phys[r].extend(phys)
         self._req_hi[r] = end_page
         self.host_page_table[r, lo:end_page].copy_(
@@ -354,6 +471,7 @@ class DraftPageTier:
         return {
             "host_pages_total": self.host_cap,
             "host_pages_used": self.host_cap - len(self._free_host),
+            "host_pages_cached": len(self._cached),
             "stage_groups_total": self.num_groups,
             "stage_groups_used": self.active_long_requests,
             "pages_fetched": cs[0],
