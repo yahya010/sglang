@@ -213,7 +213,7 @@ class Spec(msgspec.Struct):
         Arg(
             help="A dictionary in JSON string format for HiDraft configuration. "
             'Example: \'{"budget": 2047, "recent": 512, "pick_layer": -1, '
-            '"host_memory_gb": 8.0, "compact_rope": "auto", "offload": true}\''
+            '"host_memory_gb": 0, "compact_rope": "auto", "offload": true}\''
         ),
     ] = None
     speculative_moe_runner_backend: A[

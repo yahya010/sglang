@@ -16,6 +16,7 @@ when the pool runs short.
 from __future__ import annotations
 
 import logging
+import os
 import time
 from collections import OrderedDict
 from typing import Optional, Sequence
@@ -61,6 +62,8 @@ class DraftPageTier:
         rpr: int,
         sink: int,
         min_pos: torch.Tensor,
+        target_tokens: int = 0,
+        tp_size: int = 1,
     ) -> None:
         self.cfg = cfg
         self.R = int(max_reqs)
@@ -84,19 +87,25 @@ class DraftPageTier:
         elem_bytes = torch.empty((), dtype=dtype).element_size()
         self.page_bytes = self.L * 2 * PAGE_SIZE * self.KVH * self.D * elem_bytes
 
-        # Size host page pool from host_memory_gb, capped at R * P_MAX.
-        max_host_bytes = int(cfg.host_memory_gb * (1 << 30))
-        self.host_cap = min(
-            self.R * self.P_MAX, max(64, max_host_bytes // self.page_bytes)
-        )
+        # Host pool: explicit GiB, or the target KV capacity + 25% for the prefix
+        # cache, capped at a quarter of available host RAM per TP rank.
+        if cfg.host_memory_gb > 0:
+            host_pages = int(cfg.host_memory_gb * (1 << 30)) // self.page_bytes
+        else:
+            ram = os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
+            want = -(
+                -int(target_tokens or 8 * self.R * PAGE_SIZE) * 5 // 4 // PAGE_SIZE
+            )
+            host_pages = min(want, ram // (4 * max(1, tp_size)) // self.page_bytes)
+        self.host_cap = min(self.R * self.P_MAX, max(64, host_pages))
 
-        # Size GPU staging groups from stage_memory_mb (default: up to min(R, 16) groups).
+        # GPU staging groups from stage_memory_mb (default: up to 32 groups).
         slots_per_group = int(cfg.stage_slots)
         group_bytes = slots_per_group * self.page_bytes
         if cfg.stage_memory_mb > 0:
             max_groups = max(1, (cfg.stage_memory_mb * (1 << 20)) // group_bytes)
         else:
-            max_groups = min(self.R, 16)
+            max_groups = 32
         self.num_groups = min(self.R, max(1, max_groups))
         self.slots_per_group = slots_per_group
 
