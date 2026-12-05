@@ -281,6 +281,9 @@ class DFlashDraftKVRing:
             )
         # The req_generation each slot's floor was recorded at.
         self._floor_generation = torch.full((req_to_token_rows,), -1, dtype=torch.int64)
+        # HiDraft: (fresh reqs, their prefix lens) -> floors. It may lower a floor
+        # below the prefix after restoring the cached prefix's draft KV into the ring.
+        self.restore_floors: Optional[Callable[[list, list[int]], list[int]]] = None
 
     def locs(
         self, req_pool_indices: torch.Tensor, positions: torch.Tensor
@@ -374,7 +377,12 @@ class DFlashDraftKVRing:
             return
         slots = slots[fresh]
         self._floor_generation[slots] = generation[fresh]
-        floors = torch.tensor([int(p) for p in prefix_lens], dtype=torch.int32)[fresh]
+        floors = [int(p) for p, f in zip(prefix_lens, fresh.tolist()) if f]
+        if self.restore_floors is not None:
+            floors = self.restore_floors(
+                [req for req, f in zip(reqs, fresh.tolist()) if f], floors
+            )
+        floors = torch.tensor(floors, dtype=torch.int32)
         device = self.min_pos.device
         self.min_pos[slots.to(device, non_blocking=True)] = floors.to(
             device, non_blocking=True

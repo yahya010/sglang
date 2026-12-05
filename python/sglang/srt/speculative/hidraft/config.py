@@ -56,6 +56,9 @@ class HiDraftConfig(msgspec.Struct, frozen=True):
             Standalone).
         spill_margin: Pages of headroom before the ring wraps when lazily
             spilling pages to the host pool.
+        prefix_cache: Keep finished requests' draft KV pages in the host pool,
+            keyed by token prefix, and restore them on radix-cache prefix hits
+            (the bounded ring otherwise starts empty at the cached prefix).
     """
 
     budget: int = 0
@@ -68,6 +71,7 @@ class HiDraftConfig(msgspec.Struct, frozen=True):
     overlap: bool = True
     compact_rope: Union[Literal["auto"], bool] = "auto"
     spill_margin: int = 2
+    prefix_cache: bool = True
 
 
 _VALID_FIELDS = frozenset(HiDraftConfig.__struct_fields__)
