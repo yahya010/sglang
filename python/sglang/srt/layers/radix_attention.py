@@ -279,3 +279,7 @@ class RadixAttention(nn.Module):
             if lse_output is not None:
                 lse_output[: lse.shape[0]].copy_(lse)
                 lse_output[lse.shape[0] :].zero_()
+            if self._hidraft_target_hook is not None:
+                self._hidraft_target_hook.on_target_attention(
+                    self, q[:n], forward_batch
+                )

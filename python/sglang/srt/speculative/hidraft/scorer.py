@@ -13,6 +13,7 @@ from typing import Callable, Optional
 
 import torch
 
+from sglang.kernels.ops.speculative.hidraft.attn import PageSelection
 from sglang.kernels.ops.speculative.hidraft.keep import (
     keep_prefill_queries,
     keep_verify_queries,
@@ -147,7 +148,9 @@ class TargetPageScorer:
         self.kvh_t = int(self.pick_attn.tp_k_head_num)
         self.d_t = int(self.pick_attn.head_dim)
         self.scaling = float(self.pick_attn.scaling)
-        self.k_cache = target_model_runner.token_to_kv_pool.get_key_buffer(self.pick_layer)
+        self.k_cache = target_model_runner.token_to_kv_pool.get_key_buffer(
+            self.pick_layer
+        )
         self.k_scale = None  # resolved lazily after weight loading
 
         self.req_to_token = target_model_runner.req_to_token_pool.req_to_token
@@ -159,26 +162,29 @@ class TargetPageScorer:
 
         dev = self.device
         i32 = dict(dtype=torch.int32, device=dev)
-        bf = dict(dtype=torch.bfloat16, device=dev)
+        qdt = dict(dtype=target_model_runner.dtype, device=dev)
 
         # Kept target queries ring & verify scratch (fixed shapes -> CUDA-graph safe).
-        self.tq = torch.zeros((R, HIDRAFT_NUM_KEPT_QUERIES, self.hq_t, self.d_t), **bf)
+        self.tq = torch.zeros((R, HIDRAFT_NUM_KEPT_QUERIES, self.hq_t, self.d_t), **qdt)
         self.qpos = torch.full((R, HIDRAFT_NUM_KEPT_QUERIES), -1, **i32)
-        self.qprev = torch.zeros((R, self.B, self.hq_t, self.d_t), **bf)
+        self.qprev = torch.zeros((R, self.B, self.hq_t, self.d_t), **qdt)
         self.prev_n = torch.full((R,), -1, **i32)
         self.nk = torch.zeros(R, **i32)
         self.cut_b = torch.zeros(R, **i32)
         self.act = torch.zeros(R, dtype=torch.int8, device=dev)
-        self.qbuf = torch.zeros((R * self.B, self.hq_t * self.d_t), **bf)
+        self.qbuf = torch.zeros((R * self.B, self.hq_t * self.d_t), **qdt)
 
-        # Universal per-slot PageSelection outputs read by every draft adapter.
-        self.min_pos = min_pos if min_pos is not None else torch.zeros(R, **i32)
-        self.far_n = torch.zeros(R, **i32)
-        self.far_tok = torch.zeros(R, **i32)
-        self.far_page = torch.full((R, HIDRAFT_MAX_PICKED_PAGES), -1, **i32)
-        self.far_slot = torch.full((R, HIDRAFT_MAX_PICKED_PAGES), -1, **i32)
-        self.far_size = torch.zeros((R, HIDRAFT_MAX_PICKED_PAGES), **i32)
-        self.far_start = torch.zeros((R, HIDRAFT_MAX_PICKED_PAGES), **i32)
+        # Per-slot page selection read by every draft adapter.
+        npick = HIDRAFT_MAX_PICKED_PAGES
+        self.sel = PageSelection(
+            min_pos=min_pos if min_pos is not None else torch.zeros(R, **i32),
+            far_n=torch.zeros(R, **i32),
+            far_tok=torch.zeros(R, **i32),
+            far_page=torch.full((R, npick), -1, **i32),
+            far_size=torch.zeros((R, npick), **i32),
+            far_start=torch.zeros((R, npick), **i32),
+            far_slot=torch.full((R, npick), -1, **i32),
+        )
 
         # Pre-allocate ScanWorkspace before any CUDA graph capture for every bs in 1..R.
         rg = scan_rows(HIDRAFT_NUM_KEPT_QUERIES, self.hq_t, self.kvh_t)
@@ -212,9 +218,13 @@ class TargetPageScorer:
                     if p != self.tp_rank
                 ]
                 self._peer_mass_ptrs = torch.tensor(
-                    [p.data_ptr() for p in self.peer_mass], dtype=torch.int64, device=dev
+                    [p.data_ptr() for p in self.peer_mass],
+                    dtype=torch.int64,
+                    device=dev,
                 )
-                self.mass_sum = torch.zeros((R, self.pmax), dtype=torch.float32, device=dev)
+                self.mass_sum = torch.zeros(
+                    (R, self.pmax), dtype=torch.float32, device=dev
+                )
                 self._use_symm = True
             except Exception as e:
                 logger.warning(
@@ -234,7 +244,6 @@ class TargetPageScorer:
         self.pending = None
         self._target_prefill_fb = None
         self.generation = [-1] * R
-        self.counts = torch.zeros(4, dtype=torch.int64, device=dev)
 
         logger.info(
             "HiDraft TargetPageScorer: pick_layer=%d (%d/%d heads x %d), "
@@ -262,7 +271,9 @@ class TargetPageScorer:
         group = self.hq_t // self.kvh_t
         pg = h // self.kvh_t
         assert h == pg * self.kvh_t and pg >= group, (h, self.hq_t, self.kvh_t)
-        return qh.view(t, self.kvh_t, pg, self.d_t)[:, :, :group].reshape(t, self.hq_t, self.d_t)
+        return qh.view(t, self.kvh_t, pg, self.d_t)[:, :, :group].reshape(
+            t, self.hq_t, self.d_t
+        )
 
     def _resolve_k_scale(self) -> None:
         if self.k_scale is None:
@@ -270,8 +281,8 @@ class TargetPageScorer:
             self.k_scale = ks if ks is not None else 1.0
 
     def reset_slot(self, r: int) -> None:
-        self.far_n[r] = 0
-        self.far_tok[r] = 0
+        self.sel.far_n[r] = 0
+        self.sel.far_tok[r] = 0
         self.qpos[r] = -1
         self.prev_n[r] = -1
         if self._on_slot_reset is not None:
@@ -319,17 +330,18 @@ class TargetPageScorer:
                 self.symm.barrier(channel=1)
             else:
                 torch.distributed.all_reduce(mass, group=self._tp_group)
+        sel = self.sel
         select_pages(
             mass,
             cut,
-            self.min_pos,
+            sel.min_pos,
             rpi,
             active,
-            self.far_n,
-            self.far_tok,
-            self.far_page,
-            self.far_size,
-            self.far_start,
+            sel.far_n,
+            sel.far_tok,
+            sel.far_page,
+            sel.far_size,
+            sel.far_start,
             far=self.far,
         )
         if self._on_pick_selected is not None:
@@ -355,7 +367,11 @@ class TargetPageScorer:
             self._capture_prefill_queries(q, fb)
 
     def _capture_prefill_queries(self, q: torch.Tensor, fb) -> None:
-        if fb.extend_seq_lens is None or fb.extend_prefix_lens is None or fb.extend_start_loc is None:
+        if (
+            fb.extend_seq_lens is None
+            or fb.extend_prefix_lens is None
+            or fb.extend_start_loc is None
+        ):
             return
         if q.numel() == 0 or q.shape[-1] not in (self.d_t, self.hq_t * self.d_t):
             return
@@ -419,7 +435,9 @@ class TargetPageScorer:
             self.ev_done.record(stream)
             self.pending = "join"
 
-    def on_target_forward_end(self, logits_metadata, *, run_prefill_pick: bool = True) -> None:
+    def on_target_forward_end(
+        self, logits_metadata, *, run_prefill_pick: bool = True
+    ) -> None:
         fm = logits_metadata.forward_mode
         if fm.is_target_verify():
             p, self.pending = self.pending, None
@@ -433,7 +451,9 @@ class TargetPageScorer:
         if fb is not None and run_prefill_pick:
             self.prefill_pick(fb.req_pool_indices, fb.seq_lens)
 
-    def prefill_pick(self, req_pool_indices: torch.Tensor, seq_lens: torch.Tensor) -> None:
+    def prefill_pick(
+        self, req_pool_indices: torch.Tensor, seq_lens: torch.Tensor
+    ) -> None:
         """Run initial page selection after prefill (only active for seq_len > budget)."""
         bs = int(req_pool_indices.shape[0])
         if bs == 0:
@@ -442,14 +462,3 @@ class TargetPageScorer:
         active = seq > self.budget
         cut = torch.where(active, seq - self.recent, torch.zeros_like(seq))
         self._run_pick(req_pool_indices, seq, cut, active, bs)
-
-    def stats(self) -> dict:
-        c = self.counts.tolist()
-        return {
-            "pick_layer": self.pick_layer,
-            "budget": self.budget,
-            "recent": self.recent,
-            "overlap": self.overlap,
-            "picks_active": c[0],
-            "pick_rounds": c[1],
-        }

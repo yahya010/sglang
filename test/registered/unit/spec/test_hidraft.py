@@ -9,6 +9,7 @@ import torch
 
 from sglang.kernels.ops.speculative.hidraft import (
     PAGE_SIZE,
+    PageSelection,
     ScanWorkspace,
     build_sparse_indices,
     hidraft_attend,
@@ -25,6 +26,9 @@ from sglang.srt.speculative.hidraft.config import (
     parse_hidraft_config,
 )
 from sglang.srt.speculative.hidraft.tier import DraftPageTier
+from sglang.test.ci.ci_register import register_cuda_ci
+
+register_cuda_ci(est_time=60, stage="base-b", runner_config="1-gpu-small")
 
 pytestmark = pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA required")
 
@@ -33,8 +37,14 @@ def test_config_parsing_and_validation():
     cfg = parse_hidraft_config(None)
     assert cfg.budget == 0 and cfg.recent == 512 and cfg.offload is True
 
-    cfg2 = parse_hidraft_config('{"budget": 2047, "recent": 512, "host_memory_gb": 2.0, "compact_rope": false}')
-    assert cfg2.budget == 2047 and cfg2.host_memory_gb == 2.0 and cfg2.compact_rope is False
+    cfg2 = parse_hidraft_config(
+        '{"budget": 2047, "recent": 512, "host_memory_gb": 2.0, "compact_rope": false}'
+    )
+    assert (
+        cfg2.budget == 2047
+        and cfg2.host_memory_gb == 2.0
+        and cfg2.compact_rope is False
+    )
 
     with pytest.raises(ValueError, match="Unknown keys"):
         parse_hidraft_config('{"bogus": 1}')
@@ -56,12 +66,16 @@ def test_keep_short_context_zeros_cut():
     rpi = torch.tensor([0, 1, 2], dtype=torch.int32, device=dev)
     # Request 0: 200 (<512), Request 1: 1500 (512 < len <= 2047!), Request 2: 4000 (>2047)
     base_pos = torch.tensor([199, 1499, 3999], dtype=torch.int32, device=dev)
-    pos = (base_pos[:, None] + torch.arange(B, dtype=torch.int32, device=dev)[None, :]).reshape(-1)
+    pos = (
+        base_pos[:, None] + torch.arange(B, dtype=torch.int32, device=dev)[None, :]
+    ).reshape(-1)
     nk = torch.zeros(3, dtype=torch.int32, device=dev)
     cut = torch.zeros(3, dtype=torch.int32, device=dev)
     act = torch.zeros(3, dtype=torch.int8, device=dev)
 
-    keep_verify_queries(qb, qprev, tq, qpos, prev_n, rpi, pos, nk, cut, act, budget=2047, recent=512)
+    keep_verify_queries(
+        qb, qprev, tq, qpos, prev_n, rpi, pos, nk, cut, act, budget=2047, recent=512
+    )
     assert nk.tolist() == [200, 1500, 4000]
     assert act.tolist() == [0, 0, 1]
     assert cut.tolist() == [0, 0, 3488]
@@ -143,10 +157,26 @@ def test_page_mass_and_select_matches_dense_reference(fp8_kv: bool):
     active = torch.tensor([0, 1], dtype=torch.int8, device=dev)
     far_n = torch.zeros(R, dtype=torch.int32, device=dev)
     far_tok = torch.zeros(R, dtype=torch.int32, device=dev)
-    far_page = torch.full((R, HIDRAFT_MAX_PICKED_PAGES), -1, dtype=torch.int32, device=dev)
+    far_page = torch.full(
+        (R, HIDRAFT_MAX_PICKED_PAGES), -1, dtype=torch.int32, device=dev
+    )
     far_size = torch.zeros((R, HIDRAFT_MAX_PICKED_PAGES), dtype=torch.int32, device=dev)
-    far_start = torch.zeros((R, HIDRAFT_MAX_PICKED_PAGES), dtype=torch.int32, device=dev)
-    select_pages(mass, cut, min_pos, rpi, active, far_n, far_tok, far_page, far_size, far_start, far=1535)
+    far_start = torch.zeros(
+        (R, HIDRAFT_MAX_PICKED_PAGES), dtype=torch.int32, device=dev
+    )
+    select_pages(
+        mass,
+        cut,
+        min_pos,
+        rpi,
+        active,
+        far_n,
+        far_tok,
+        far_page,
+        far_size,
+        far_start,
+        far=1535,
+    )
     assert int(far_n[0]) == 0
     fn = int(far_n[2])
     assert 1 <= fn <= HIDRAFT_MAX_PICKED_PAGES
@@ -160,12 +190,20 @@ def test_pooled_tier_lazy_spill_and_graceful_fallback():
     dev = torch.device("cuda")
     R, CTX, L, KVH, D = 8, 4096, 2, 2, 64
     rpr, sink = 2176, 64
-    ring_k = [torch.randn(sink + R * rpr, KVH, D, dtype=torch.bfloat16, device=dev) for _ in range(L)]
-    ring_v = [torch.randn(sink + R * rpr, KVH, D, dtype=torch.bfloat16, device=dev) for _ in range(L)]
+    ring_k = [
+        torch.randn(sink + R * rpr, KVH, D, dtype=torch.bfloat16, device=dev)
+        for _ in range(L)
+    ]
+    ring_v = [
+        torch.randn(sink + R * rpr, KVH, D, dtype=torch.bfloat16, device=dev)
+        for _ in range(L)
+    ]
     min_pos = torch.zeros(R, dtype=torch.int32, device=dev)
 
     # Small stage pool (only 2 groups) to also test graceful pool saturation!
-    cfg = HiDraftConfig(budget=2047, recent=512, host_memory_gb=0.25, stage_slots=48, stage_memory_mb=1)
+    cfg = HiDraftConfig(
+        budget=2047, recent=512, host_memory_gb=0.25, stage_slots=48, stage_memory_mb=1
+    )
     tier = DraftPageTier(
         cfg=cfg,
         max_reqs=R,
@@ -207,14 +245,20 @@ def test_pooled_tier_lazy_spill_and_graceful_fallback():
     # Plan + gather picked pages into GPU stage and verify bit-for-bit equality
     far_n = torch.zeros(R, dtype=torch.int32, device=dev)
     far_tok = torch.zeros(R, dtype=torch.int32, device=dev)
-    far_page = torch.full((R, HIDRAFT_MAX_PICKED_PAGES), -1, dtype=torch.int32, device=dev)
-    far_slot = torch.full((R, HIDRAFT_MAX_PICKED_PAGES), -1, dtype=torch.int32, device=dev)
+    far_page = torch.full(
+        (R, HIDRAFT_MAX_PICKED_PAGES), -1, dtype=torch.int32, device=dev
+    )
+    far_slot = torch.full(
+        (R, HIDRAFT_MAX_PICKED_PAGES), -1, dtype=torch.int32, device=dev
+    )
     far_n[0] = 3
     far_tok[0] = 192
     far_page[0, :3] = torch.tensor([0, 5, 12], dtype=torch.int32, device=dev)
     rpi = torch.tensor([0], dtype=torch.int32, device=dev)
     act = torch.tensor([1], dtype=torch.int8, device=dev)
-    tier.fetch(rpi, far_n, far_tok, far_page, far_slot, active=act)
+    zeros = torch.zeros_like(far_page)
+    sel = PageSelection(min_pos, far_n, far_tok, far_page, zeros, zeros, far_slot)
+    tier.fetch(rpi, sel, active=act)
     torch.cuda.synchronize()
     for i, pg in enumerate([0, 5, 12]):
         sl = int(far_slot[0, i])
@@ -231,7 +275,9 @@ def test_pooled_tier_lazy_spill_and_graceful_fallback():
 @pytest.mark.parametrize("ring_mode", [True, False])
 @pytest.mark.parametrize("causal", [False, True])
 @pytest.mark.parametrize("compact_rope", [True, False])
-def test_hidraft_attend_matches_dense_reference(ring_mode: bool, causal: bool, compact_rope: bool):
+def test_hidraft_attend_matches_dense_reference(
+    ring_mode: bool, causal: bool, compact_rope: bool
+):
     torch.manual_seed(42)
     dev = "cuda"
     R, CTX, B, HQ, KVH, D = 4, 4096, 4, 8, 2, 64
@@ -280,23 +326,49 @@ def test_hidraft_attend_matches_dense_reference(ring_mode: bool, causal: bool, c
         stage_k[7] = full_k[2, 15 * 64 : 16 * 64]
         stage_v[7] = full_v[2, 15 * 64 : 16 * 64]
         out = hidraft_attend(
-            q, k_blk, v_blk, kv_k, kv_v, rpi, seq_lens, min_pos,
-            far_n, far_tok, far_page, far_size, far_start,
-            cos if compact_rope else None, sin if compact_rope else None,
-            scale=scale, window=window, recent=recent, causal=causal,
-            compact_rope=compact_rope, stage_k=stage_k, stage_v=stage_v,
-            far_slot=far_slot, rpr=rpr, sink=sink,
+            q,
+            k_blk,
+            v_blk,
+            kv_k,
+            kv_v,
+            rpi,
+            seq_lens,
+            PageSelection(
+                min_pos, far_n, far_tok, far_page, far_size, far_start, far_slot
+            ),
+            cos if compact_rope else None,
+            sin if compact_rope else None,
+            scale=scale,
+            window=window,
+            recent=recent,
+            causal=causal,
+            compact_rope=compact_rope,
+            stage_k=stage_k,
+            stage_v=stage_v,
+            rpr=rpr,
+            sink=sink,
         )
     else:
         r2t = torch.arange(R * CTX, dtype=torch.int32, device=dev).view(R, CTX)
         kv_k = full_k.reshape(R * CTX, KVH, D)
         kv_v = full_v.reshape(R * CTX, KVH, D)
         out = hidraft_attend(
-            q, k_blk, v_blk, kv_k, kv_v, rpi, seq_lens, min_pos,
-            far_n, far_tok, far_page, far_size, far_start,
-            cos if compact_rope else None, sin if compact_rope else None,
-            scale=scale, window=window, recent=recent, causal=causal,
-            compact_rope=compact_rope, req_to_token=r2t,
+            q,
+            k_blk,
+            v_blk,
+            kv_k,
+            kv_v,
+            rpi,
+            seq_lens,
+            PageSelection(min_pos, far_n, far_tok, far_page, far_size, far_start, None),
+            cos if compact_rope else None,
+            sin if compact_rope else None,
+            scale=scale,
+            window=window,
+            recent=recent,
+            causal=causal,
+            compact_rope=compact_rope,
+            req_to_token=r2t,
         )
 
     # Dense PyTorch reference
@@ -315,7 +387,9 @@ def test_hidraft_attend_matches_dense_reference(ring_mode: bool, causal: bool, c
                 st = int(far_start[r, i])
                 kf = full_k[r, pg * 64 : pg * 64 + sz].float()
                 if compact_rope:
-                    delta = torch.full((sz,), c0 + st - pg * 64, dtype=torch.int64, device=dev)
+                    delta = torch.full(
+                        (sz,), c0 + st - pg * 64, dtype=torch.int64, device=dev
+                    )
                     kf = rope_shift(kf, delta, cos, sin)
                 k_list.append(kf)
                 v_list.append(full_v[r, pg * 64 : pg * 64 + sz].float())
@@ -336,7 +410,11 @@ def test_hidraft_attend_matches_dense_reference(ring_mode: bool, causal: bool, c
             ctx_vis = cpos_all >= lim
             if fn > 0 and not compact_rope:
                 ctx_vis[:ft] = True
-            blk_vis = torch.arange(B, device=dev) <= t if causal else torch.ones(B, dtype=torch.bool, device=dev)
+            blk_vis = (
+                torch.arange(B, device=dev) <= t
+                if causal
+                else torch.ones(B, dtype=torch.bool, device=dev)
+            )
             vis = torch.cat([ctx_vis, blk_vis], dim=0)
             for h in range(HQ):
                 g = h // rep
@@ -345,7 +423,9 @@ def test_hidraft_attend_matches_dense_reference(ring_mode: bool, causal: bool, c
                 ref_o[t, h] = torch.softmax(sc, dim=-1) @ V_all[:, g]
         got = out[b_idx * B : (b_idx + 1) * B].view(B, HQ, D).float()
         err = (got - ref_o).abs().max().item()
-        assert err < 2e-2, f"ring={ring_mode} causal={causal} compact={compact_rope} b={b_idx} err={err}"
+        assert err < 2e-2, (
+            f"ring={ring_mode} causal={causal} compact={compact_rope} b={b_idx} err={err}"
+        )
 
 
 def test_build_sparse_indices_and_cuda_graph_capture():
@@ -364,8 +444,14 @@ def test_build_sparse_indices_and_cuda_graph_capture():
     t2b = torch.tensor([0, 1], dtype=torch.int32, device=dev)
     rpi = torch.tensor([0, 1], dtype=torch.int32, device=dev)
     idx = build_sparse_indices(
-        lp, t2b, rpi, rows=3, width=2048, window=2048, recent=512,
-        far=(far_n, far_tok, far_page, far_size, far_start),
+        lp,
+        t2b,
+        rpi,
+        rows=3,
+        width=2048,
+        window=2048,
+        recent=512,
+        sel=PageSelection(far_n, far_n, far_tok, far_page, far_size, far_start),
     )
     # Row 0 (short, no pick): 0..100 then -1
     assert idx[0, :101].tolist() == list(range(101))
@@ -385,7 +471,10 @@ def test_build_sparse_indices_and_cuda_graph_capture():
     tq = torch.zeros(R, NQ, HQ, D, dtype=torch.bfloat16, device=dev)
     qpos = torch.full((R, NQ), -1, dtype=torch.int32, device=dev)
     prev_n = torch.full((R,), -1, dtype=torch.int32, device=dev)
-    pos = (torch.tensor([500, 3000], dtype=torch.int32, device=dev)[:, None] + torch.arange(B, dtype=torch.int32, device=dev)).reshape(-1)
+    pos = (
+        torch.tensor([500, 3000], dtype=torch.int32, device=dev)[:, None]
+        + torch.arange(B, dtype=torch.int32, device=dev)
+    ).reshape(-1)
     nk = torch.zeros(2, dtype=torch.int32, device=dev)
     cut = torch.zeros(2, dtype=torch.int32, device=dev)
     act = torch.zeros(2, dtype=torch.int8, device=dev)
@@ -396,9 +485,23 @@ def test_build_sparse_indices_and_cuda_graph_capture():
     ws = ScanWorkspace(2, KVH, 32, CTX // 64, 2 * KVH * 64, dev)
 
     def step():
-        keep_verify_queries(qb, qprev, tq, qpos, prev_n, rpi, pos, nk, cut, act, budget=2047, recent=512)
+        keep_verify_queries(
+            qb, qprev, tq, qpos, prev_n, rpi, pos, nk, cut, act, budget=2047, recent=512
+        )
         page_mass(tq, qpos, rpi, nk, cut, r2t, kc, 1.0 / math.sqrt(D), out=mass, ws=ws)
-        select_pages(mass, cut, min_pos, rpi, act, far_n, far_tok, far_page, far_size, far_start, far=1535)
+        select_pages(
+            mass,
+            cut,
+            min_pos,
+            rpi,
+            act,
+            far_n,
+            far_tok,
+            far_page,
+            far_size,
+            far_start,
+            far=1535,
+        )
 
     step()
     torch.cuda.synchronize()
@@ -470,19 +573,145 @@ def test_hidraft_attend_direct_out_single_split_matches_multi_split():
     cos, sin = rope_tables(1e6, D, CTX + 128, dev)
 
     out1 = hidraft_attend(
-        q, kb, vb, kv_k, kv_v, rpi, seq, minp,
-        far_n, far_tok, far_page, far_size, far_start, cos, sin,
-        scale=1.0 / math.sqrt(D), window=2047, recent=512,
-        causal=True, compact_rope=True, req_to_token=r2t, splits=1,
+        q,
+        kb,
+        vb,
+        kv_k,
+        kv_v,
+        rpi,
+        seq,
+        PageSelection(minp, far_n, far_tok, far_page, far_size, far_start, None),
+        cos,
+        sin,
+        scale=1.0 / math.sqrt(D),
+        window=2047,
+        recent=512,
+        causal=True,
+        compact_rope=True,
+        req_to_token=r2t,
+        splits=1,
     )
     out4 = hidraft_attend(
-        q, kb, vb, kv_k, kv_v, rpi, seq, minp,
-        far_n, far_tok, far_page, far_size, far_start, cos, sin,
-        scale=1.0 / math.sqrt(D), window=2047, recent=512,
-        causal=True, compact_rope=True, req_to_token=r2t, splits=4,
+        q,
+        kb,
+        vb,
+        kv_k,
+        kv_v,
+        rpi,
+        seq,
+        PageSelection(minp, far_n, far_tok, far_page, far_size, far_start, None),
+        cos,
+        sin,
+        scale=1.0 / math.sqrt(D),
+        window=2047,
+        recent=512,
+        causal=True,
+        compact_rope=True,
+        req_to_token=r2t,
+        splits=4,
     )
     err = (out1.float() - out4.float()).abs().max().item()
     assert err < 1e-2, f"splits=1 vs splits=4 max abs err={err}"
+
+
+def test_hidraft_attend_fp8_kv_scales():
+    """FP8 cached KV with k/v scales matches the same call on the dequantized cache."""
+    torch.manual_seed(19)
+    dev = "cuda"
+    bs, B, HQ, KVH, D, CTX = 2, 8, 8, 2, 128, 2048
+    k_scale, v_scale = 0.02, 0.03
+    q = torch.randn(bs * B, HQ, D, dtype=torch.bfloat16, device=dev) * 0.3
+    kb = torch.randn(bs * B, KVH, D, dtype=torch.bfloat16, device=dev) * 0.3
+    vb = torch.randn(bs * B, KVH, D, dtype=torch.bfloat16, device=dev) * 0.3
+    k8 = (torch.randn(bs * CTX, KVH, D, device=dev) * 0.3 / k_scale).to(
+        torch.float8_e4m3fn
+    )
+    v8 = (torch.randn(bs * CTX, KVH, D, device=dev) * 0.3 / v_scale).to(
+        torch.float8_e4m3fn
+    )
+    r2t = torch.arange(bs * CTX, dtype=torch.int32, device=dev).view(bs, CTX)
+    rpi = torch.arange(bs, dtype=torch.int32, device=dev)
+    seq = torch.tensor([1600, 1800], dtype=torch.int32, device=dev)
+    zeros = torch.zeros((bs, 16), dtype=torch.int32, device=dev)
+    sel = PageSelection(rpi * 0, rpi * 0, rpi * 0, zeros - 1, zeros, zeros, None)
+    common = dict(
+        scale=1.0 / math.sqrt(D),
+        window=2047,
+        recent=512,
+        causal=False,
+        compact_rope=False,
+        req_to_token=r2t,
+    )
+    out8 = hidraft_attend(
+        q,
+        kb,
+        vb,
+        k8.view(torch.uint8),
+        v8.view(torch.uint8),
+        rpi,
+        seq,
+        sel,
+        None,
+        None,
+        k_scale=k_scale,
+        v_scale=v_scale,
+        **common,
+    )
+    kd = (k8.float() * k_scale).to(torch.bfloat16)
+    vd = (v8.float() * v_scale).to(torch.bfloat16)
+    ref = hidraft_attend(q, kb, vb, kd, vd, rpi, seq, sel, None, None, **common)
+    err = (out8.float() - ref.float()).abs().max().item()
+    assert err < 2e-2, f"fp8 scaled vs dequantized max abs err={err}"
+
+
+def test_config_types_and_file_path(tmp_path):
+    with pytest.raises(ValueError, match="Invalid --hidraft-config"):
+        parse_hidraft_config('{"budget": "abc"}')
+    path = tmp_path / "hidraft.json"
+    path.write_text('{"budget": 1535, "recent": 256}')
+    cfg = parse_hidraft_config(str(path))
+    assert cfg.budget == 1535 and cfg.recent == 256
+
+
+def test_tier_incremental_alloc_and_reclaim():
+    """Decode grows a contiguous page range in O(new pages); finished slots are reclaimed."""
+    dev = "cuda"
+    R, CTX, L, KVH, D, rpr, sink = 4, 8192, 1, 2, 64, 2176, 64
+    ring = [torch.zeros(sink + R * rpr, KVH, D, dtype=torch.bfloat16, device=dev)]
+    cfg = HiDraftConfig(budget=2047, recent=512, host_memory_gb=0.05, stage_memory_mb=1)
+    tier = DraftPageTier(
+        cfg=cfg,
+        max_reqs=R,
+        max_ctx=CTX,
+        num_layers=L,
+        num_kv_heads=KVH,
+        head_dim=D,
+        dtype=torch.bfloat16,
+        device=dev,
+        budget=2047,
+        ring_k=ring,
+        ring_v=ring,
+        rpr=rpr,
+        sink=sink,
+        min_pos=torch.zeros(R, dtype=torch.int32, device=dev),
+    )
+    tier.ensure_pages_for_prefill([1], [0], [3000])
+    used = tier.stats()["host_pages_used"]
+    assert used == -(-3000 // 64)
+    for ulen in range(3000, 4000, 16):
+        tier.ensure_pages_for_decode([1], [ulen])
+    hi = -(-3984 // 64) + 1
+    assert tier.stats()["host_pages_used"] == hi
+    assert (tier.host_page_table[1, :hi] >= 0).all() and (
+        tier.host_page_table[1, hi:] == -1
+    ).all()
+    assert tier.stats()["stage_groups_used"] == 1
+    tier.reclaim(free_slots=[0, 2, 3])  # slot 1 still running
+    assert tier.stats()["host_pages_used"] == hi
+    tier.reclaim(free_slots=[0, 1, 2, 3])  # slot 1 finished
+    st = tier.stats()
+    assert st["host_pages_used"] == 0 and st["stage_groups_used"] == 0
+    assert (tier.host_page_table[1] == -1).all()
 
 
 @pytest.mark.parametrize("page_size", [1, 16])
@@ -519,11 +748,25 @@ def test_eagle_tree_branch_mode_matches_dense_reference(page_size: int):
     far_start[1, :2] = torch.tensor([0, 64], dtype=torch.int32, device=dev)
 
     out = hidraft_attend(
-        q, kb, vb, kv_k, kv_v, rpi, seq, minp,
-        far_n, far_tok, far_page, far_size, far_start, None, None,
-        scale=scale, window=2047, recent=512,
-        causal=False, compact_rope=False, req_to_token=r2t,
-        branch_positions=bpos, branch_page_size=page_size, branch_max_steps=num_steps,
+        q,
+        kb,
+        vb,
+        kv_k,
+        kv_v,
+        rpi,
+        seq,
+        PageSelection(minp, far_n, far_tok, far_page, far_size, far_start, None),
+        None,
+        None,
+        scale=scale,
+        window=2047,
+        recent=512,
+        causal=False,
+        compact_rope=False,
+        req_to_token=r2t,
+        branch_positions=bpos,
+        branch_page_size=page_size,
+        branch_max_steps=num_steps,
     )
 
     # Exact dense reference per (request, branch)
@@ -546,15 +789,21 @@ def test_eagle_tree_branch_mode_matches_dense_reference(page_size: int):
             row = b * topk + t
             bcol0 = prefix_base + t * num_new_pages * page_size + last_page
             btoks = r2t[b, bcol0 : bcol0 + step].long()
-            kt = torch.cat([k_shared, kv_k[btoks].float(), kb[row : row + 1].float()], dim=0)
-            vt = torch.cat([v_shared, kv_v[btoks].float(), vb[row : row + 1].float()], dim=0)
+            kt = torch.cat(
+                [k_shared, kv_k[btoks].float(), kb[row : row + 1].float()], dim=0
+            )
+            vt = torch.cat(
+                [v_shared, kv_v[btoks].float(), vb[row : row + 1].float()], dim=0
+            )
             kt_exp = kt.repeat_interleave(rep, dim=1)  # [K, HQ, D]
             vt_exp = vt.repeat_interleave(rep, dim=1)
             sc = torch.einsum("hd,khd->hk", q[row].float(), kt_exp) * scale
             w = torch.softmax(sc, dim=-1)
             ref = torch.einsum("hk,khd->hd", w, vt_exp)
             err = (out[row].float() - ref).abs().max().item()
-            assert err < 2e-2, f"tree topk>1 (page_size={page_size}, b={b}, t={t}) err={err}"
+            assert err < 2e-2, (
+                f"tree topk>1 (page_size={page_size}, b={b}, t={t}) err={err}"
+            )
 
 
 def test_radix_prefix_hit_min_pos_tier_and_attend():
@@ -563,14 +812,28 @@ def test_radix_prefix_hit_min_pos_tier_and_attend():
     dev = "cuda"
     L, KVH, D = 2, 2, 64
     R, CTX, RPR, SINK = 2, 4096, 2064, 1
-    ring_k = [torch.zeros(SINK + R * RPR, KVH, D, dtype=torch.bfloat16, device=dev) for _ in range(L)]
+    ring_k = [
+        torch.zeros(SINK + R * RPR, KVH, D, dtype=torch.bfloat16, device=dev)
+        for _ in range(L)
+    ]
     ring_v = [torch.zeros_like(ring_k[0]) for _ in range(L)]
     min_pos = torch.zeros(R, dtype=torch.int32, device=dev)
     cfg = HiDraftConfig(budget=2047, recent=512, host_memory_gb=0.05)
     tier = DraftPageTier(
-        cfg=cfg, max_reqs=R, max_ctx=CTX, num_layers=L, num_kv_heads=KVH, head_dim=D,
-        dtype=torch.bfloat16, device=dev, budget=2047, ring_k=ring_k, ring_v=ring_v,
-        rpr=RPR, sink=SINK, min_pos=min_pos,
+        cfg=cfg,
+        max_reqs=R,
+        max_ctx=CTX,
+        num_layers=L,
+        num_kv_heads=KVH,
+        head_dim=D,
+        dtype=torch.bfloat16,
+        device=dev,
+        budget=2047,
+        ring_k=ring_k,
+        ring_v=ring_v,
+        rpr=RPR,
+        sink=SINK,
+        min_pos=min_pos,
     )
     # Request 0 has a 1024-token RadixCache prefix hit; extending by 1500 tokens (end=2524):
     # end - min_pos = 1500 <= spill_threshold (1919), so ZERO host pages should be allocated!
@@ -595,14 +858,31 @@ def test_pooled_host_copy_from_ring_with_commit_lens():
     dev = "cuda"
     L, KVH, D = 2, 4, 64
     R, CTX, RPR, SINK = 2, 4096, 2064, 1
-    ring_k = [torch.randn(SINK + R * RPR, KVH, D, dtype=torch.bfloat16, device=dev) for _ in range(L)]
-    ring_v = [torch.randn(SINK + R * RPR, KVH, D, dtype=torch.bfloat16, device=dev) for _ in range(L)]
+    ring_k = [
+        torch.randn(SINK + R * RPR, KVH, D, dtype=torch.bfloat16, device=dev)
+        for _ in range(L)
+    ]
+    ring_v = [
+        torch.randn(SINK + R * RPR, KVH, D, dtype=torch.bfloat16, device=dev)
+        for _ in range(L)
+    ]
     min_pos = torch.zeros(R, dtype=torch.int32, device=dev)
     cfg = HiDraftConfig(budget=2047, recent=512, host_memory_gb=0.05)
     tier = DraftPageTier(
-        cfg=cfg, max_reqs=R, max_ctx=CTX, num_layers=L, num_kv_heads=KVH, head_dim=D,
-        dtype=torch.bfloat16, device=dev, budget=2047, ring_k=ring_k, ring_v=ring_v,
-        rpr=RPR, sink=SINK, min_pos=min_pos,
+        cfg=cfg,
+        max_reqs=R,
+        max_ctx=CTX,
+        num_layers=L,
+        num_kv_heads=KVH,
+        head_dim=D,
+        dtype=torch.bfloat16,
+        device=dev,
+        budget=2047,
+        ring_k=ring_k,
+        ring_v=ring_v,
+        rpr=RPR,
+        sink=SINK,
+        min_pos=min_pos,
     )
     # Slot 0 is long (allocated host pages); slot 1 is short (hp == -1 -> must be skipped).
     tier.ensure_pages_for_prefill([0], [0], [2100])

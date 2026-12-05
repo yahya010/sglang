@@ -1,6 +1,7 @@
 """Triton kernels for HiDraft (hierarchical target-guided sparse draft attention)."""
 
 from sglang.kernels.ops.speculative.hidraft.attn import (
+    PageSelection,
     hidraft_attend,
     rope_shift,
     rope_tables,
@@ -29,6 +30,7 @@ from sglang.kernels.ops.speculative.hidraft.scan import (
 __all__ = [
     "GATHER_PROGRAMS",
     "PAGE_SIZE",
+    "PageSelection",
     "PooledPageCache",
     "ScanWorkspace",
     "alloc_host_pool",

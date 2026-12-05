@@ -19,14 +19,13 @@ from __future__ import annotations
 import ctypes
 import mmap
 from dataclasses import dataclass
+from typing import Optional
 
 import torch
 import triton
 import triton.language as tl
 
 PAGE_SIZE = 64
-NP_DEFAULT = 24
-S_DEFAULT = 48
 GATHER_CHUNKS = 160
 GATHER_BLOCK = 512
 GATHER_WARPS = 4
@@ -89,7 +88,9 @@ def alloc_host_pool(
         )
     shape = (num_pages, num_layers, 2, PAGE_SIZE, num_kv_heads, head_dim)
     elem_size = torch.empty((), dtype=dtype).element_size()
-    nbytes = num_pages * num_layers * 2 * PAGE_SIZE * num_kv_heads * head_dim * elem_size
+    nbytes = (
+        num_pages * num_layers * 2 * PAGE_SIZE * num_kv_heads * head_dim * elem_size
+    )
     if register is None:
         register = nbytes >= REGISTER_MIN_BYTES
     if not register:
@@ -130,9 +131,13 @@ def uva_view(host: torch.Tensor, device=None) -> torch.Tensor:
         raise RuntimeError(
             f"device pointer {dptr:#x} != host pointer {base:#x}: no UVA alias"
         )
-    with torch.cuda.device(device if device is not None else torch.cuda.current_device()):
+    with torch.cuda.device(
+        device if device is not None else torch.cuda.current_device()
+    ):
         flat = torch.as_tensor(_CudaArray(base, st.nbytes(), host), device="cuda")
-    return flat.view(host.dtype).as_strided(host.shape, host.stride(), host.storage_offset())
+    return flat.view(host.dtype).as_strided(
+        host.shape, host.stride(), host.storage_offset()
+    )
 
 
 # --------------------------------------------------------------------------- kernels
@@ -169,10 +174,24 @@ def _pooled_host_write_kernel(
             o = tl.arange(0, ROW_PAD)
             m = o < ROW
             tl.store(HOST + base + o, tl.load(K + i * s_k + o, mask=m), mask=m)
-            tl.store(HOST + base + 64 * ROW + o, tl.load(V + i * s_v + o, mask=m), mask=m)
+            tl.store(
+                HOST + base + 64 * ROW + o, tl.load(V + i * s_v + o, mask=m), mask=m
+            )
 
 
-@triton.jit(do_not_specialize=["s_rk", "s_rv", "s_hpt", "layer", "r", "min_pos", "rpr", "sink", "H_CAP"])
+@triton.jit(
+    do_not_specialize=[
+        "s_rk",
+        "s_rv",
+        "s_hpt",
+        "layer",
+        "r",
+        "min_pos",
+        "rpr",
+        "sink",
+        "H_CAP",
+    ]
+)
 def _spill_ring_pages_kernel(
     RK,
     RV,
@@ -201,12 +220,20 @@ def _spill_ring_pages_kernel(
         pos = pg * 64 + t
         rel = pos - min_pos.to(tl.int64)
         if rel >= 0:
-            ring_row = sink.to(tl.int64) + r.to(tl.int64) * rpr.to(tl.int64) + (rel % rpr.to(tl.int64))
+            ring_row = (
+                sink.to(tl.int64)
+                + r.to(tl.int64) * rpr.to(tl.int64)
+                + (rel % rpr.to(tl.int64))
+            )
             base = ((hp * L + layer) * 2 * 64 + t) * ROW
             o = tl.arange(0, ROW_PAD)
             m = o < ROW
             tl.store(HOST + base + o, tl.load(RK + ring_row * s_rk + o, mask=m), mask=m)
-            tl.store(HOST + base + 64 * ROW + o, tl.load(RV + ring_row * s_rv + o, mask=m), mask=m)
+            tl.store(
+                HOST + base + 64 * ROW + o,
+                tl.load(RV + ring_row * s_rv + o, mask=m),
+                mask=m,
+            )
 
 
 @triton.jit(do_not_specialize=["R", "P_MAX", "H_CAP", "G"])
@@ -267,7 +294,12 @@ def _plan_pooled_kernel(
     res = tl.load(RESID + g * s_res + s, mask=sin, other=-1)
     age = tl.load(AGE + g * s_age + s, mask=sin, other=0)
 
-    match = (page[:, None] == res[None, :]) & pk[:, None] & sin[None, :] & (res[None, :] >= 0)
+    match = (
+        (page[:, None] == res[None, :])
+        & pk[:, None]
+        & sin[None, :]
+        & (res[None, :] >= 0)
+    )
     hit_slot = tl.max(tl.where(match, s[None, :], -1), axis=1)
     hit = hit_slot >= 0
     miss = pk & (hit_slot < 0)
@@ -296,11 +328,19 @@ def _plan_pooled_kernel(
     tl.store(FAR_SLOT + r * s_fs + k, global_slot, mask=kin)
     tl.store(RESID + g * s_res + mslot, page, mask=miss & (mslot >= 0))
     stamp = tl.max(tl.where(sin, age, 0), axis=0) + 1
-    tl.store(AGE + g * s_age + local_slot, tl.full([NP_PAD], 0, tl.int32) + stamp, mask=local_slot >= 0)
+    tl.store(
+        AGE + g * s_age + local_slot,
+        tl.full([NP_PAD], 0, tl.int32) + stamp,
+        mask=local_slot >= 0,
+    )
 
     fetch = miss & (mslot >= 0)
     fi = fetch.to(tl.int32)
-    w = tl.atomic_add(COUNT, tl.sum(fi, axis=0), sem="relaxed") + tl.cumsum(fi, axis=0) - fi
+    w = (
+        tl.atomic_add(COUNT, tl.sum(fi, axis=0), sem="relaxed")
+        + tl.cumsum(fi, axis=0)
+        - fi
+    )
     wm = fetch & (w < CAP)
     tl.store(WORK + 2 * w, hp, mask=wm)
     tl.store(WORK + 2 * w + 1, g * S + mslot.to(tl.int64), mask=wm)
@@ -552,11 +592,11 @@ class PooledPageCache:
         num_kv_heads: int,
         head_dim: int,
         *,
-        slots_per_group: int = S_DEFAULT,
-        npick: int = NP_DEFAULT,
+        slots_per_group: int,
+        npick: int,
         dtype: torch.dtype = torch.bfloat16,
         device="cuda",
-    ) -> "PooledPageCache":
+    ) -> PooledPageCache:
         G = max(1, int(num_groups))
         S = int(slots_per_group)
         stage = torch.empty(
@@ -569,7 +609,16 @@ class PooledPageCache:
         work = torch.empty((G * npick, 2), dtype=torch.int64, device=device)
         count = torch.zeros(1, dtype=torch.int32, device=device)
         stats = torch.zeros(3, dtype=torch.int64, device=device)
-        return cls(stage=stage, resid=resid, age=age, work=work, count=count, stats=stats, G=G, S=S)
+        return cls(
+            stage=stage,
+            resid=resid,
+            age=age,
+            work=work,
+            count=count,
+            stats=stats,
+            G=G,
+            S=S,
+        )
 
     def reset_group(self, g: int) -> None:
         self.resid[g].fill_(-1)
@@ -586,7 +635,7 @@ class PooledPageCache:
         far_page: torch.Tensor,
         far_slot: torch.Tensor,
         *,
-        active: torch.Tensor | None = None,
+        active: Optional[torch.Tensor] = None,
         programs: int = GATHER_PROGRAMS,
     ) -> None:
         bs = int(rpi.shape[0])

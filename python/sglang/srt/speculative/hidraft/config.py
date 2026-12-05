@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import functools
 import json
+import os
 from typing import Any, Literal, Optional, Union
 
 import msgspec
 
-HIDRAFT_PAGE_SIZE = 64
+from sglang.kernels.ops.speculative.hidraft.pages import PAGE_SIZE as HIDRAFT_PAGE_SIZE
+
+# Budget used when neither the config nor the draft's sliding window sets one
+# (a 2048-token window minus the query token).
+HIDRAFT_DEFAULT_BUDGET = 2047
 HIDRAFT_NUM_KEPT_QUERIES = 8
 HIDRAFT_MAX_PICKED_PAGES = 24
 HIDRAFT_SUPPORTED_ALGORITHMS = (
@@ -17,7 +23,6 @@ HIDRAFT_SUPPORTED_ALGORITHMS = (
     "EAGLE3",
     "NEXTN",
     "STANDALONE",
-    "DFLY",
 )
 
 
@@ -27,7 +32,7 @@ class HiDraftConfig(msgspec.Struct, frozen=True):
     Attributes:
         budget: Total draft context budget in tokens (far + recent), excluding
             the current draft block. 0 auto-resolves from the draft's native
-            sliding window (or 2047 if full-attention).
+            sliding window (or ``HIDRAFT_DEFAULT_BUDGET`` if full-attention).
         recent: Number of most-recent context tokens always kept in place.
         pick_layer: Target full-attention layer_id whose queries score pages.
             -1 auto-selects the middle full-attention layer of the target.
@@ -51,8 +56,6 @@ class HiDraftConfig(msgspec.Struct, frozen=True):
             Standalone).
         spill_margin: Pages of headroom before the ring wraps when lazily
             spilling pages to the host pool.
-        enable_timing: Collect per-verify GPU %globaltimer timestamps for
-            overlap diagnostics.
     """
 
     budget: int = 0
@@ -65,20 +68,23 @@ class HiDraftConfig(msgspec.Struct, frozen=True):
     overlap: bool = True
     compact_rope: Union[Literal["auto"], bool] = "auto"
     spill_margin: int = 2
-    enable_timing: bool = False
 
 
 _VALID_FIELDS = frozenset(HiDraftConfig.__struct_fields__)
 
 
 def parse_hidraft_config(raw: Optional[Union[str, dict[str, Any]]]) -> HiDraftConfig:
-    """Parse ``--hidraft-config`` JSON string (or dict / None) into HiDraftConfig."""
+    """Parse ``--hidraft-config`` (JSON string, JSON file path, dict, or None)."""
     if raw is None or (isinstance(raw, str) and not raw.strip()):
         cfg = HiDraftConfig()
     else:
         if isinstance(raw, str):
+            text = raw
+            if not raw.lstrip().startswith("{") and os.path.isfile(raw):
+                with open(raw) as f:
+                    text = f.read()
             try:
-                data = json.loads(raw)
+                data = json.loads(text)
             except json.JSONDecodeError as e:
                 raise ValueError(f"--hidraft-config is not valid JSON: {e}") from e
         elif isinstance(raw, dict):
@@ -95,10 +101,19 @@ def parse_hidraft_config(raw: Optional[Union[str, dict[str, Any]]]) -> HiDraftCo
                 f"Unknown keys in --hidraft-config: {unknown}. "
                 f"Valid keys: {sorted(_VALID_FIELDS)}"
             )
-        cfg = HiDraftConfig(**data)
+        try:
+            cfg = msgspec.convert(data, HiDraftConfig, strict=False)
+        except msgspec.ValidationError as e:
+            raise ValueError(f"Invalid --hidraft-config: {e}") from e
 
     validate_hidraft_config(cfg)
     return cfg
+
+
+@functools.lru_cache(maxsize=8)
+def get_hidraft_config(raw: Optional[str]) -> HiDraftConfig:
+    """Cached ``parse_hidraft_config`` for the server-arg string."""
+    return parse_hidraft_config(raw)
 
 
 def validate_hidraft_config(cfg: HiDraftConfig) -> None:
