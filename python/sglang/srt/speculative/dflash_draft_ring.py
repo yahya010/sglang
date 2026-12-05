@@ -197,10 +197,12 @@ def draft_kv_ring_window_left_from_config(draft_hf_config) -> int:
         return int(window_left)
     spec = get_spec()
     if spec.enable_hidraft:
-        from sglang.srt.speculative.hidraft.config import parse_hidraft_config
+        from sglang.srt.speculative.hidraft.config import (
+            HIDRAFT_DEFAULT_BUDGET,
+            get_hidraft_config,
+        )
 
-        budget = parse_hidraft_config(spec.hidraft_config).budget
-        return int(budget) if budget > 0 else 2047
+        return get_hidraft_config(spec.hidraft_config).budget or HIDRAFT_DEFAULT_BUDGET
     return int(window_left)
 
 

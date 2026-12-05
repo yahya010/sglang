@@ -61,7 +61,9 @@ def _keep_verify_kernel(
                 tl.store(TQ + r * s_tq_r + q * s_tq_q + w, v, mask=wm)
                 tl.store(QPOS + r * s_qpos + q, (n0 + j).to(tl.int32))
     q0 = p % NQ
-    tl.store(TQ + r * s_tq_r + q0 * s_tq_q + w, tl.load(QB + b * s_qb + w, mask=wm), mask=wm)
+    tl.store(
+        TQ + r * s_tq_r + q0 * s_tq_q + w, tl.load(QB + b * s_qb + w, mask=wm), mask=wm
+    )
     tl.store(QPOS + r * s_qpos + q0, p.to(tl.int32))
     if not IS_TREE:
         for j in tl.static_range(0, B):
@@ -188,7 +190,12 @@ def keep_prefill_queries(
     _, nq, h, d = tq.shape
     W = h * d
     q2 = q.reshape(q.shape[0], W)
-    assert q2.stride(1) == 1 and tq.stride(1) == W and tq.stride(3) == 1 and qpos.stride(1) == 1
+    assert (
+        q2.stride(1) == 1
+        and tq.stride(1) == W
+        and tq.stride(3) == 1
+        and qpos.stride(1) == 1
+    )
     _keep_prefill_kernel[(bs,)](
         q2,
         tq,

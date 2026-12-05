@@ -1051,7 +1051,8 @@ def _handle_dspark(server_args: ServerArgs) -> None:
             "scheduler, which is off under SGLANG_RAGGED_VERIFY_MODE=static; it "
             "will be a no-op."
         )
-    _resolve_dflash_draft_kv_ring(server_args)
+    if cfg.enable_hidraft:
+        _resolve_dflash_draft_kv_ring(server_args)
 
 
 def _load_draft_hf_config(cfg):
@@ -1266,11 +1267,13 @@ def _resolve_dflash_draft_kv_ring(server_args: ServerArgs) -> None:
 
     cfg = resolving_view(server_args)
     env_ring = envs.SGLANG_ENABLE_DFLASH_DRAFT_KV_RING.get()
+    # HiDraft offload backs the ring with a host tier, so it also serves
+    # full-attention drafts (DFlash, DSpark).
     hidraft_wants_ring = False
-    if cfg.enable_hidraft and not env_ring and current_platform.is_cuda():
-        from sglang.srt.speculative.hidraft.config import parse_hidraft_config
+    if cfg.enable_hidraft and current_platform.is_cuda():
+        from sglang.srt.speculative.hidraft.config import get_hidraft_config
 
-        hidraft_wants_ring = parse_hidraft_config(cfg.hidraft_config).offload
+        hidraft_wants_ring = get_hidraft_config(cfg.hidraft_config).offload
     if not env_ring and not hidraft_wants_ring:
         return
     draft_backend = cfg.speculative_draft_attention_backend
@@ -1293,15 +1296,17 @@ def _resolve_dflash_draft_kv_ring(server_args: ServerArgs) -> None:
         allow_full_attention=hidraft_wants_ring,
     )
     if reason is not None:
-        if env_ring:
+        if not hidraft_wants_ring:
             raise ValueError(f"SGLANG_ENABLE_DFLASH_DRAFT_KV_RING=1, but {reason}.")
         logger.info(
-            "HiDraft: DFLASH draft KV ring unavailable (%s); running HiDraft "
-            "over the resident draft KV pool.",
+            "HiDraft: draft KV ring unavailable (%s); using the resident draft "
+            "KV pool.",
             reason,
         )
         return
-    logger.info("DFLASH draft KV ring: on%s.", " (enabled by HiDraft)" if hidraft_wants_ring else "")
+    logger.info(
+        "Draft KV ring: on%s.", " (enabled by HiDraft)" if hidraft_wants_ring else ""
+    )
     declare_resolution(
         server_args,
         "_resolve_dflash_draft_kv_ring",
@@ -1313,7 +1318,7 @@ def _resolve_hidraft(server_args: ServerArgs) -> None:
     """Validate and resolve --enable-hidraft / --hidraft-config."""
     from sglang.srt.speculative.hidraft.config import (
         HIDRAFT_SUPPORTED_ALGORITHMS,
-        parse_hidraft_config,
+        get_hidraft_config,
     )
 
     cfg = resolving_view(server_args)
@@ -1331,8 +1336,18 @@ def _resolve_hidraft(server_args: ServerArgs) -> None:
         )
     if cfg.device != "cuda":
         raise ValueError("--enable-hidraft currently requires CUDA.")
+    unsupported = {
+        "--pp-size > 1": cfg.pp_size != 1,
+        "DP attention": attn_dp_enabled_of(cfg),
+        "PD disaggregation": cfg.disaggregation_mode != "null",
+        "decode context parallelism": (cfg.dcp_size or 1) != 1,
+        "attention context parallelism": (cfg.attn_cp_size or 1) != 1,
+    }
+    bad = [name for name, on in unsupported.items() if on]
+    if bad:
+        raise ValueError(f"--enable-hidraft does not support {', '.join(bad)} yet.")
 
-    hcfg = parse_hidraft_config(cfg.hidraft_config)
+    hcfg = get_hidraft_config(cfg.hidraft_config)
 
     logger.info(
         "HiDraft enabled: algo=%s, budget=%s, recent=%d, pick_layer=%d, "

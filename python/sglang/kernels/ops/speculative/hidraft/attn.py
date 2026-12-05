@@ -7,7 +7,7 @@ Supports all combinations via compile-time specialization:
   - ``RING_MODE=False``: reads both picked far pages and the recent run directly
     from the resident draft KV pool via ``req_to_token[r, pos]`` (zero staging
     or offloading required when ``offload=False``).
-  - ``CAUSAL=False`` (parallel block drafters: DFlash2, DSpark, DFly) or
+  - ``CAUSAL=False`` (parallel block drafters: DFlash, DFlash2, DSpark) or
     ``CAUSAL=True`` (autoregressive/chain drafters: EAGLE-3, MTP, Standalone).
   - ``COMPACT_ROPE=True`` (re-rotates far pages in-register to compact
     positions right before the recent run for short-window / short-trained
@@ -20,13 +20,12 @@ CUDA-graph capturable: fixed grid ``(bs, KVH, splits)``, zero host syncs.
 from __future__ import annotations
 
 import functools
-from typing import Optional
+from typing import NamedTuple, Optional
 
 import torch
 import triton
 import triton.language as tl
 
-PAGE_SIZE = 64
 LOG2E = 1.4426950408889634
 _FP8_KV_DTYPE = (
     getattr(torch, "float8_e4m3fnuz", torch.float8_e4m3fn)
@@ -36,13 +35,13 @@ _FP8_KV_DTYPE = (
 
 
 @triton.jit
-def _online2(sc, v, m_i, l_i, acc):
+def _online2(sc, v, m_i, l_i, acc, v_scale):
     m_new = tl.maximum(m_i, tl.max(sc, 1))
     m_safe = tl.where(m_new == float("-inf"), 0.0, m_new)
     alpha = tl.exp2(m_i - m_safe)
     p = tl.exp2(sc - m_safe[:, None])
     l_i = l_i * alpha + tl.sum(p, 1)
-    acc = acc * alpha[:, None] + tl.dot(p.to(v.dtype), v)
+    acc = acc * alpha[:, None] + tl.dot(p.to(v.dtype), v) * v_scale
     return m_new, l_i, acc
 
 
@@ -53,6 +52,8 @@ def _pick(vec, jj, k):
 
 @triton.jit(
     do_not_specialize=[
+        "kv_k_scale",
+        "kv_v_scale",
         "window",
         "recent",
         "rpr",
@@ -91,6 +92,8 @@ def _hidraft_attn_split_kernel(
     AP,
     O,
     qk_scale,
+    kv_k_scale,
+    kv_v_scale,
     window,
     recent,
     rpr,
@@ -153,6 +156,8 @@ def _hidraft_attn_split_kernel(
     n = tl.load(N + b).to(tl.int32)
     rkb = RK + g * srk_h
     rvb = RV + g * srv_h
+    # Cached (possibly FP8) keys/values carry the KV-cache scales; the block does not.
+    qk_kv = qk_scale * kv_k_scale
     bstep = tl.maximum(tl.load(BPOS + b).to(tl.int32) - n, 0) if BRANCH_MODE else 0
 
     if sp == SPLITS - 1:
@@ -168,12 +173,14 @@ def _hidraft_attn_split_kernel(
         kbp = KB + brow[:, None] * skb_r + g * HD
         k1 = tl.load(kbp + dh[None, :], mask=bm[:, None], other=0.0).to(q1.dtype)
         k2 = tl.load(kbp + HALF + dh[None, :], mask=bm[:, None], other=0.0).to(q1.dtype)
-        v = tl.load(VB + brow[:, None] * svb_r + g * HD + d[None, :], mask=bm[:, None], other=0.0).to(
-            q1.dtype
-        )
+        v = tl.load(
+            VB + brow[:, None] * svb_r + g * HD + d[None, :],
+            mask=bm[:, None],
+            other=0.0,
+        ).to(q1.dtype)
         sc = tl.dot(q1, tl.trans(k1)) + tl.dot(q2, tl.trans(k2))
         sc = tl.where(bvis, sc * qk_scale, float("-inf"))
-        m_i, l_i, acc = _online2(sc, v, m_i, l_i, acc)
+        m_i, l_i, acc = _online2(sc, v, m_i, l_i, acc, 1.0)
         if BRANCH_MODE:
             last_page = n % branch_page_size
             prefix_base = n - last_page
@@ -186,14 +193,20 @@ def _hidraft_attn_split_kernel(
                 bld = bm & (bcol >= 0) & (bcol < ctx_lim)
                 btok = tl.load(R2T + r * sr2t + bcol, mask=bld, other=0).to(tl.int64)
                 bkp = rkb + btok[:, None] * srk_r
-                bk1 = tl.load(bkp + dh[None, :], mask=bld[:, None], other=0.0).to(q1.dtype)
-                bk2 = tl.load(bkp + HALF + dh[None, :], mask=bld[:, None], other=0.0).to(q1.dtype)
+                bk1 = tl.load(bkp + dh[None, :], mask=bld[:, None], other=0.0).to(
+                    q1.dtype
+                )
+                bk2 = tl.load(
+                    bkp + HALF + dh[None, :], mask=bld[:, None], other=0.0
+                ).to(q1.dtype)
                 bv = tl.load(
-                    rvb + btok[:, None] * srv_r + d[None, :], mask=bld[:, None], other=0.0
+                    rvb + btok[:, None] * srv_r + d[None, :],
+                    mask=bld[:, None],
+                    other=0.0,
                 ).to(q1.dtype)
                 bsc = tl.dot(q1, tl.trans(bk1)) + tl.dot(q2, tl.trans(bk2))
-                bsc = tl.where(bvis & bld[None, :], bsc * qk_scale, float("-inf"))
-                m_i, l_i, acc = _online2(bsc, bv, m_i, l_i, acc)
+                bsc = tl.where(bvis & bld[None, :], bsc * qk_kv, float("-inf"))
+                m_i, l_i, acc = _online2(bsc, bv, m_i, l_i, acc, kv_v_scale)
 
     mpos = tl.load(MINP + r)
     fn = tl.minimum(tl.load(FN + r), fcap)
@@ -204,7 +217,9 @@ def _hidraft_attn_split_kernel(
     f_size = tl.load(FSZ + fbase + jj, mask=fm, other=0)
     f_start = tl.load(FST + fbase + jj, mask=fm, other=0)
     if RING_MODE:
-        f_slot = tl.minimum(tl.maximum(tl.load(FS + fbase + jj, mask=fm, other=0), 0), nslot - 1)
+        f_slot = tl.minimum(
+            tl.maximum(tl.load(FS + fbase + jj, mask=fm, other=0), 0), nslot - 1
+        )
     nf = tl.maximum(fn, 0)
     ftok = tl.where(fn > 0, tl.load(FT + r), 0)
     run = tl.maximum(tl.where(fn > 0, recent, tl.minimum(n - mpos, window)), 0)
@@ -244,9 +259,9 @@ def _hidraft_attn_split_kernel(
             kp = rkb + tok[:, None] * srk_r
             f1 = tl.load(kp + dh[None, :], mask=ok[:, None], other=0.0)
             f2 = tl.load(kp + HALF + dh[None, :], mask=ok[:, None], other=0.0)
-            v = tl.load(rvb + tok[:, None] * srv_r + d[None, :], mask=ok[:, None], other=0.0).to(
-                q1.dtype
-            )
+            v = tl.load(
+                rvb + tok[:, None] * srv_r + d[None, :], mask=ok[:, None], other=0.0
+            ).to(q1.dtype)
 
         if COMPACT_ROPE:
             delta = c0 + st - pg * 64
@@ -265,8 +280,8 @@ def _hidraft_attn_split_kernel(
             vis = ok[None, :]
 
         sc = tl.dot(q1, tl.trans(kr1)) + tl.dot(q2, tl.trans(kr2))
-        sc = tl.where(vis, sc * qk_scale, float("-inf"))
-        m_i, l_i, acc = _online2(sc, v, m_i, l_i, acc)
+        sc = tl.where(vis, sc * qk_kv, float("-inf"))
+        m_i, l_i, acc = _online2(sc, v, m_i, l_i, acc, kv_v_scale)
 
     for j in range(tl.maximum(lo, nf) - nf, hi - nf):
         e = j * BLOCK + tl.arange(0, BLOCK)
@@ -282,12 +297,14 @@ def _hidraft_attn_split_kernel(
         kp = rkb + tok[:, None] * srk_r
         k1 = tl.load(kp + dh[None, :], mask=ld[:, None], other=0.0).to(q1.dtype)
         k2 = tl.load(kp + HALF + dh[None, :], mask=ld[:, None], other=0.0).to(q1.dtype)
-        v = tl.load(rvb + tok[:, None] * srv_r + d[None, :], mask=ld[:, None], other=0.0).to(
-            q1.dtype
-        )
+        v = tl.load(
+            rvb + tok[:, None] * srv_r + d[None, :], mask=ld[:, None], other=0.0
+        ).to(q1.dtype)
         sc = tl.dot(q1, tl.trans(k1)) + tl.dot(q2, tl.trans(k2))
-        sc = tl.where(ld[None, :] & (cpos[None, :] >= lim[:, None]), sc * qk_scale, float("-inf"))
-        m_i, l_i, acc = _online2(sc, v, m_i, l_i, acc)
+        sc = tl.where(
+            ld[None, :] & (cpos[None, :] >= lim[:, None]), sc * qk_kv, float("-inf")
+        )
+        m_i, l_i, acc = _online2(sc, v, m_i, l_i, acc, kv_v_scale)
 
     if DIRECT_OUT:
         out_val = (acc / tl.where(qmask, l_i, 1.0)[:, None]).to(O.dtype.element_ty)
@@ -327,10 +344,17 @@ def _hidraft_attn_combine_kernel(
     ss = tl.arange(0, SP_PAD)
     d = tl.arange(0, HD)
     msk = (ss[:, None] < nsplit) & (hh[None, :] < REP)
-    off = (b * KVH + g).to(tl.int64) * nsplit * QR_PAD + ss[:, None] * QR_PAD + t * REP + hh[None, :]
+    off = (
+        (b * KVH + g).to(tl.int64) * nsplit * QR_PAD
+        + ss[:, None] * QR_PAD
+        + t * REP
+        + hh[None, :]
+    )
     m = tl.load(MP + off, mask=msk, other=float("-inf"))
     lsp = tl.load(LP + off, mask=msk, other=0.0)
-    a = tl.load(AP + off[:, :, None] * HD + d[None, None, :], mask=msk[:, :, None], other=0.0)
+    a = tl.load(
+        AP + off[:, :, None] * HD + d[None, None, :], mask=msk[:, :, None], other=0.0
+    )
     mx = tl.max(m, 0)
     w = tl.exp2(m - tl.where(mx == float("-inf"), 0.0, mx)[None, :])
     lsum = tl.sum(w * lsp, 0)
@@ -340,6 +364,21 @@ def _hidraft_attn_combine_kernel(
         out.to(O.dtype.element_ty),
         mask=(hh < REP)[:, None],
     )
+
+
+class PageSelection(NamedTuple):
+    """Per-request-slot far-page selection read by every draft adapter.
+
+    ``far_slot`` is only set when far pages are served from the GPU stage cache.
+    """
+
+    min_pos: torch.Tensor  # [R] int32, first position the draft may read
+    far_n: torch.Tensor  # [R] int32, number of picked far pages
+    far_tok: torch.Tensor  # [R] int32, tokens across picked far pages
+    far_page: torch.Tensor  # [R, NPICK] int32, logical page ids (ascending)
+    far_size: torch.Tensor  # [R, NPICK] int32, valid tokens per page
+    far_start: torch.Tensor  # [R, NPICK] int32, compact start offset per page
+    far_slot: Optional[torch.Tensor] = None  # [R, NPICK] int32, stage slots
 
 
 _TABLES: dict = {}
@@ -354,10 +393,19 @@ def rope_tables(theta: float, head_dim: int, max_pos: int, device):
     t = _TABLES.get(key)
     if t is None or t[0].shape[0] < max_pos:
         inv = 1.0 / (
-            float(theta) ** (torch.arange(0, head_dim, 2, dtype=torch.float32, device=dev) / head_dim)
+            float(theta)
+            ** (
+                torch.arange(0, head_dim, 2, dtype=torch.float32, device=dev) / head_dim
+            )
         )
-        ang = torch.arange(max_pos, dtype=torch.float64, device=dev)[:, None] * inv.double()[None]
-        t = _TABLES[key] = (ang.cos().float().contiguous(), ang.sin().float().contiguous())
+        ang = (
+            torch.arange(max_pos, dtype=torch.float64, device=dev)[:, None]
+            * inv.double()[None]
+        )
+        t = _TABLES[key] = (
+            ang.cos().float().contiguous(),
+            ang.sin().float().contiguous(),
+        )
     return t[0][:max_pos], t[1][:max_pos]
 
 
@@ -366,7 +414,10 @@ def rope_tables_from_module(rotary_emb, max_pos: int, device):
     dev = torch.device(device)
     if dev.type == "cuda" and dev.index is None:
         dev = torch.device("cuda", torch.cuda.current_device())
-    if hasattr(rotary_emb, "cos_sin_cache") and rotary_emb.cos_sin_cache.shape[0] >= max_pos:
+    if (
+        hasattr(rotary_emb, "cos_sin_cache")
+        and rotary_emb.cos_sin_cache.shape[0] >= max_pos
+    ):
         half = int(rotary_emb.rotary_dim) // 2
         cache = rotary_emb.cos_sin_cache[:max_pos].to(device=dev, dtype=torch.float32)
         return cache[:, :half].contiguous(), cache[:, half : 2 * half].contiguous()
@@ -374,9 +425,13 @@ def rope_tables_from_module(rotary_emb, max_pos: int, device):
         try:
             inv = rotary_emb._compute_inv_freq(rotary_emb.base)
         except TypeError:
-            inv = rotary_emb._compute_inv_freq(getattr(rotary_emb, "scaling_factor", 1.0))
+            inv = rotary_emb._compute_inv_freq(
+                getattr(rotary_emb, "scaling_factor", 1.0)
+            )
         inv = inv.to(device=dev, dtype=torch.float64)
-        ang = torch.arange(max_pos, dtype=torch.float64, device=dev)[:, None] * inv[None]
+        ang = (
+            torch.arange(max_pos, dtype=torch.float64, device=dev)[:, None] * inv[None]
+        )
         return ang.cos().float().contiguous(), ang.sin().float().contiguous()
     return rope_tables(float(rotary_emb.base), int(rotary_emb.rotary_dim), max_pos, dev)
 
@@ -434,12 +489,7 @@ def hidraft_attend(
     kv_v: torch.Tensor,
     req_pool_indices: torch.Tensor,
     seq_lens: torch.Tensor,
-    min_pos: torch.Tensor,
-    far_n: torch.Tensor,
-    far_tok: torch.Tensor,
-    far_page: torch.Tensor,
-    far_size: torch.Tensor,
-    far_start: torch.Tensor,
+    sel: PageSelection,
     cos: Optional[torch.Tensor],
     sin: Optional[torch.Tensor],
     *,
@@ -448,10 +498,11 @@ def hidraft_attend(
     recent: int,
     causal: bool = False,
     compact_rope: bool = True,
-    # Ring + pooled stage mode (RING_MODE=True):
+    k_scale: float = 1.0,
+    v_scale: float = 1.0,
+    # Ring + pooled stage mode (RING_MODE=True, uses sel.far_slot):
     stage_k: Optional[torch.Tensor] = None,
     stage_v: Optional[torch.Tensor] = None,
-    far_slot: Optional[torch.Tensor] = None,
     rpr: int = 0,
     sink: int = 0,
     # Resident GPU pool mode (RING_MODE=False):
@@ -466,14 +517,21 @@ def hidraft_attend(
     num_warps: Optional[int] = None,
     num_stages: Optional[int] = None,
 ) -> torch.Tensor:
-    """Unified HiDraft attention over ``[far pages][recent run][block]``."""
+    """Unified HiDraft attention over ``[far pages][recent run][block]``.
+
+    ``k_scale``/``v_scale`` dequantize the cached (e.g. FP8) draft KV; the
+    current block ``k_blk``/``v_blk`` is unquantized.
+    """
     bs = int(req_pool_indices.shape[0])
+    min_pos, far_n, far_tok, far_page, far_size, far_start, far_slot = sel
     if bs == 0:
         return q.new_empty(q.shape)
     ring_mode = stage_k is not None
     branch_mode = branch_positions is not None
     if ring_mode:
-        assert not branch_mode, "branch_mode is only supported with resident req_to_token"
+        assert not branch_mode, (
+            "branch_mode is only supported with resident req_to_token"
+        )
         assert stage_v is not None and far_slot is not None and rpr > 0
         nslot = stage_k.shape[0]
         ssk_s, ssk_t, ssk_h = stage_k.stride(0), stage_k.stride(1), stage_k.stride(2)
@@ -509,7 +567,9 @@ def hidraft_attend(
 
     if compact_rope:
         assert cos is not None and sin is not None
-        assert cos.dtype == torch.float32 and cos.is_contiguous() and sin.is_contiguous()
+        assert (
+            cos.dtype == torch.float32 and cos.is_contiguous() and sin.is_contiguous()
+        )
         maxpos = cos.shape[0]
     else:
         cos = sin = q2
@@ -519,7 +579,12 @@ def hidraft_attend(
     farp = triton.next_power_of_2(far_page.shape[1])
     qr = max(16, triton.next_power_of_2(B * rep))
     cfg = default_config(bs, KVH, qr, q.device, head_dim=D)
-    for k_, v_ in (("block", block), ("splits", splits), ("num_warps", num_warps), ("num_stages", num_stages)):
+    for k_, v_ in (
+        ("block", block),
+        ("splits", splits),
+        ("num_warps", num_warps),
+        ("num_stages", num_stages),
+    ):
         if v_ is not None:
             cfg[k_] = v_
     sp = cfg["splits"]
@@ -565,6 +630,8 @@ def hidraft_attend(
         ap,
         out2,
         float(scale) * LOG2E,
+        float(k_scale),
+        float(v_scale),
         window,
         recent,
         rpr,

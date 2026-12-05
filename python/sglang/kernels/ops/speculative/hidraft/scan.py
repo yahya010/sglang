@@ -12,7 +12,8 @@ import torch
 import triton
 import triton.language as tl
 
-PAGE_SIZE = 64
+from sglang.kernels.ops.speculative.hidraft.pages import PAGE_SIZE
+
 _SCAN_WAVES = 4
 _FP8_KV_DTYPE = (
     getattr(torch, "float8_e4m3fnuz", torch.float8_e4m3fn)
@@ -64,7 +65,12 @@ def _scan_stats_kernel(
     ri = tl.arange(0, RG)
     r = ri // GROUP
     rmask = r < NQ
-    q_base = TQ + slot * stq_r + r[:, None] * stq_q + (h * GROUP + ri % GROUP)[:, None] * stq_h
+    q_base = (
+        TQ
+        + slot * stq_r
+        + r[:, None] * stq_q
+        + (h * GROUP + ri % GROUP)[:, None] * stq_h
+    )
     qpos = tl.load(QPOS + slot * sqp_r + r, mask=rmask, other=-1).to(tl.int32)
     if HAS_KS:
         scale = scale * tl.load(KS).to(tl.float32)
@@ -74,9 +80,9 @@ def _scan_stats_kernel(
     if D <= D_TILE:
         d = tl.arange(0, D_TILE)
         dmask = d < D
-        q = tl.load(q_base + d[None, :], mask=rmask[:, None] & dmask[None, :], other=0.0).to(
-            tl.bfloat16
-        )
+        q = tl.load(
+            q_base + d[None, :], mask=rmask[:, None] & dmask[None, :], other=0.0
+        ).to(tl.bfloat16)
         for blk in tl.range(c, nblk, np_, num_stages=STAGES):
             pos = blk * 64 + tl.arange(0, 64)
             valid = pos < n
@@ -106,12 +112,12 @@ def _scan_stats_kernel(
             for d0 in tl.static_range(0, D, D_TILE):
                 d = d0 + tl.arange(0, D_TILE)
                 dmask = d < D
-                qc = tl.load(q_base + d[None, :], mask=rmask[:, None] & dmask[None, :], other=0.0).to(
-                    tl.bfloat16
-                )
-                kc = tl.load(k_base + d[None, :], mask=valid[:, None] & dmask[None, :], other=0.0).to(
-                    tl.bfloat16
-                )
+                qc = tl.load(
+                    q_base + d[None, :], mask=rmask[:, None] & dmask[None, :], other=0.0
+                ).to(tl.bfloat16)
+                kc = tl.load(
+                    k_base + d[None, :], mask=valid[:, None] & dmask[None, :], other=0.0
+                ).to(tl.bfloat16)
                 s += tl.dot(qc, tl.trans(kc), out_dtype=tl.float32)
             s = s * scale
             seen = valid[None, :] & (pos[None, :] <= qpos[:, None])
@@ -160,7 +166,9 @@ def _scan_lse_kernel(
         m_safe = tl.where(m_new == float("-inf"), 0.0, m_new)
         l = l * tl.exp(m - m_safe) + tl.sum(cl * tl.exp(cm - m_safe[None, :]), 0)
         m = m_new
-    tl.store(LSE + (b * KVH + h) * RG + ri, tl.where(l > 0, m + tl.log(l), float("-inf")))
+    tl.store(
+        LSE + (b * KVH + h) * RG + ri, tl.where(l > 0, m + tl.log(l), float("-inf"))
+    )
 
 
 @triton.jit
@@ -228,10 +236,15 @@ class ScanWorkspace:
         self.lse = torch.empty((bs, kvh, rg), **f)
 
     def fits(self, bs: int, kvh: int, rg: int, pages: int, parts: int) -> bool:
-        return bs <= self.bs and parts <= self.parts and (kvh, rg, pages) == (
-            self.kvh,
-            self.rg,
-            self.pages,
+        return (
+            bs <= self.bs
+            and parts <= self.parts
+            and (kvh, rg, pages)
+            == (
+                self.kvh,
+                self.rg,
+                self.pages,
+            )
         )
 
 
@@ -239,7 +252,9 @@ _WS: dict = {}
 _KEEP: list = []
 
 
-def _get_workspace(device, bs: int, kvh: int, rg: int, pages: int, parts: int) -> ScanWorkspace:
+def _get_workspace(
+    device, bs: int, kvh: int, rg: int, pages: int, parts: int
+) -> ScanWorkspace:
     key = (str(device), kvh, rg, pages)
     ws = _WS.get(key)
     if ws is None or not ws.fits(bs, kvh, rg, pages, parts):
@@ -284,7 +299,12 @@ def page_mass(
     bs = req_pool_indices.shape[0]
     _, nq, hq, d = tq.shape
     kvh = k_cache.shape[1]
-    assert hq % kvh == 0 and k_cache.shape[2] == d and tq.stride(-1) == 1 and k_cache.stride(-1) == 1
+    assert (
+        hq % kvh == 0
+        and k_cache.shape[2] == d
+        and tq.stride(-1) == 1
+        and k_cache.stride(-1) == 1
+    )
     assert qpos.shape[1] == nq and qpos.stride(1) == 1 and req_to_token.stride(1) == 1
     if k_cache.dtype == torch.uint8:
         k_cache = k_cache.view(_FP8_KV_DTYPE)
@@ -443,7 +463,10 @@ def select_pages(
     """Select the heaviest available 64-token pages fitting ``far`` tokens, sorted ascending."""
     bs, pages = mass.shape
     npick = far_page.shape[1]
-    assert mass.stride(1) == 1 and far_page.stride(1) == far_size.stride(1) == far_start.stride(1) == 1
+    assert (
+        mass.stride(1) == 1
+        and far_page.stride(1) == far_size.stride(1) == far_start.stride(1) == 1
+    )
     assert far <= 64 * npick
     if bs == 0:
         return

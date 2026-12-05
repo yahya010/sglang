@@ -27,12 +27,14 @@ from sglang.kernels.ops.speculative.hidraft.attn import (
 from sglang.kernels.ops.speculative.hidraft.mtp_rows import build_sparse_indices
 from sglang.srt.layers.logits_processor import LogitsProcessor
 from sglang.srt.layers.radix_attention import AttentionType, RadixAttention
+from sglang.srt.mem_cache.memory_pool import KVWriteLoc
 from sglang.srt.runtime_context import get_spec
 from sglang.srt.speculative.hidraft.config import (
+    HIDRAFT_DEFAULT_BUDGET,
     HIDRAFT_MAX_PICKED_PAGES,
     HIDRAFT_PAGE_SIZE,
     HiDraftConfig,
-    parse_hidraft_config,
+    get_hidraft_config,
 )
 from sglang.srt.speculative.hidraft.scorer import TargetPageScorer
 from sglang.srt.speculative.hidraft.tier import DraftPageTier
@@ -54,8 +56,14 @@ def _discover_draft_attn_pairs(
     return pairs
 
 
-def _bind_target_hooks(target_model_runner, scorer: TargetPageScorer, controller: "HiDraftController") -> None:
-    """Attach model-agnostic hooks to target ModelRunner, pick_attn, and LogitsProcessor."""
+def _bind_target_hooks(
+    target_model_runner, scorer: TargetPageScorer, controller: HiDraftController
+) -> None:
+    """Attach model-agnostic hooks to target ModelRunner, pick_attn, and LogitsProcessor.
+
+    The verify-pick side stream is joined from ``LogitsProcessor.forward`` because
+    the join must be recorded inside the captured target-verify CUDA graph.
+    """
     target_model_runner.hidraft_controller = controller
     scorer.pick_attn._hidraft_target_hook = controller
     for mod in target_model_runner.model.modules():
@@ -107,6 +115,14 @@ class HiDraftController:
         self.layer_id_to_idx: dict[int, int] = {
             attn.layer_id: i for i, (_, attn) in enumerate(draft_pairs)
         }
+        # Dequant scales of the cached (e.g. FP8) draft KV, per draft layer.
+        self._kv_scales: list[tuple[float, float]] = [
+            (
+                float(attn.k_scale_float) if attn.k_scale_float is not None else 1.0,
+                float(attn.v_scale_float) if attn.v_scale_float is not None else 1.0,
+            )
+            for _, attn in draft_pairs
+        ]
         self._layer_causal: list[bool] = [
             bool(causal_block)
             if causal_block is not None
@@ -114,7 +130,6 @@ class HiDraftController:
             for _, attn in draft_pairs
         ]
         self.causal_block = any(self._layer_causal)
-        self.draft_attn_ids: set[int] = {id(attn) for _, attn in draft_pairs}
 
         self.d_pool = draft_model_runner.token_to_kv_pool
         self.d_r2t = (
@@ -180,19 +195,7 @@ class HiDraftController:
 
         # Target page scorer.
         def _on_pick(rpi: torch.Tensor, active: torch.Tensor) -> None:
-            if self.tier is not None:
-                self.tier.fetch(
-                    rpi,
-                    self.scorer.far_n,
-                    self.scorer.far_tok,
-                    self.scorer.far_page,
-                    self.scorer.far_slot,
-                    active=active,
-                )
-
-        def _on_reset(r: int) -> None:
-            if self.tier is not None:
-                self.tier.release_slot(r)
+            self.tier.fetch(rpi, self.sel, active=active)
 
         self.scorer = TargetPageScorer(
             cfg=cfg,
@@ -202,14 +205,14 @@ class HiDraftController:
             min_pos=min_pos,
             is_tree=self._eagle_topk > 1,
             on_pick_selected=_on_pick if self.tier is not None else None,
-            on_slot_reset=_on_reset if self.tier is not None else None,
+            on_slot_reset=self.tier.release_slot if self.tier is not None else None,
         )
+        self.sel = self.scorer.sel
 
         # Sparse-index MTP helpers.
         self._sparse_width = 0
         self._sparse_cols: Optional[torch.Tensor] = None
         self._sparse_j64: Optional[torch.Tensor] = None
-        self._sparse_counts: Optional[torch.Tensor] = None
         if mode == "sparse_index":
             self._sparse_width = int(
                 self.d_pool.qsa_token_topk + self.d_pool.qsa_compress_ratio - 1
@@ -220,17 +223,21 @@ class HiDraftController:
             self._sparse_j64 = torch.arange(
                 HIDRAFT_PAGE_SIZE, dtype=torch.int64, device=self.device
             )
-            self._sparse_counts = torch.zeros(2, dtype=torch.int64, device=self.device)
 
         # Active prefill slot mapping (used during DFlash context KV materialization).
         self._prefill_slot: Optional[torch.Tensor] = None
         self._tier_floor_gen: list[int] = [-1] * int(R)
-        self.draft_counts = torch.zeros(2, dtype=torch.int64, device=self.device)
 
         # Bind target & draft hooks.
         _bind_target_hooks(target_model_runner, self.scorer, self)
         for _, attn in draft_pairs:
             attn._hidraft_draft_hook = self
+        self._draft_attention = {
+            "dflash": self._draft_block_attend,
+            "dspark": self._draft_block_attend,
+            "eagle_mha": self._draft_eagle_attend,
+            "sparse_index": self._draft_sparse_index,
+        }[mode]
 
         logger.info(
             "HiDraftController attached: mode=%s, layers=%d, budget=%d, window=%d, "
@@ -248,89 +255,63 @@ class HiDraftController:
     # ---- Factory constructors --------------------------------------------------------------------
 
     @classmethod
-    def maybe_attach_dflash(cls, worker) -> Optional["HiDraftController"]:
+    def maybe_attach_dflash(cls, worker) -> Optional[HiDraftController]:
+        return cls._maybe_attach_block_drafter(worker, "dflash", worker.block_size)
+
+    @classmethod
+    def maybe_attach_dspark(cls, worker) -> Optional[HiDraftController]:
+        return cls._maybe_attach_block_drafter(
+            worker, "dspark", worker.verify_num_draft_tokens
+        )
+
+    @classmethod
+    def _maybe_attach_block_drafter(
+        cls, worker, mode: str, verify_width: int
+    ) -> Optional[HiDraftController]:
+        """DFlash / DSpark: non-causal block drafters, optionally over a paged ring."""
         spec = get_spec()
         if not spec.enable_hidraft:
             return None
-        if not getattr(worker, "_hosts_draft", True) or worker.draft_model_runner is None:
+        if (
+            not getattr(worker, "_hosts_draft", True)
+            or worker.draft_model_runner is None
+        ):
             return None
-        cfg = parse_hidraft_config(spec.hidraft_config)
+        cfg = get_hidraft_config(spec.hidraft_config)
         from sglang.srt.speculative.dflash_utils import (
             get_dflash_attention_sliding_window_size,
         )
 
         draft_cfg = worker.draft_model_runner.model_config.hf_config
-        native_window = get_dflash_attention_sliding_window_size(draft_cfg)
-        has_native_window = native_window is not None and native_window > 0
+        native_window = get_dflash_attention_sliding_window_size(draft_cfg) or 0
+        has_native_window = native_window > 0
         if not has_native_window:
-            native_window = 2047
-        budget = cfg.budget if cfg.budget > 0 else int(native_window)
-        window = max(int(native_window), budget)
-        max_pos = int(getattr(draft_cfg, "max_position_embeddings", 2048) or 2048)
-        compact_rope = (
-            (has_native_window or max_pos <= 4096)
-            if cfg.compact_rope == "auto"
-            else bool(cfg.compact_rope)
-        )
+            native_window = HIDRAFT_DEFAULT_BUDGET
+        budget = cfg.budget or native_window
+        if cfg.compact_rope == "auto":
+            # Short-window / short-trained drafters need far pages re-rotated
+            # next to the recent run; long-context-trained ones keep absolute RoPE.
+            max_pos = int(getattr(draft_cfg, "max_position_embeddings", 0) or 0)
+            compact_rope = has_native_window or max_pos <= 4096
+        else:
+            compact_rope = bool(cfg.compact_rope)
         ring = getattr(worker, "draft_kv_ring", None)
         use_ring = ring is not None and getattr(ring, "paged", False) and cfg.offload
         return cls(
             cfg=cfg,
-            mode="dflash",
+            mode=mode,
             target_model_runner=worker.target_worker.model_runner,
             draft_model_runner=worker.draft_model_runner,
-            verify_width=int(worker.block_size),
+            verify_width=int(verify_width),
             budget=budget,
-            window=window,
+            window=max(native_window, budget),
             compact_rope=compact_rope,
-            causal_block=None,
             draft_kv_ring=ring if use_ring else None,
             defer_prefill_pick=use_ring,
         )
 
     @classmethod
-    def maybe_attach_dspark(cls, worker) -> Optional["HiDraftController"]:
-        spec = get_spec()
-        if not spec.enable_hidraft:
-            return None
-        if not getattr(worker, "_hosts_draft", True) or worker.draft_model_runner is None:
-            return None
-        cfg = parse_hidraft_config(spec.hidraft_config)
-        from sglang.srt.speculative.dflash_utils import (
-            get_dflash_attention_sliding_window_size,
-        )
-
-        draft_cfg = worker.draft_model_runner.model_config.hf_config
-        native_window = get_dflash_attention_sliding_window_size(draft_cfg)
-        has_native_window = native_window is not None and native_window > 0
-        if not has_native_window:
-            native_window = 2047
-        budget = cfg.budget if cfg.budget > 0 else int(native_window)
-        window = max(int(native_window), budget)
-        max_pos = int(getattr(draft_cfg, "max_position_embeddings", 2048) or 2048)
-        compact_rope = (
-            (has_native_window or max_pos <= 4096)
-            if cfg.compact_rope == "auto"
-            else bool(cfg.compact_rope)
-        )
-        ring = getattr(worker, "draft_kv_ring", None)
-        use_ring = ring is not None and getattr(ring, "paged", False) and cfg.offload
-        return cls(
-            cfg=cfg,
-            mode="dspark",
-            target_model_runner=worker.target_worker.model_runner,
-            draft_model_runner=worker.draft_model_runner,
-            verify_width=int(worker.verify_num_draft_tokens),
-            budget=budget,
-            window=window,
-            compact_rope=compact_rope,
-            causal_block=None,
-            draft_kv_ring=ring if use_ring else None,
-            defer_prefill_pick=use_ring,
-        )
-
-    @classmethod
-    def maybe_attach_eagle(cls, worker) -> Optional["HiDraftController"]:
+    def maybe_attach_eagle(cls, worker) -> Optional[HiDraftController]:
         spec = get_spec()
         if not spec.enable_hidraft:
             return None
@@ -342,10 +323,10 @@ class HiDraftController:
         )
         if dmr is None:
             return None
-        cfg = parse_hidraft_config(spec.hidraft_config)
+        cfg = get_hidraft_config(spec.hidraft_config)
         is_qsa = getattr(dmr.token_to_kv_pool, "qsa_token_topk", None) is not None
         verify_width = int(worker.speculative_num_draft_tokens)
-        budget = cfg.budget if cfg.budget > 0 else 2047
+        budget = cfg.budget or HIDRAFT_DEFAULT_BUDGET
         if is_qsa:
             mode = "sparse_index"
             compact_rope = False
@@ -360,7 +341,9 @@ class HiDraftController:
             else:
                 compact_rope = bool(cfg.compact_rope)
             window = budget + verify_width
-        eagle_topk = int(getattr(worker, "topk", None) or spec.speculative_eagle_topk or 1)
+        eagle_topk = int(
+            getattr(worker, "topk", None) or spec.speculative_eagle_topk or 1
+        )
         eagle_num_steps = int(
             getattr(worker, "speculative_num_steps", None)
             or spec.speculative_num_steps
@@ -404,6 +387,7 @@ class HiDraftController:
             return
         slots = [req.kv.req_pool_idx for req in batch.reqs]
         self.scorer.sync_generations(slots)
+        self.tier.reclaim(self.tmr.req_to_token_pool.free_slots)
         for req, pref in zip(batch.reqs, batch.prefix_lens):
             r = req.kv.req_pool_idx
             g = int(self.scorer.req_generation[r])
@@ -427,9 +411,10 @@ class HiDraftController:
         if self.tier is None:
             return
         slots = [req.kv.req_pool_idx for req in batch.reqs]
-        # CPU upper bound on sequence length after committing up to block_size tokens.
+        # CPU upper bound on the sequence length after this commit. Under overlap
+        # scheduling req.output_ids lags one step, so allow two blocks.
         upper_lens = [
-            len(req.origin_input_ids) + len(req.output_ids) + int(block_size)
+            len(req.origin_input_ids) + len(req.output_ids) + 2 * int(block_size)
             for req in batch.reqs
         ]
         self.tier.ensure_pages_for_decode(slots, upper_lens)
@@ -447,9 +432,9 @@ class HiDraftController:
         if self._prefill_slot is not None:
             slot = self._prefill_slot
         else:
-            slot = torch.div(
-                cache_loc - self.sink, self.rpr, rounding_mode="floor"
-            ).to(torch.int32)
+            slot = torch.div(cache_loc - self.sink, self.rpr, rounding_mode="floor").to(
+                torch.int32
+            )
         self.tier.write_ctx_kv(layer_idx, k, v, positions, slot)
 
     def on_ring_kv_written(
@@ -481,19 +466,8 @@ class HiDraftController:
         save_kv_cache: bool,
         kwargs: dict,
     ) -> Optional[torch.Tensor]:
-        if id(attn) not in self.draft_attn_ids:
-            return None
-
-        if self.mode == "sparse_index":
-            return self._draft_sparse_index(attn, fb, kwargs)
-
-        if self.mode in ("dflash", "dspark"):
-            return self._draft_block_attend(attn, q, k, v, fb)
-
-        if self.mode == "eagle_mha":
-            return self._draft_eagle_attend(attn, q, k, v, fb, save_kv_cache)
-
-        return None
+        """Replace one draft attention call; ``None`` falls through to native."""
+        return self._draft_attention(attn, q, k, v, fb, save_kv_cache, kwargs)
 
     def on_draft_attention_after(
         self,
@@ -505,10 +479,15 @@ class HiDraftController:
         fb,
     ) -> torch.Tensor:
         """For EAGLE prefill: native attention wrote the prompt KV; re-read each request's last row."""
-        if self.mode != "eagle_mha" or id(attn) not in self.draft_attn_ids:
+        if self.mode != "eagle_mha":
             return out
         fm = fb.forward_mode
-        if fm.is_idle() or fm.is_target_verify() or fm.is_draft_extend_v2() or not fm.is_extend():
+        if (
+            fm.is_idle()
+            or fm.is_target_verify()
+            or fm.is_draft_extend_v2()
+            or not fm.is_extend()
+        ):
             return out
         T = int(fb.positions.shape[0])
         if T == 0:
@@ -519,131 +498,91 @@ class HiDraftController:
             lens = torch.full((bs,), T // bs, dtype=torch.long, device=q.device)
         rows = torch.cumsum(lens.long(), 0) - 1
         n = fb.positions[rows].to(torch.int32)
-        li = self.layer_id_to_idx[attn.layer_id]
-        o = hidraft_attend(
+        o = self._attend(
+            attn,
             q[rows],
             k[rows],
             v[rows],
-            self.draft_k[li],
-            self.draft_v[li],
             fb.req_pool_indices,
             n,
-            self.scorer.min_pos,
-            self.scorer.far_n,
-            self.scorer.far_tok,
-            self.scorer.far_page,
-            self.scorer.far_size,
-            self.scorer.far_start,
-            self.cos,
-            self.sin,
-            scale=float(attn.scaling),
-            window=self.window,
-            recent=self.recent,
             causal=self.causal_block,
-            compact_rope=self.compact_rope,
             req_to_token=self.d_r2t,
         )
-        out = out.clone()
         out[rows] = o.view(rows.shape[0], -1).to(out.dtype)
         return out
 
     # ---- Per-mode draft implementations ----------------------------------------------------------
 
-    def _draft_block_attend(
-        self, attn: RadixAttention, q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, fb
-    ) -> Optional[torch.Tensor]:
-        if fb.batch_size == 0 or q.shape[0] == 0:
-            return None
-        # Short-context eager fast-path when tier has zero active long requests.
-        if (
-            self.tier is not None
-            and not torch.cuda.is_current_stream_capturing()
-            and self.tier.active_long_requests == 0
-            and fb.batch_size >= 8
-        ):
-            return None
-
+    def _attend(self, attn: RadixAttention, q, k, v, rpi, n, **kwargs) -> torch.Tensor:
         li = self.layer_id_to_idx[attn.layer_id]
-        causal = self._layer_causal[li]
-        if self.tier is not None:
-            stage_k, stage_v = self.tier.stage_kv_views(li)
-            return hidraft_attend(
-                q,
-                k,
-                v,
-                self.draft_k[li],
-                self.draft_v[li],
-                fb.req_pool_indices,
-                fb.seq_lens,
-                self.scorer.min_pos,
-                self.scorer.far_n,
-                self.scorer.far_tok,
-                self.scorer.far_page,
-                self.scorer.far_size,
-                self.scorer.far_start,
-                self.cos,
-                self.sin,
-                scale=float(attn.scaling),
-                window=self.window,
-                recent=self.recent,
-                causal=causal,
-                compact_rope=self.compact_rope,
-                stage_k=stage_k,
-                stage_v=stage_v,
-                far_slot=self.scorer.far_slot,
-                rpr=self.rpr,
-                sink=self.sink,
-            )
-
+        k_scale, v_scale = self._kv_scales[li]
         return hidraft_attend(
             q,
             k,
             v,
             self.draft_k[li],
             self.draft_v[li],
-            fb.req_pool_indices,
-            fb.seq_lens,
-            self.scorer.min_pos,
-            self.scorer.far_n,
-            self.scorer.far_tok,
-            self.scorer.far_page,
-            self.scorer.far_size,
-            self.scorer.far_start,
+            rpi,
+            n,
+            self.sel,
             self.cos,
             self.sin,
             scale=float(attn.scaling),
             window=self.window,
             recent=self.recent,
-            causal=causal,
             compact_rope=self.compact_rope,
-            req_to_token=self.d_r2t,
+            k_scale=k_scale,
+            v_scale=v_scale,
+            **kwargs,
+        )
+
+    def _draft_block_attend(
+        self, attn: RadixAttention, q, k, v, fb, save_kv_cache, kwargs
+    ) -> Optional[torch.Tensor]:
+        if fb.batch_size == 0 or q.shape[0] == 0:
+            return None
+        # Eager (uncaptured) batch with no long request: native attention reads
+        # the same window, so skip the HiDraft kernel.
+        if (
+            self.tier is not None
+            and self.tier.active_long_requests == 0
+            and not torch.cuda.is_current_stream_capturing()
+        ):
+            return None
+        causal = self._layer_causal[self.layer_id_to_idx[attn.layer_id]]
+        if self.tier is not None:
+            li = self.layer_id_to_idx[attn.layer_id]
+            stage_k, stage_v = self.tier.stage_kv_views(li)
+            where = dict(stage_k=stage_k, stage_v=stage_v, rpr=self.rpr, sink=self.sink)
+        else:
+            where = dict(req_to_token=self.d_r2t)
+        return self._attend(
+            attn, q, k, v, fb.req_pool_indices, fb.seq_lens, causal=causal, **where
         )
 
     def _draft_eagle_attend(
-        self,
-        attn: RadixAttention,
-        q: torch.Tensor,
-        k: torch.Tensor,
-        v: torch.Tensor,
-        fb,
-        save_kv_cache: bool,
+        self, attn: RadixAttention, q, k, v, fb, save_kv_cache, kwargs
     ) -> Optional[torch.Tensor]:
         fm = fb.forward_mode
         T = int(fb.positions.shape[0])
         if T == 0 or not (fm.is_decode() or fm.is_draft_extend_v2()):
             return None
         bs = int(fb.batch_size)
-        li = self.layer_id_to_idx[attn.layer_id]
-        kc = self.draft_k[li]
-        vc = self.draft_v[li]
         if save_kv_cache:
-            loc = fb.out_cache_loc.long()
-            kc[loc] = k.reshape(T, kc.shape[1], kc.shape[2]).to(kc.dtype)
-            vc[loc] = v.reshape(T, vc.shape[1], vc.shape[2]).to(vc.dtype)
+            self.d_pool.set_kv_buffer(
+                attn,
+                KVWriteLoc.for_batch(fb),
+                k.view(T, attn.tp_k_head_num, attn.qk_head_dim),
+                v.view(T, attn.tp_v_head_num, attn.v_head_dim),
+                attn.k_scale,
+                attn.v_scale,
+            )
         pos = fb.positions.to(torch.int32)
         branch_positions = None
         if fm.is_decode():
-            assert T % bs == 0, f"HiDraft EAGLE decode expects T % bs == 0 (T={T}, bs={bs})"
+            assert T % bs == 0, (
+                f"HiDraft EAGLE decode expects T % bs == 0 (T={T}, bs={bs})"
+            )
             if T == bs:
                 n = pos
             else:
@@ -656,27 +595,14 @@ class HiDraftController:
             assert T % bs == 0
             n = pos.view(bs, T // bs)[:, 0].contiguous()
             causal = True
-        return hidraft_attend(
+        return self._attend(
+            attn,
             q,
             k,
             v,
-            kc,
-            vc,
             fb.req_pool_indices,
             n,
-            self.scorer.min_pos,
-            self.scorer.far_n,
-            self.scorer.far_tok,
-            self.scorer.far_page,
-            self.scorer.far_size,
-            self.scorer.far_start,
-            self.cos,
-            self.sin,
-            scale=float(attn.scaling),
-            window=self.window,
-            recent=self.recent,
             causal=causal,
-            compact_rope=self.compact_rope,
             req_to_token=self.d_r2t,
             branch_positions=branch_positions,
             branch_page_size=self._eagle_page_size,
@@ -684,7 +610,7 @@ class HiDraftController:
         )
 
     def _draft_sparse_index(
-        self, attn: RadixAttention, fb, kwargs: dict
+        self, attn: RadixAttention, q, k, v, fb, save_kv_cache, kwargs
     ) -> Optional[torch.Tensor]:
         topk = kwargs.get("topk_indices")
         if topk is None:
@@ -696,13 +622,6 @@ class HiDraftController:
         fm = fb.forward_mode
         t2b = md.get_token_to_batch_idx().long()
         n = int(t2b.numel())
-        far = (
-            self.scorer.far_n,
-            self.scorer.far_tok,
-            self.scorer.far_page,
-            self.scorer.far_size,
-            self.scorer.far_start,
-        )
         if (
             fm.is_decode()
             or fm.is_target_verify()
@@ -720,8 +639,7 @@ class HiDraftController:
                     width=self._sparse_width,
                     window=self.window,
                     recent=self.recent,
-                    far=far,
-                    counts=self._sparse_counts,
+                    sel=self.sel,
                 )
                 return None
 
@@ -733,10 +651,14 @@ class HiDraftController:
         start = (q - (W - 1)).clamp(min=0)
         sel = start[:, None] + self._sparse_cols[None, :W]
         sel = torch.where(sel <= q[:, None], sel, -1)
-        rpi = md.req_pool_indices if md.req_pool_indices is not None else fb.req_pool_indices
+        rpi = (
+            md.req_pool_indices
+            if md.req_pool_indices is not None
+            else fb.req_pool_indices
+        )
         slot = rpi.long().index_select(0, t2b)
-        fp = self.scorer.far_page.index_select(0, slot).long()
-        fs = self.scorer.far_size.index_select(0, slot)
+        fp = self.sel.far_page.index_select(0, slot).long()
+        fs = self.sel.far_size.index_select(0, slot)
         far_pos = fp[:, :, None] * HIDRAFT_PAGE_SIZE + self._sparse_j64[None, None, :]
         ok = (
             (self._sparse_j64[None, None, :] < fs[:, :, None])
@@ -748,7 +670,7 @@ class HiDraftController:
         )
         rec = q[:, None] - (self.recent - 1) + self._sparse_cols[None, : self.recent]
         ds = torch.cat([far_flat, rec], dim=1)
-        use = self.scorer.far_n.index_select(0, slot) > 0
+        use = self.sel.far_n.index_select(0, slot) > 0
         wd = max(W, ds.shape[1])
         if ds.shape[1] < wd:
             ds = torch.nn.functional.pad(ds, (0, wd - ds.shape[1]), value=-1)
@@ -757,15 +679,11 @@ class HiDraftController:
         ds = torch.where(ds >= 0, ds, -1).sort(dim=1, descending=True).values
         sel = torch.where(use[:, None], ds, sel)
         rows = int(topk.shape[0])
-        out = torch.full((rows, self._sparse_width), -1, dtype=torch.int32, device=sel.device)
+        out = torch.full(
+            (rows, self._sparse_width), -1, dtype=torch.int32, device=sel.device
+        )
         out[:n, : sel.shape[1]] = sel.to(torch.int32)
         if rows > n:
             out[n:, 0] = 0
         kwargs["topk_indices"] = out
         return None
-
-    def stats(self) -> dict:
-        out = {"mode": self.mode, **self.scorer.stats()}
-        if self.tier is not None:
-            out["tier"] = self.tier.stats()
-        return out

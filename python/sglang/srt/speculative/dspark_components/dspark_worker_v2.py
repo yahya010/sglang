@@ -423,6 +423,7 @@ class DSparkWorkerV2(BaseSpecWorker):
             block_pos_offsets=self._block_pos_offsets,
         )
         self.draft_kv_ring: Optional[DFlashDraftKVRing] = None
+        self.hidraft = None
         self._simulate_acc_len = float(envs.SGLANG_SIMULATE_ACC_LEN.get())
         # The step's simulated correct-draft count, read by the eager and graph accepts.
         self._simulated_num_correct_drafts = (
@@ -733,7 +734,9 @@ class DSparkWorkerV2(BaseSpecWorker):
                 pool.page_size if draft_kv_ring_is_paged(draft_hf_config) else None
             ),
         )
-        self.draft_kv_ring.warm_block_locs(req_to_token_rows, self.verify_num_draft_tokens)
+        self.draft_kv_ring.warm_block_locs(
+            req_to_token_rows, self.verify_num_draft_tokens
+        )
         self._kv_injector.draft_kv_ring = self.draft_kv_ring
         if parallel.tp_rank == 0:
             logger.info(
@@ -998,7 +1001,7 @@ class DSparkWorkerV2(BaseSpecWorker):
                     batch.req_pool_indices.index_select(0, placed_rows), valid_from
                 )
         # Inject under the draft's TP placement, like the draft and decode paths.
-        if getattr(self, "hidraft", None) is not None:
+        if self.hidraft is not None:
             self.hidraft.on_dflash_prefill_before(
                 batch,
                 placement.positions,
@@ -1011,7 +1014,7 @@ class DSparkWorkerV2(BaseSpecWorker):
                 token_indices=logits_output.hidden_states_token_indices,
                 target_hidden_is_projected=target_hidden_is_projected,
             )
-        if getattr(self, "hidraft", None) is not None:
+        if self.hidraft is not None:
             self.hidraft.on_dflash_prefill_after(batch)
         self._on_prefill_target_hidden(batch, logits_output.hidden_states)
         # Avoid copying large hidden-state buffers to CPU in overlap scheduling.
@@ -1285,7 +1288,7 @@ class DSparkWorkerV2(BaseSpecWorker):
                         else simulate_bonus_sampling_info.temperatures[:bs]
                     ),
                 )
-        if getattr(self, "hidraft", None) is not None:
+        if self.hidraft is not None:
             self.hidraft.on_dflash_decode_before_commit(
                 batch, int(self.verify_num_draft_tokens)
             )
