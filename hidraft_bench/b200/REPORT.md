@@ -21,7 +21,7 @@ Date: 2026-12-06. Hardware: 8x NVIDIA B200 (183 GB), one TP1 server per GPU. Eve
 | **Flash-Next (QSA)** | DFlash2 gains acceptance (RULER 64K τ 3.21 → 3.64) and capacity (+74% KV, +62% concurrency). QSA's 4-token verify cap limits speedups. QSA MTP: neutral to slightly negative, since its native draft attention is already bounded. |
 
 **What doesn't**
-- **Short high-entropy prompts on Flash-Next DFlash2:** −5.5% decode at 1K–2K inputs, concurrency 1, confirmed over 3 runs (§7). A recent-window ablation is in §7.
+- **Short high-entropy prompts on Flash-Next DFlash2:** −5.5% decode at 1K–2K inputs, concurrency 1, confirmed over 3 runs (§7). Raising `recent` to 1,024–1,536 recovers most of it (appendix).
 - **Concurrency above 32 long requests:** the default GPU staging pool has 32 groups, so further long requests fall back to the native window. This is the root cause of the DSpark τ dip under concurrency (§4).
 - **The capacity gain doesn't become aggregate throughput** at 32K–64K on B200: decode there is KV-bandwidth-bound. It shows up as more concurrent requests and, in the decode-heavy test, lower queueing (§3.5).
 
@@ -191,7 +191,7 @@ All at 128K context (8B at 40K). The host link is PCIe Gen5 x16 per GPU (no C2C)
 - **Flash-Next DFlash2, short high-entropy prompts:**
   - −5.5% decode at 1K and 2K inputs, concurrency 1, 3 runs each (τ about −0.1).
   - Hypothesis: HiDraft keeps a 512-token recent window, while this drafter natively attends to the last 2,048.
-  - A `recent` 1,024 / 1,536 ablation is in [`speed/fn_dflash2_hidraft_recent*_thr.json`](speed/); see the appendix.
+  - Confirmed by ablation: `recent` 1,024–1,536 recovers most of it (−1% to −3%) without losing the 32K gains on Flash-Next; see the appendix.
   - 27B DFlash2 doesn't show this.
 - **Flash-Next DFlash2 at 32K, concurrency 16:** aggregate −1.6 ± 2.6%, within noise. Flash-Next MTP SPEED-Bench 32K: −2.5 ± 0.8%.
 - **27B MTP at concurrency 1:** −0.8 ± 0.3% (32K) and −1.1% on short prompts. Drafting overhead isn't recovered at batch 1.
@@ -306,4 +306,19 @@ See [`DRAFT_PR1_RFC2.md`](DRAFT_PR1_RFC2.md). Generated from the JSONs. For you 
 
 ## Appendix: recent-window ablation (Flash-Next DFlash2)
 
-To be filled when `fn_dflash2_hidraft_recent{1024,1536}` finish.
+Hypothesis for the short high-entropy regression: HiDraft keeps a 512-token recent window, while this drafter natively attends to the last 2,048 tokens. Test: the same budget (auto = 2,047) with `--hidraft-config '{"recent": 1024}'` or `1536`, at concurrency 1. Default and native use 3 runs where repeated; the ablation uses 2 runs. The table shows per-user decode vs native.
+
+| Input | Default `recent` 512 | `recent` 1,024 | `recent` 1,536 |
+|---|---|---|---|
+| 1K high entropy | −5.5% (τ 2.68 → 2.58) | −2.1% (τ 2.66) | −3.3% (τ 2.62) |
+| 2K high entropy | −5.5% (τ 2.58 → 2.49) | −1.7% (τ 2.57) | −0.9% (τ 2.58) |
+| 1K low entropy | −4.7% (n=1) | −5.4% | −3.1% |
+| 2K low entropy | +3.6% (n=1) | −0.2% | −0.4% |
+| 32K high entropy | +2.4% | +2.0% | +3.9% |
+| 32K low entropy | +2.5% | +2.6% | +3.2% |
+
+**Findings:**
+- **Confirmed:** a larger recent window recovers most of the short-prose gap. τ returns to native level, and decode moves from −5.5% to −1% to −3%. On Flash-Next it keeps the 32K gains, or improves them slightly.
+- **Default unchanged on purpose:** with the 2,047-token budget, `recent` 1,536 leaves only 511 far tokens. That's harmless here (QSA caps verify at 4 tokens), but it could cut the far-context gains on 27B DFlash2 (RULER 64K τ 3.4 → 8.1). That wasn't tested.
+
+**Suggested next step:** run 27B DFlash2 RULER 64K and SPEED-Bench 32K with `recent` 1,024. If the far-context gains hold, make the default `recent` scale with the drafter's native window, or raise the budget for sliding-window drafts.
