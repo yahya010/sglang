@@ -196,22 +196,38 @@ def plots(pdir):
     import matplotlib.pyplot as plt
 
     pdir.mkdir(parents=True, exist_ok=True)
-    # Draft-step time vs context (bs=1 and bs=8), one panel per row.
+    # Draft-side GPU time per speculative step vs context, one panel per row. DFlash/DSpark
+    # use the DRAFT step spans; EAGLE/MTP drafts run outside them, so those rows use the
+    # between-verify estimate (micro/<row>_between_verify.txt, includes inter-step overhead).
+    import re as _re
+
+    def draft_points(row, arm, bs):
+        d = load(D / "micro" / f"{row}_{arm}_micro.json")
+        pts = {}
+        for c in (d or {}).get("cells", []):
+            if c["bs"] == bs and c.get("draft_steps"):
+                pts[c["ctx"]] = c["draft_busy_us_per_step"] / 1000
+        bv = D / "micro" / f"{row}_between_verify.txt"
+        if not pts and bv.exists():
+            for line in open(bv):
+                a, cell, val, _ = line.split()
+                m = _re.match(r"ctx(\d+)_bs(\d+)", cell)
+                if a == arm and int(m.group(2)) == bs:
+                    pts[int(m.group(1))] = float(val.strip("(,")) / 1000
+        return sorted(pts.items())
+
     rows = [r for r in ROWS if load(D / "micro" / f"{r[0]}_native_micro.json")]
     if rows:
         fig, axes = plt.subplots(1, len(rows), figsize=(4.2 * len(rows), 3.6), squeeze=False)
         for ax, (row, _, title) in zip(axes[0], rows):
-            for v, ls in (("native", "-"), ("hidraft", "--")):
-                d = load(D / "micro" / f"{row}_{v}_micro.json")
-                if not d:
-                    continue
+            for arm, ls in (("native", "-"), ("hidraft", "--")):
                 for bs, color in ((1, "#1f77b4"), (8, "#ff7f0e"), (32, "#2ca02c")):
-                    pts = sorted((c["ctx"], c["draft_busy_us_per_step"] / 1000) for c in d["cells"]
-                                 if c["bs"] == bs and c.get("draft_busy_us_per_step"))
+                    pts = draft_points(row, arm, bs)
                     if pts:
-                        ax.plot(*zip(*pts), ls, marker="o", color=color, label=f"{v} bs={bs}")
+                        ax.plot(*zip(*pts), ls, marker="o", color=color,
+                                label=f"{'HiDraft' if arm == 'hidraft' else 'native'} bs={bs}")
             ax.set_xscale("log", base=2)
-            ax.set_title(title)
+            ax.set_title(title, fontsize=9)
             ax.set_xlabel("context tokens")
             ax.set_ylabel("draft GPU ms / spec step")
             ax.grid(alpha=0.3)
