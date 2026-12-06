@@ -115,7 +115,7 @@ def main():
     ap.add_argument("--ctx", default="4096,8192,16384,32768,65536,131072")
     ap.add_argument("--bs", default="1,8,32")
     ap.add_argument("--steps", type=int, default=24)
-    ap.add_argument("--max-new", type=int, default=2048)
+    ap.add_argument("--max-new", type=int, default=6000)
     i = sys.argv.index("--")
     a = ap.parse_args(sys.argv[1:i])
     server_args = sys.argv[i + 1:]
@@ -128,7 +128,9 @@ def main():
     admin_key = secrets.token_hex(16)
     auth = {"Authorization": f"Bearer {admin_key}"}
     cmd = [f"{H}/venv-sgl/bin/python", "-m", "sglang.launch_server", "--model-path", a.model,
-           "--port", str(a.port), "--host", "127.0.0.1", "--admin-api-key", admin_key, *server_args]
+           "--port", str(a.port), "--host", "127.0.0.1", "--admin-api-key", admin_key,
+           # Exporting a profiler trace blocks the scheduler; keep the watchdog off it.
+           "--watchdog-timeout", "1800", *server_args]
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=a.gpus, HF_HUB_OFFLINE="1",
                SGLANG_TORCH_PROFILER_DIR=str(prof_root))
     log = open(logp, "w")
@@ -162,25 +164,30 @@ def main():
                     cell["skipped"] = f"needs {need} tokens > 95% of KV pool {cap}"
                     res["cells"].append(cell)
                     continue
-                requests.post(base + "/flush_cache", timeout=120)
+                requests.post(base + "/flush_cache", timeout=120, headers=auth).raise_for_status()
                 prompts = docs(tok, ctx, bs, offset)
                 offset += bs * 2
                 first = [threading.Event() for _ in range(bs)]
 
                 def go(j):
-                    with requests.post(base + "/generate", stream=True, timeout=7200, json={
-                            "input_ids": prompts[j], "stream": True,
-                            "sampling_params": {"temperature": 0, "max_new_tokens": a.max_new,
-                                                "ignore_eos": True}}) as r:
-                        for _ in r.iter_lines():
-                            first[j].set()
+                    try:
+                        with requests.post(base + "/generate", stream=True, timeout=7200, json={
+                                "input_ids": prompts[j], "stream": True,
+                                "sampling_params": {"temperature": 0, "max_new_tokens": a.max_new,
+                                                    "ignore_eos": True}}) as r:
+                            for _ in r.iter_lines():
+                                first[j].set()
+                    except requests.RequestException:
+                        pass  # aborted after profiling
+                    finally:
+                        first[j].set()
 
                 th = [threading.Thread(target=go, args=(j,), daemon=True) for j in range(bs)]
                 for t in th:
                     t.start()
                 for e in first:
                     e.wait(3600)
-                time.sleep(2.0)  # all requests in steady decode
+                time.sleep(1.0)  # all requests in steady decode
                 pdir = prof_root / f"ctx{ctx}_bs{bs}"
                 before = set(glob.glob(str(pdir / "*")))
                 pr = requests.post(base + "/start_profile", timeout=600, headers=auth, json={
