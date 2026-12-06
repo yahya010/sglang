@@ -1,0 +1,364 @@
+{
+ "name": "27b_dspark_native",
+ "args": [
+  "--model-path",
+  "RadixArk/Qwen3.8-27B-NVFP4",
+  "--context-length",
+  "65536",
+  "--mem-fraction-static",
+  "0.85",
+  "--max-running-requests",
+  "16",
+  "--speculative-algorithm",
+  "DSPARK",
+  "--speculative-draft-model-path",
+  "RadixArk/Qwen3.8-27B-DSpark"
+ ],
+ "short_bs1": [
+  {
+   "n": 512,
+   "prompt": 17,
+   "cached": 0,
+   "ttft": 0.08859541546553373,
+   "e2e": 2.8315609768033028,
+   "decode_tps": 186.2947195555677,
+   "tau": 2.4150943396226414,
+   "text": "\n\n<think>\nThe user is asking for a detailed essay on the history of the printing press and its effects on Europe. This is a straightforward academic/informational writing request. I need to cover:\n\n1. The invention of the printing press (Gutenberg, ~1440s)\n2. The technology itself - how it worked\n3. The spread of printing across Europe\n4. The effects on various aspects of European society:\n   - Religion (Reformation)\n   - Education and literacy\n   - Science and knowledge\n   - Politics and governance\n   - Economy\n   - Culture and language\n   - Social structures\n5. Long-term legacy\n\nLet me write a thorough, well-organized essay that covers these topics in depth. I'll aim for a comprehensive piece that reads like a proper academic essay with clear structure, specific dates, names, and examples.\n</think>\n\n# The Printing Press and the Transformation of Europe\n\n## The Dawn of a New Era\n\nIn the mid-fifteenth century, in the Rhineland city of Mainz, a goldsmith and moneylender named Johannes Gutenberg began an experiment that would reshape the intellectual, religious, political, and economic landscape of Europe more profoundly than any single invention in the preceding millennium. Around 1440, Gutenberg developed a system of movable type printing that combined several existing technologies\u2014metal type casting, an oil-based ink, and a modified wine press\u2014into a coherent, reproducible mechanism for producing text. The result, the Gutenberg Bible (or 42-line Bible), completed around 1455, was not merely a book. It was the seed from which the modern information age would grow.\n\nBefore Gutenberg, the production of written texts in Europe was the exclusive domain of monastic scriptoria and, later, urban workshops of professional scribes. A single Bible, copied by hand, could take a skilled monk a year or more to complete. Books were extraordinarily expensive, fragile, and rare. Knowledge was, in a very literal sense, locked away. The printing press did not simply make books cheaper; it fundamentally altered the relationship between human beings and the written word, and the consequences rippled outward into every institution and aspect of life on the continent.\n\n## The Technology and Its Immediate Spread\n\nGutenberg's innovation was not a single stroke of genius but a synthesis. He adapted the screw press used in winemaking and olive oil production, formulated a durable ink from linseed oil and lampblack that adher"
+  },
+  {
+   "n": 512,
+   "prompt": 19,
+   "cached": 0,
+   "ttft": 0.06238182354718447,
+   "e2e": 1.6395746087655425,
+   "decode_tps": 323.9933664350699,
+   "tau": 4.19672131147541,
+   "text": "\n\n# B-Tree Implementation in Python\n\nA B-tree is a self-balancing tree data structure that keeps data sorted and allows searches, insertions, and deletions in logarithmic time. It's designed to handle large amounts of data efficiently, especially when data is stored on disk.\n\n## Key Properties of a B-tree of Order M:\n\n1. Each node has at most M children\n2. Each node has at most M-1 keys\n3. The root has at least 2 children (unless it's a leaf)\n4. All leaves are at the same depth\n5. Non-leaf nodes with k children have k-1 keys\n\n## Step-by-Step Implementation\n\n### Step 1: Define the Node Class\n\n```python\nclass BTreeNode:\n    def __init__(self, leaf=False):\n        self.keys = []      # List of keys\n        self.children = []  # List of child nodes\n        self.leaf = leaf    # Whether this node is a leaf\n```\n\n### Step 2: Define the B-Tree Class\n\n```python\nclass BTree:\n    def __init__(self, order):\n        \"\"\"\n        Initialize B-tree with given order (maximum number of children per node)\n        \"\"\"\n        self.order = order\n        self.root = BTreeNode(leaf=True)\n```\n\n### Step 3: Implement the Search Operation\n\n```python\n    def search(self, key, node=None, level=0):\n        \"\"\"\n        Search for a key in the B-tree\n        Returns the level at which the key was found, or -1 if not found\n        \"\"\"\n        if node is None:\n            node = self.root\n\n        # Find the position where the key would be\n        i = 0\n        while i < len(node.keys) and key > node.keys[i]:\n            i += 1\n\n        # Check if key is at this node\n        if i < len(node.keys) and key == node.keys[i]:\n            return level\n\n        # If this is a leaf, key is not in the tree\n        if node.leaf:\n            return -1\n\n        # Recursively search in the appropriate child\n        return self.search(key, node.children[i], level + 1)\n```\n\n### Step 4: Implement Node Splitting\n\nWhen a node becomes full during insertion, we need to split it.\n\n```python\n    def"
+  },
+  {
+   "n": 512,
+   "prompt": 13,
+   "cached": 0,
+   "ttft": 0.07775566074997187,
+   "e2e": 2.613543233834207,
+   "decode_tps": 201.51530255291826,
+   "tau": 2.6122448979591835,
+   "text": "\n\n# The Water Cycle: Earth's Endless Journey\n\n## Introduction\n\nWater is the most abundant compound on Earth's surface, yet it is constantly moving, changing form, and traveling through our planet's systems. This continuous movement is known as the **water cycle** (or hydrologic cycle). Understanding this cycle is essential for grasping weather patterns, climate systems, and the distribution of life on Earth.\n\n## The Major Stages of the Water Cycle\n\n### 1. Evaporation\n\nThe water cycle begins with **evaporation**, the process by which liquid water transforms into water vapor (gas). This occurs primarily from:\n\n- **Oceans and seas** \u2013 the largest source of atmospheric moisture\n- **Lakes, rivers, and streams**\n- **Soil and wetlands**\n- **Human-made sources** such as reservoirs and irrigation systems\n\nEvaporation is driven by **solar energy**. The sun heats the Earth's surface, and water molecules at the surface gain enough kinetic energy to break free from liquid bonds and enter the atmosphere. The rate of evaporation depends on:\n\n- Temperature (warmer air holds more moisture)\n- Wind speed (faster wind removes saturated air, allowing more evaporation)\n- Humidity (lower humidity increases evaporation rate)\n- Surface area of the water body\n\nOn average, approximately **505,000 km\u00b3** of water evaporates from the oceans each year, with an additional **72,000 km\u00b3** from land surfaces.\n\n### 2. Transpiration and Evapotranspiration\n\nPlants play a critical role in the water cycle through **transpiration** \u2013 the release of water vapor from leaves, stems, and flowers. Water is absorbed by roots from the soil, transported through the xylem, and released through tiny pores called **stomata**.\n\nWhen evaporation and transpiration are combined, the process is called **evapotranspiration**. This is a major pathway by which water moves from land to the atmosphere. In many ecosystems, transpiration accounts for a significant portion of total water vapor released.\n\n### 3. Condensation\n\nAs water vapor rises into the atmosphere, it encounters cooler temperatures. The vapor loses energy and **condenses** into tiny liquid water droplets or ice crystals. This process requires a **condensation nucleus** \u2013 a tiny particle such as dust, salt, or pollen \u2013 around which water molecules can cluster.\n\nCondensation is the key step"
+  }
+ ],
+ "short_bs8": {
+  "wall": 4.8901345217600465,
+  "agg_tps": 817.3599278740104,
+  "reqs": [
+   {
+    "n": 512,
+    "prompt": 17,
+    "cached": 0,
+    "ttft": 0.6348502859473228,
+    "e2e": 4.888363609090447,
+    "decode_tps": 120.13598199391501,
+    "tau": 2.2857142857142856,
+    "text": "\n\n<think>\nThe user is asking for a detailed essay on the history of the printing press and its effects on Europe. This is a straightforward academic/informational writing request. I need to cover:\n\n1. The invention of the printing press (Gutenberg, ~1440s)\n2. The technology itself - how it worked\n3. The spread of printing across Europe\n4. The effects on various aspects of European society:\n   - Religion (Reformation)\n   - Education and literacy\n   - Science and knowledge\n   - Politics and governance\n   - Economy\n   - Culture and language\n   - Social structures\n\nLet me write a thorough, well-organized essay that covers these topics in detail. I'll aim for a comprehensive piece that flows well and provides genuine depth.\n</think>\n\n# The Printing Press and the Transformation of Europe\n\n## The Invention\n\nIn the mid-fifteenth century, in the Rhineland city of Mainz, a goldsmith and moneylender named Johannes Gutenberg developed a system of movable type printing that would fundamentally alter the trajectory of Western civilization. While the precise date of his breakthrough remains debated among historians, the evidence points to the period between 1440 and 1450 as the window in which Gutenberg synthesized several existing technologies into a coherent, scalable system of mechanical book production. The result, first demonstrated in the famous 42-line Bible (or Gutenberg Bible) completed around 1455, was not merely a new way to make books. It was the ignition of an information revolution whose consequences rippled outward for centuries, reshaping religion, politics, science, economics, and the very structure of European society.\n\nGutenberg's innovation was not a single invention but a convergence of several. He adapted the screw press, already used in wine and olive oil production, to apply even pressure across a page of type. He developed a metal alloy\u2014typically a mixture of lead, tin, and antimony\u2014that was hard enough to withstand repeated impressions yet soft enough to be cast into individual characters. He created a system of movable type, in which each letter was a separate block that could be arranged, printed, and rearranged. He formulated an oil-based ink that adhered properly to metal and transferred cleanly to paper. And he devised a method of setting type in a composing stick, allowing a skilled worker to assemble a page of text with remarkable speed. No single one of these elements was entirely new; what Gutenberg achieved was their integration"
+   },
+   {
+    "n": 512,
+    "prompt": 19,
+    "cached": 0,
+    "ttft": 0.6339079337194562,
+    "e2e": 3.5569830406457186,
+    "decode_tps": 174.81589808937144,
+    "tau": 3.6056338028169015,
+    "text": "\n\n# B-Tree Implementation in Python\n\nA B-tree is a self-balancing tree data structure that keeps data sorted and allows searches, sequential access, insertions, and deletions in logarithmic time. It's widely used in databases and file systems.\n\n## Key Properties\n\n- Each node can have more than two children\n- All leaves are at the same depth\n- The tree is balanced (all paths from root to leaves have the same length)\n- Each node has a maximum number of children (the \"order\" of the B-tree)\n\n## Step-by-Step Implementation\n\n### Step 1: Define the Node Structure\n\n```python\nclass BTreeNode:\n    def __init__(self, leaf=False):\n        self.leaf = leaf          # Is this a leaf node?\n        self.n = 0                # Number of keys\n        self.keys = []            # List of keys\n        self.children = []        # List of child nodes\n```\n\n### Step 2: Create the B-Tree Class\n\n```python\nclass BTree:\n    def __init__(self, t):\n        \"\"\"\n        :param t: Minimum degree (minimum number of children for non-root nodes)\n        \"\"\"\n        self.t = t\n        self.root = BTreeNode(leaf=True)\n```\n\n### Step 3: Implement Search\n\n```python\n    def search(self, key, node=None):\n        \"\"\"Search for a key in the B-tree. Returns True if found.\"\"\"\n        if node is None:\n            node = self.root\n\n        # Find the first key >= key\n        i = 0\n        while i < node.n and key > node.keys[i]:\n            i += 1\n\n        # If key is found at this node\n        if i < node.n and key == node.keys[i]:\n            return True\n\n        # If this is a leaf, key is not in the tree\n        if node.leaf:\n            return False\n\n        # Recursively search in the child\n        return self.search(key, node.children[i])\n```\n\n### Step 4: Implement Node Split (Core of Insertion)\n\nWhen a node overflows (has too many keys), we split it:\n\n```python\n    def split_child(self, parent, index):\n        \"\"\"\n        Split the child at parent.children[index].\n        The child must have 2*t keys (overflowed).\n        \"\"\""
+   },
+   {
+    "n": 512,
+    "prompt": 13,
+    "cached": 0,
+    "ttft": 0.6331609953194857,
+    "e2e": 4.286489316262305,
+    "decode_tps": 139.87245467938823,
+    "tau": 2.797814207650273,
+    "text": "\n\n# The Water Cycle: Earth's Endless Journey\n\n## Introduction\n\nWater is the most abundant compound on Earth's surface, yet it is constantly moving, changing form, and traveling through the atmosphere, oceans, and land. This continuous movement is called the **water cycle** (or **hydrologic cycle**). Understanding this cycle is essential for grasping weather patterns, climate, ecosystems, and the availability of fresh water for human use.\n\n## 1. Evaporation\n\n**Evaporation** is the process by which liquid water changes into water vapor (gas). It occurs primarily from:\n\n- **Oceans and seas** \u2013 the largest source of atmospheric moisture\n- **Lakes, rivers, and streams**\n- **Soil and wetlands**\n- **Human-made sources** such as reservoirs and irrigation systems\n\n### How it works\n- Solar energy (heat from the Sun) provides the energy needed to break the hydrogen bonds holding water molecules together.\n- Molecules at the surface gain enough kinetic energy to escape into the air as invisible water vapor.\n- Evaporation rate increases with:\n  - Higher temperatures\n  - Lower humidity\n  - Stronger winds (which remove saturated air near the surface)\n  - Larger surface area of water\n\n### Key point\nEvaporation is a **cooling process** for the surface because it removes latent heat. This is why sweating cools your body \u2013 the same principle applies to oceans and lakes.\n\n## 2. Transpiration and Evapotranspiration\n\nPlants also release water vapor into the atmosphere through tiny pores on their leaves called **stomata**. This process is called **transpiration**.\n\n- Plants absorb water through their roots from the soil.\n- Water moves up through the xylem (vascular tissue) to the leaves.\n- At the leaf surface, water evaporates through the stomata.\n\n**Evapotranspiration** is the combined total of evaporation from soil and water surfaces plus transpiration from plants. In many terrestrial ecosystems, evapotranspiration accounts for the majority of water returning to the atmosphere.\n\n### Why it matters\n- Forests act like giant \"water pumps,\" moving large volumes of water from the ground to the air.\n- Deforestation can reduce local and regional rainfall because less water is recycled through the atmosphere.\n\n## 3. Condensation\n\nAs water vapor rises in the atmosphere, it encounters cooler temperatures. When the air temperature drops to the **dew point"
+   },
+   {
+    "n": 512,
+    "prompt": 15,
+    "cached": 0,
+    "ttft": 0.6321923630312085,
+    "e2e": 4.808377517387271,
+    "decode_tps": 122.36047519755923,
+    "tau": 2.3486238532110093,
+    "text": "\n\n<think>\nThe user wants a long story about a lighthouse keeper who finds a mysterious map. Let me craft a compelling narrative with rich detail, character development, and a satisfying arc. I'll aim for a substantial length - several thousand words - with vivid descriptions, internal conflict, and a meaningful resolution.\n\nLet me think about the elements:\n- Setting: A remote lighthouse, perhaps on a rocky coast. I'll make it atmospheric - fog, storms, isolation.\n- Character: The lighthouse keeper should be well-developed. Maybe someone who chose isolation for a reason - grief, guilt, a need for solitude. Let me make him a man in his 50s, widowed, who came to the lighthouse to escape the world.\n- The map: Mysterious, found in an unexpected place. It should lead somewhere or reveal something. Maybe it's a map to a hidden place - a shipwreck, a secret cove, a lost village, or something more personal.\n- Plot: The discovery, the investigation, the journey, the revelation, the resolution.\n- Theme: Let me go with themes of letting go, memory, the past catching up to you, and finding peace.\n\nLet me structure it:\n1. Introduction - establish the keeper, his routine, his isolation\n2. The discovery of the map - found in an old section of the lighthouse\n3. Research and deciphering the map\n4. The journey to follow the map\n5. The discovery at the destination\n6. The revelation - it connects to his past/grief\n7. Resolution - he finds peace, perhaps changes his life\n\nLet me write this with literary quality, strong sensory details, and emotional depth.\n</think>\n\n# The Cartography of Salt and Stone\n\n## Part One: The Keeper's Rhythm\n\nThe lighthouse at Vell Point had not been automated in thirty-seven years, and in that time, four keepers had come and gone. Eamon Calloway was the fifth. He had come in the autumn of his fifty-third year, after the funeral, after the last of the boxes were packed and the house on Dunmore Road was sold to a young couple who would paint the kitchen yellow and fill the garden with roses. He had come because the sea was the only thing that had ever spoken to him in a language he understood, and because the lighthouse stood on a promontory so far from the nearest village that the world,"
+   },
+   {
+    "n": 413,
+    "prompt": 15,
+    "cached": 0,
+    "ttft": 0.6312501598149538,
+    "e2e": 3.794173002243042,
+    "decode_tps": 130.25926351201124,
+    "tau": 2.664516129032258,
+    "text": "Here is a step-by-step explanation of how TCP congestion control works, using the images you requested.\n\n### 1. Slow Start\n\nWhen a TCP connection is first established, the sender starts with a small \"congestion window\" (cwnd). It then increases the cwnd exponentially (doubling it for every round-trip time, or RTT) until it reaches a threshold called the \"slow start threshold\" (ssthresh). This allows the sender to quickly probe the network's capacity.\n\nThe image below illustrates the slow start phase, where the cwnd grows exponentially. The vertical dashed line represents the ssthresh.\n\n### 2. Additive Increase\n\nOnce the cwnd reaches the ssthresh, the sender switches to a more conservative \"additive increase\" mode. In this phase, the cwnd is increased by one Maximum Segment Size (MSS) for every RTT. This linear growth helps to avoid overloading the network.\n\nThe image below shows the cwnd continuing to grow, but now in a linear fashion after the ssthresh is reached.\n\n### 3. Multiplicative Decrease\n\nIf a packet is lost (indicated by a timeout or three duplicate ACKs), the sender assumes the network is congested. It then performs a \"multiplicative decrease\" by halving the cwnd and setting the ssthresh to the new cwnd value. The sender then restarts the slow start process from this new, lower cwnd.\n\nThe image below shows a packet loss event (the sharp drop in cwnd) and the subsequent restart of the slow start phase.\n\n### 4. The Full Cycle\n\nThe entire process of slow start, additive increase, and multiplicative decrease is repeated continuously throughout the life of a TCP connection. This dynamic adjustment of the cwnd allows TCP to efficiently use the available network bandwidth while preventing congestion.\n\nThe final image below shows a complete cycle of this process, with multiple rounds of slow start, additive increase, and multiplicative decrease."
+   },
+   {
+    "n": 512,
+    "prompt": 13,
+    "cached": 0,
+    "ttft": 0.6302856439724565,
+    "e2e": 4.5783851239830256,
+    "decode_tps": 129.42936280790778,
+    "tau": 2.5346534653465347,
+    "text": "\n\n<think>\nThe user wants a 3-day travel guide for Kyoto with food recommendations. Let me think about how to structure this well.\n\nI should organize it day by day, with a logical geographic flow to minimize backtracking. I'll include:\n- A mix of temples, gardens, neighborhoods, and cultural experiences\n- Specific food recommendations (not just \"try Japanese food\" but actual dishes, restaurants, and areas)\n- Practical tips\n- A good balance between famous sights and slightly less touristy experiences\n\nLet me think about the geography:\n- Day 1: East Kyoto (Kiyomizu-dera, Gion, Higashiyama area) - this is a natural walking area\n- Day 2: North/Northwest (Kinkaku-ji, Ryoan-ji, Arashiyama bamboo grove) - these are in the same general direction\n- Day 3: South/Central (Fushimi Inari, Nishiki Market, Nijo Castle, Pontocho) - Fushimi Inari is south, Nishiki is central\n\nFood recommendations should be specific:\n- Day 1: Kaiseki in Gion, matcha sweets, yudofu\n- Day 2: Obanzai, ramen, maybe a specific restaurant\n- Day 3: Nishiki Market food crawl, okonomiyaki, sake\n\nLet me make this practical, well-organized, and genuinely useful. I'll use clear formatting with headers and bullet points for readability.\n</think>\n\n# Three Days in Kyoto: A Travel & Food Guide\n\n## Before You Go\n\n- **Getting around:** Kyoto's bus system is excellent but confusing. Buy a one-day bus pass (\u00a5700) or use the subway for longer stretches. Many of the sights below are walkable in clusters.\n- **Temples open early** (often 8:00\u20139:00 AM). Arriving at opening time means fewer crowds and better light for photos.\n- **Cash is still king** at smaller restaurants and market stalls. Keep \u00a510,000\u201315,000 on hand.\n- **Best seasons:** Late March\u2013early April (cherry blossoms) or mid-November (autumn foliage). Both are peak, so book accommodation 2\u20133 months ahead.\n\n---\n\n## Day 1 \u2014 Higashiyama & Gion (East Kyoto)\n\n"
+   },
+   {
+    "n": 512,
+    "prompt": 13,
+    "cached": 0,
+    "ttft": 0.6293394668027759,
+    "e2e": 4.15120552200824,
+    "decode_tps": 145.09353620780686,
+    "tau": 2.9257142857142857,
+    "text": "\n\nThe French Revolution (1789\u20131799) is one of the most significant events in modern history. It marked the end of the absolute monarchy and the feudal system in France, leading to the rise of democratic ideals, the spread of nationalism, and the emergence of Napoleon Bonaparte.\n\nTo understand this upheaval, we must look at the complex web of economic, social, and intellectual factors that caused it, and the profound changes it triggered both in France and across the world.\n\n---\n\n### Part 1: The Causes of the French Revolution\n\nThe revolution did not happen overnight; it was the result of decades of structural instability exacerbated by immediate crises.\n\n#### 1. Social Inequality: The Three Estates\nFrench society was rigidly divided into three classes, known as the **Estates**:\n*   **The First Estate (Clergy):** Held about 10% of the land and was exempt from most taxes.\n*   **The Second Estate (Nobility):** Held about 20% of the land, held high government and military positions, and were also largely exempt from taxes.\n*   **The Third Estate (Commoners):** Comprised 98% of the population (peasants, urban workers, and the bourgeoisie/middle class). They bore the entire tax burden, including the *taille* (land tax), the *gabelle* (salt tax), and the *tithe* (a tax paid to the church).\n\nThis system created deep resentment among the Third Estate, who felt they had no political power despite paying for the privileges of the other two.\n\n#### 2. Economic Crisis\n*   **National Debt:** France had accumulated massive debt by financing the Seven Years' War and, crucially, supporting the American Revolution. The cost of these wars bankrupted the state.\n*   **Regressive Taxation:** Because the rich (First and Second Estates) were exempt, the tax burden fell disproportionately on the poor. The government tried to impose new taxes on the nobility, but the nobility refused to pay, leading to a political deadlock.\n*   **Agricultural Failures:** The late 1780s saw a series of bad harvests due to harsh weather. This led to a skyrocketing price of bread\u2014the staple food for the poor. In 1789, a worker might spend 80% of their income just on bread.\n\n#### 3."
+   },
+   {
+    "n": 512,
+    "prompt": 11,
+    "cached": 0,
+    "ttft": 0.6283142473548651,
+    "e2e": 3.4452373972162604,
+    "decode_tps": 181.40359989059104,
+    "tau": 3.7372262773722627,
+    "text": "\n\n# Gradient Descent: A Complete Tutorial with Worked Examples\n\n## 1. The Big Idea\n\nGradient descent is an iterative optimization algorithm. Given a function $f(\\theta)$ that we want to **minimize** (usually a loss/cost function), we repeatedly nudge the parameters $\\theta$ in the direction that decreases $f$ the fastest.\n\nThe \"direction of steepest decrease\" is the **negative gradient**:\n\n$$\\theta_{\\text{new}} = \\theta_{\\text{old}} - \\eta \\, \\nabla f(\\theta_{\\text{old}})$$\n\nwhere $\\eta$ (eta) is the **learning rate**, a small positive number that controls step size.\n\n---\n\n## 2. The Gradient, Intuitively\n\nFor a function of one variable, the gradient is just the derivative. For a function of many variables, the gradient is a vector of all partial derivatives:\n\n$$\\nabla f(\\theta_1, \\theta_2, \\dots, \\theta_n) = \\left(\\frac{\\partial f}{\\partial \\theta_1},\\; \\frac{\\partial f}{\\partial \\theta_2},\\; \\dots,\\; \\frac{\\partial f}{\\partial \\theta_n}\\right)$$\n\nEach component tells you how much $f$ changes if you nudge that particular parameter. The gradient vector points \"uphill\"; we walk \"downhill\" by subtracting it.\n\n---\n\n## 3. Worked Example 1: Minimizing a Simple Quadratic (1-D)\n\n### The Problem\n\nMinimize:\n\n$$f(x) = (x - 3)^2 + 1$$\n\nThis is a parabola with its minimum at $x = 3$, where $f(3) = 1$.\n\n### Step 0: Compute the Gradient\n\n$$\\frac{df}{dx} = 2(x - 3)$$\n\n### Step 1: Choose a Starting Point and Learning Rate\n\n- Start at $x_0 = 0$\n- Learning rate $\\eta = 0.1$\n\n### Iteration 1\n\n| Quantity | Value |\n|---|---|\n| $x_{\\text{old}}$ | $0$ |\n| $\\frac{df}{dx}\\big\\|_{x=0}$ | $2(0-3) = -6$"
+   }
+  ]
+ },
+ "long16k": [
+  {
+   "n": 512,
+   "prompt": 16384,
+   "cached": 0,
+   "ttft": 2.2970564709976315,
+   "e2e": 5.391767931170762,
+   "decode_tps": 165.12040187792263,
+   "tau": 2.226086956521739,
+   "text": "\n\nThe rain had stopped, but the air still held the weight of it, thick and heavy, pressing against the windows of the small apartment on the fourth floor. Elena sat at the kitchen table, her fingers wrapped around a mug that had gone cold an hour ago, the steam long since vanished into the damp air. The coffee had turned to a dark, bitter sludge, and she hadn't taken a sip. She just held it, the way you hold a lifeline you're not sure will hold.\n\nThe phone on the table had been ringing for the last twenty minutes. She'd seen it vibrate, seen the name flash across the screen\u2014*Dad*\u2014and she'd let it go. Let it ring and ring and ring until it stopped, the way a heart stops, the way a life stops. She'd done it three times now. Three times she'd let it ring. Three times she'd watched the screen go dark, the name disappear, the silence return.\n\nShe didn't know why she was doing it. Maybe it was because she was afraid of what he'd say. Maybe it was because she was afraid of what she'd say. Maybe it was because she was afraid of both.\n\nThe apartment was quiet except for the hum of the refrigerator and the occasional creak of the building settling. The walls were thin, and she could hear the muffled sounds of the neighbors\u2014laughter, the clink of dishes, the low murmur of a television. Normal sounds. The sounds of a life that was still moving, still going, still *happening*. Her life, in this moment, was not happening. It was just... waiting.\n\nShe looked at the phone again. The screen was dark. She could pick it up. She could answer it. She could say, *I'm here, Dad. I'm okay. I'm not okay, but I'm here.* She could say all the things she'd been rehearsing in her head for the last three days, the things she'd been turning over and over like a stone in her mouth, tasting the words, spitting them out, tasting them again.\n\nBut she didn't.\n\nInstead, she stood up, walked to the window, and looked out at the street below. The rain had left a film of water on the pavement, and the streetlights were just coming on, their orange glow reflecting in the puddles. A woman was walking a dog, the leash taut between them, the"
+  },
+  {
+   "n": 512,
+   "prompt": 16384,
+   "cached": 0,
+   "ttft": 2.2682132460176945,
+   "e2e": 4.650663802400231,
+   "decode_tps": 214.48503878959474,
+   "tau": 2.8926553672316384,
+   "text": "\n\nHere's a thinking process that leads to the suggested story continuation:\n\n1.  **Analyze the Request:**\n    *   **Task:** Continue the text above in the same style, with new events.\n    *   **Context:** The user provided a prompt asking for a story about a \"cursed object\" that brings wealth but at a cost, transforming the protagonist from happy to greedy/consumed.\n    *   **Current State:** The previous response (which I need to continue) likely ended at a point where the protagonist has discovered the object, gained wealth, and is beginning to feel the \"cost\" or the transformation.\n    *   **Style:** First-person, horror, ominous, foreboding, psychological.\n    *   **Goal:** Introduce new events that escalate the horror, deepen the greed/transformation, and lead toward a shocking twist/ending.\n\n2.  **Deconstruct the \"Cursed Object\" Trope & Specifics:**\n    *   *Object:* Needs to be specific. Let's go with a **black marble sphere** or a **coin**. A coin is classic, but a **black marble** feels more tactile and eerie. Let's stick with a **coin** but make it specific: a **heavy, cold, black coin** found in a dead man's pocket or a strange shop. Let's go with a **black coin** found in a pawn shop.\n    *   *Wealth:* It shouldn't just be \"money appears.\" It should be *too* easy. Checks clear that shouldn't. Stocks skyrocket.\n    *   *Cost:* The prompt asks for a transformation from \"happy\" to \"consumed by greed.\" The cost should be *emotional* and *physical*. The protagonist loses their humanity, their relationships, and their physical form.\n    *   *Twist:* The twist needs to be shocking.\n        *   *Idea 1:* The protagonist is actually the coin. (Too abstract).\n        *   *Idea 2:* The wealth is made of the protagonist's memories. (A bit clich\u00e9).\n        *   *Idea 3:* The protagonist realizes they are *dead* and the wealth is their soul being sold. (Good, but maybe too standard).\n        *   *Idea 4:* The protagonist realizes the \"wealth\" is actually *debt* they are incurring against their own existence.\n        *"
+  }
+ ],
+ "long32k": [
+  {
+   "n": 512,
+   "prompt": 32768,
+   "cached": 0,
+   "ttft": 4.679841365665197,
+   "e2e": 6.729813138023019,
+   "decode_tps": 249.27172505027315,
+   "tau": 3.436241610738255,
+   "text": "\n\nHere's a thinking process that leads to the suggested response:\n\n1.  **Analyze the Request:**\n    *   **Input:** A short paragraph about a man's journey (leaving home, traveling to a city, arriving at a hotel, checking in, going to the lobby, ordering a drink, and waiting for a friend).\n    *   **Task:** Continue the text in the same style, introducing new events.\n    *   **Style:** Simple, descriptive, chronological, third-person perspective, present tense (mostly), focusing on actions and immediate surroundings.\n\n2.  **Deconstruct the Existing Text:**\n    *   *Sentence 1:* \"The man left his home early in the morning.\" (Action: Departure. Time: Early morning.)\n    *   *Sentence 2:* \"He traveled to the city by train.\" (Action: Travel. Mode: Train.)\n    *   *Sentence 3:* \"When he arrived, he went to a hotel.\" (Action: Arrival/Transition. Location: Hotel.)\n    *   *Sentence 4:* \"He checked in and went to his room.\" (Action: Check-in/Room entry.)\n    *   *Sentence 5:* \"He unpacked his bag and put his clothes in the closet.\" (Action: Unpacking. Detail: Clothes/Closet.)\n    *   *Sentence 6:* \"Then, he went to the lobby and ordered a drink.\" (Action: Move to lobby. Action: Order drink.)\n    *   *Sentence 7:* \"He sat at a table and waited for his friend.\" (Action: Sit/Wait. Context: Friend.)\n\n3.  **Brainstorming Next Steps (Logical Progression):**\n    *   *What happens next?* The friend arrives.\n    *   *What do they do?* They talk, they eat, they go somewhere else, or they go back to the room.\n    *   *Let's pick a sequence:* Friend arrives -> They greet -> They talk/eat -> They leave the hotel -> They go to a specific place (e.g., a park, a museum, a restaurant).\n\n4.  **Drafting - Sentence by Sentence (Matching Style):**\n\n    *   *Step 1: The friend arrives.*\n        *   Draft: His friend arrived at the hotel.\n        *   Refinement: \"His friend arrived at the hotel shortly after.\" (Adds"
+  }
+ ],
+ "radix16k": [
+  {
+   "n": 512,
+   "prompt": 16384,
+   "cached": 0,
+   "ttft": 2.284283982589841,
+   "e2e": 5.336144444532692,
+   "decode_tps": 167.43884799853896,
+   "tau": 2.226086956521739,
+   "text": "\n\nThe rain had stopped, but the air still held the weight of it, thick and heavy, pressing against the windows of the small apartment on the fourth floor. Elena sat at the kitchen table, her fingers wrapped around a mug that had gone cold an hour ago, the steam long since vanished into the damp air. The coffee had turned to a dark, bitter sludge, and she hadn't taken a sip. She just held it, the way you hold a lifeline you're not sure will hold.\n\nThe phone on the table had been ringing for the last twenty minutes. She'd seen it vibrate, seen the name flash across the screen\u2014*Dad*\u2014and she'd let it go. Let it ring and ring and ring until it stopped, the way a heart stops, the way a life stops. She'd done it three times now. Three times she'd let it ring. Three times she'd watched the screen go dark, the name disappear, the silence return.\n\nShe didn't know why she was doing it. Maybe it was because she was afraid of what he'd say. Maybe it was because she was afraid of what she'd say. Maybe it was because she was afraid of both.\n\nThe apartment was quiet except for the hum of the refrigerator and the occasional creak of the building settling. The walls were thin, and she could hear the muffled sounds of the neighbors\u2014laughter, the clink of dishes, the low murmur of a television. Normal sounds. The sounds of a life that was still moving, still going, still *happening*. Her life, in this moment, was not happening. It was just... waiting.\n\nShe looked at the phone again. The screen was dark. She could pick it up. She could answer it. She could say, *I'm here, Dad. I'm okay. I'm not okay, but I'm here.* She could say all the things she'd been rehearsing in her head for the last three days, the things she'd been turning over and over like a stone in her mouth, tasting the words, spitting them out, tasting them again.\n\nBut she didn't.\n\nInstead, she stood up, walked to the window, and looked out at the street below. The rain had left a film of water on the pavement, and the streetlights were just coming on, their orange glow reflecting in the puddles. A woman was walking a dog, the leash taut between them, the"
+  }
+ ],
+ "multiturn": [
+  {
+   "n": 512,
+   "prompt": 16908,
+   "cached": 16896,
+   "ttft": 0.08054075576364994,
+   "e2e": 2.6177407233044505,
+   "decode_tps": 201.40312412793006,
+   "tau": 2.797814207650273,
+   "text": "\n\nBased on the text provided, here are the five most important people and the reasons for their significance:\n\n1.  **Elena**\n    *   **Why:** She is the central protagonist and the focal point of the narrative. The entire scene revolves around her internal state, her isolation, and her decision to ignore the phone. Her emotional turmoil and hesitation drive the tension of the passage.\n\n2.  **Dad**\n    *   **Why:** He is the source of the conflict and the primary external force acting on Elena. His repeated phone calls represent the connection she is avoiding. The fact that she has let the phone ring three times highlights the severity of the rift or fear between them, making him the key figure in the emotional stakes of the story.\n\n3.  **The Woman Walking the Dog**\n    *   **Why:** She serves as a crucial symbol of \"normalcy\" and life continuing. By observing this stranger, Elena contrasts her own stagnation (\"waiting\") with the active, moving lives of others. This character anchors the scene in the real world and emphasizes Elena's detachment from it.\n\n4.  **The Neighbors**\n    *   **Why:** Although they are not physically present, their muffled sounds (laughter, dishes, TV) are vital to the atmosphere. They represent the \"life that was still moving\" that Elena feels excluded from. Their presence in the background heightens the sense of her isolation and the thinness of the walls separating her from the world.\n\n5.  **The Dog**\n    *   **Why:** While a minor detail, the dog is significant because it represents loyalty, connection, and the simple, unburdened act of moving forward (the \"taut\" leash). It is part of the image of a functional, connected life that Elena is currently unable to replicate, serving as a subtle but poignant counterpoint to her emotional paralysis.\n\nHere's a thinking process that leads to the suggested response:\n\n1.  **Analyze the Request:**\n    *   **Task:** Write a short story.\n    *   **Length:** 500-800 words.\n    *   **Theme:** A person who discovers a hidden talent.\n    *   **Specific Element:** Must include a moment of self-doubt.\n    *   **Tone/Style:** Implicitly creative, engaging, and character-driven.\n\n2.  **Brainstorming Core Concepts:**"
+  }
+ ],
+ "conc16x32k": {
+  "wall": 80.30418213829398,
+  "agg_tps": 51.006060841839705,
+  "reqs": [
+   {
+    "n": 256,
+    "prompt": 32768,
+    "cached": 0,
+    "ttft": 5.143550097942352,
+    "e2e": 79.2446979759261,
+    "decode_tps": 3.441242238512789,
+    "tau": 2.3703703703703702,
+    "text": "\n\nThe next morning, the sun was shining brightly, and the air was filled with the scent of fresh flowers. The town was bustling with activity, and people were going about their daily routines. The children were playing in the park, and the elderly were sitting on the benches, enjoying the warm weather.\n\nThe town square was filled with the sound of laughter and the smell of freshly baked bread. The bakery, which had been closed for years, had reopened, and the owner was busy serving customers. The smell of the bread was so strong that it could be smelled from the other side of the square.\n\nThe people of the town were happy to see the bakery open again. They had been waiting for years for it to reopen, and now that it was open, they were excited to try the fresh bread. The owner was a kind and friendly man, and he was happy to serve the customers.\n\nThe children were running around the square, playing games and having fun. The elderly were sitting on the benches, enjoying the warm weather and the company of their friends. The town was alive with activity, and everyone was happy.\n\nThe sun was setting, and the sky was painted with shades of orange and pink. The people of the town were going home, and"
+   },
+   {
+    "n": 256,
+    "prompt": 32768,
+    "cached": 0,
+    "ttft": 19.15899203158915,
+    "e2e": 78.38672724366188,
+    "decode_tps": 4.305415344465541,
+    "tau": 3.0476190476190474,
+    "text": "\n\nThe next morning, the sun was already high in the sky when the first light of dawn broke through the clouds. The air was crisp and cool, and the birds were singing in the trees. The village was waking up, and the people were going about their daily routines. The baker was already up, and the smell of fresh bread was wafting through the air. The children were playing in the streets, and the old men were sitting on the benches, chatting and laughing.\n\nThe village was a peaceful place, and the people were content with their lives. They had everything they needed, and they were happy. But there was a problem. The village was dying. The young people were leaving, and the old people were dying. The village was becoming a ghost town, and the people were worried.\n\nThe next morning, the sun was already high in the sky when the first light of dawn broke through the clouds. The air was crisp and cool, and the birds were singing in the trees. The village was waking up, and the people were going about their daily routines. The baker was already up, and the smell of fresh bread was wafting through the air. The children were playing in the streets, and the old men were sitting on the"
+   },
+   {
+    "n": 256,
+    "prompt": 32768,
+    "cached": 0,
+    "ttft": 9.811358499340713,
+    "e2e": 73.59277131780982,
+    "decode_tps": 3.9980299703577584,
+    "tau": 3.1604938271604937,
+    "text": "\n\nThe user wants me to continue the text in the same style, with new events. Let me analyze the style first:\n\n1. It's a narrative about a character named \"the man\" who is in a dark, enclosed space\n2. The style is literary, with short, punchy sentences\n3. It uses sensory details (smell, touch, sound)\n4. There's a sense of tension and unease\n5. The character is observing something - a \"thing\" that is moving\n6. The prose is somewhat fragmented, with short paragraphs\n7. There's a sense of dread and the unknown\n8. The character is trying to understand what's happening\n9. The writing uses present tense\n10. There's a focus on the character's internal state - fear, confusion, trying to rationalize\n\nLet me continue in this style, introducing new events while maintaining the same tone and structure. I'll add new sensory details, new observations, and new developments in the situation.\n\nThe user wants me to continue the text in the same style, with new events. Let me analyze the style first:\n\n1. It's a narrative about a character named \"the man\" who is in a dark, enclosed space"
+   },
+   {
+    "n": 256,
+    "prompt": 32768,
+    "cached": 0,
+    "ttft": 14.477847161702812,
+    "e2e": 79.02176617458463,
+    "decode_tps": 3.9507982146095983,
+    "tau": 2.56,
+    "text": "\n\nThe user wants me to continue the text in the same style, with new events. Let me analyze the style of the original text:\n\n1. It's a narrative about a group of people (a \"crew\") who are on some kind of mission or journey\n2. The tone is somewhat informal, with a mix of technical/scientific language and casual speech\n3. There are references to specific characters: \"the old man,\" \"the young one,\" \"the one with the scar\"\n4. There's a sense of urgency and danger\n5. The writing uses short, punchy sentences mixed with longer descriptive ones\n6. There are references to a \"device\" or \"machine\" they're trying to use\n7. The setting seems to be some kind of industrial or post-apocalyptic environment\n8. There's a sense of camaraderie among the group\n9. The narrative has a somewhat fragmented, stream-of-consciousness quality\n10. There are references to \"the signal\" and \"the frequency\"\n11. The group seems to be trying to reach some kind of destination or complete a task\n12. There's a sense of time pressure\n13. The writing has a slightly noir-ish quality\n"
+   },
+   {
+    "n": 256,
+    "prompt": 32768,
+    "cached": 0,
+    "ttft": 23.82709759194404,
+    "e2e": 79.2788499109447,
+    "decode_tps": 4.59859227771642,
+    "tau": 2.327272727272727,
+    "text": "\n\nThe next morning, the sun rose over the city, casting a golden glow on the buildings. The streets were quiet, with only a few early risers heading to work. The air was crisp, and the sky was a clear blue.\n\nAs the day progressed, the city came to life. People began to fill the streets, and the hustle and bustle of daily life resumed. The shops opened their doors, and the markets were bustling with activity. The sounds of traffic and conversation filled the air, creating a symphony of urban life.\n\nIn the afternoon, a group of friends met at a local caf\u00e9. They sat down, ordered their drinks, and began to chat. The conversation flowed easily, and they shared stories and laughter. The atmosphere was warm and friendly, and the time flew by.\n\nAs the evening approached, the city transformed once again. The lights began to twinkle, and the streets were filled with people heading home. The air was filled with the scent of food from the nearby restaurants, and the sounds of music and laughter could be heard from the bars and clubs.\n\nThe night was young, and the city was alive with energy. The people continued to enjoy the evening, and the city's vibrant atmosphere was a testament to its"
+   },
+   {
+    "n": 256,
+    "prompt": 32768,
+    "cached": 0,
+    "ttft": 28.499978774227202,
+    "e2e": 79.29513927549124,
+    "decode_tps": 5.020163288856117,
+    "tau": 2.3063063063063063,
+    "text": "\n\nThe next morning, the sun rose over the city, casting a golden glow on the buildings. The streets were quiet, and the air was crisp. I walked to the park, where I had planned to meet my friend, Sarah. She was already there, sitting on a bench, reading a book.\n\n\"Good morning,\" she said, looking up from her book. \"I was wondering if you'd show up.\"\n\n\"I was wondering the same thing,\" I replied, smiling. \"But here I am.\"\n\nWe sat together, watching the birds fly overhead. The morning was peaceful, and the world seemed to be at ease. We talked about our plans for the day, and about the things that had happened the night before.\n\n\"Did you sleep well?\" she asked.\n\n\"I did,\" I said. \"I had a dream about a city that didn't exist. It was a place where everyone was happy, and nothing was wrong. It was a beautiful dream.\"\n\nShe looked at me, her eyes wide. \"That sounds like a place I'd like to visit,\" she said.\n\nWe laughed, and the morning continued. The sun rose higher, and the city woke up around us. The streets filled with people, and the air"
+   },
+   {
+    "n": 256,
+    "prompt": 32768,
+    "cached": 0,
+    "ttft": 33.176749443635345,
+    "e2e": 78.37042358145118,
+    "decode_tps": 5.642382587049469,
+    "tau": 3.0476190476190474,
+    "text": "\n\nHere's a thinking process that leads to the suggested response:\n\n1.  **Analyze the Request:**\n    *   **Input:** A text snippet describing a \"new event\" involving a \"new event\" (likely a typo or placeholder in the prompt, but the context implies a continuation of a narrative).\n    *   **Task:** Continue the text in the same style, introducing new events.\n    *   **Constraints:**\n        *   Same style (narrative, descriptive, likely dramatic or suspenseful based on the \"new event\" phrasing).\n        *   New events (introduce something different from the previous context).\n        *   No specific context provided in the prompt, so I need to infer a generic but engaging narrative style or ask for clarification. *However*, usually, these prompts imply a continuation of a specific story. Since I don't have the previous text, I must create a generic continuation that fits a \"new event\" scenario, or assume a standard narrative flow.\n        *   *Correction/Refinement:* The prompt says \"Continue the text above\". Since I don't have the text above, I have to assume the user *meant* to provide it but didn't, OR I"
+   },
+   {
+    "n": 256,
+    "prompt": 32768,
+    "cached": 0,
+    "ttft": 37.85423163603991,
+    "e2e": 78.45920985005796,
+    "decode_tps": 6.280018145951533,
+    "tau": 2.9767441860465116,
+    "text": "\n\nThe user wants me to continue the text in the same style, adding new events.\nThe text is a narrative about a man named \"the man\" who is in a room with a woman named \"the woman\".\nThe style is very specific:\n- Short, simple sentences.\n- Repetitive structure (\"The man did X. The woman did Y.\").\n- Focus on sensory details (smell, touch, sight).\n- A sense of tension or intimacy.\n- No dialogue, just actions and observations.\n- The \"man\" is the protagonist, the \"woman\" is the object of his attention.\n- The setting is a room, likely a bedroom or a private space.\n- The tone is somewhat detached but intense.\n\nLet's look at the last few lines:\n\"The man looked at the woman. The woman looked at the man. The man reached out and touched the woman's face. The woman closed her eyes. The man pulled his hand back. The man looked at the woman. The woman looked at the man. The man turned away. The woman turned away. The man sat down. The woman sat down. The man looked at the woman. The woman looked at the man. The man reached"
+   },
+   {
+    "n": 256,
+    "prompt": 32768,
+    "cached": 0,
+    "ttft": 42.53321520332247,
+    "e2e": 79.47292462177575,
+    "decode_tps": 6.903140387796729,
+    "tau": 2.115702479338843,
+    "text": "\n\n[Company Name] has developed a proprietary photovoltaic-integrated cooling unit that operates independently of the electrical grid. This system utilizes high-efficiency solar panels to power the thermal cycle, ensuring that your products remain at the required temperature without the volatility of grid power fluctuations.\n\n**How It Works**\nOur technology integrates photovoltaic cells directly into the refrigeration unit\u2019s housing. The system captures solar energy and converts it into the electrical power necessary to drive the compressor and cooling mechanisms. Unlike traditional systems that rely on unstable grid power, our units maintain a consistent thermal environment, reducing the risk of product spoilage and ensuring compliance with strict temperature regulations.\n\n**Cost-Effectiveness**\nThe financial benefits of this transition are substantial. By eliminating the need for grid electricity, [Client Company Name] can reduce its monthly energy expenditure by up to 40%. Furthermore, the system\u2019s low-maintenance design minimizes operational downtime and repair costs. For a facility of your size, we project a return on investment within 24 to 30 months, after which the cooling system operates at a fraction of the cost of conventional power.\n\n**Environmental Benefits**\nBeyond financial savings, this technology aligns with your corporate social responsibility goals. By utilizing renewable energy"
+   },
+   {
+    "n": 256,
+    "prompt": 32768,
+    "cached": 0,
+    "ttft": 47.213211867026985,
+    "e2e": 79.6262824786827,
+    "decode_tps": 7.867196633579733,
+    "tau": 1.9692307692307693,
+    "text": "\n\nThe next morning, the sun rose over the city, casting long shadows across the streets. The air was crisp, carrying the scent of fresh bread from the bakery on the corner. As the day began, the city slowly woke up, its residents emerging from their homes, their faces reflecting a mix of hope and uncertainty. The streets were filled with the sound of footsteps, the hum of vehicles, and the distant chatter of people going about their daily lives.\n\nIn the heart of the city, a small park stood as a testament to the resilience of its people. The trees, once bare, now bore the first signs of spring, their branches adorned with delicate buds. The park was a place of refuge, a sanctuary where people could find solace and connection. It was here that a group of friends had gathered, their laughter echoing through the air, their voices a reminder that life, despite its challenges, continued to flourish.\n\nAs the day progressed, the city's energy shifted. The morning's quiet optimism gave way to a more urgent rhythm. The streets became crowded with people rushing to their destinations, their faces set with determination. The buildings, once silent, now buzzed with activity, their windows reflecting the hustle and bustle of the city's daily grind."
+   },
+   {
+    "n": 256,
+    "prompt": 32768,
+    "cached": 0,
+    "ttft": 51.884422154165804,
+    "e2e": 78.81674199737608,
+    "decode_tps": 9.468178065777957,
+    "tau": 2.6666666666666665,
+    "text": "\n\nThe user wants me to continue the text in the same style, with new events.\n\nLet me analyze the style of the original text:\n- It's a narrative about a man named \"the man\" who is in a bar\n- It's written in a somewhat literary, descriptive style\n- It uses present tense\n- It's somewhat fragmented, with short sentences\n- It has a noir-ish, atmospheric quality\n- The man is described as \"the man\" throughout\n- There's a sense of tension and something is about to happen\n- The style is somewhat sparse, with short paragraphs\n- It uses present tense narration\n- There's a sense of waiting, anticipation\n- The bar setting is described with sensory details\n- The man is waiting for something/someone\n- There's a sense of danger or something ominous\n\nLet me continue in this style with new events. I'll maintain:\n- Present tense\n- Short, punchy sentences\n- Atmospheric description\n- The \"the man\" reference\n- Sense of tension/anticipation\n- Bar setting\n- Literary noir quality\n\nLet me write a continuation:\n\nThe man watches the door.\n\nThe door opens.\n\nA woman walks in.\n\nShe's wearing"
+   },
+   {
+    "n": 256,
+    "prompt": 32768,
+    "cached": 0,
+    "ttft": 56.545857559889555,
+    "e2e": 79.13263528421521,
+    "decode_tps": 11.28979100570722,
+    "tau": 2.4380952380952383,
+    "text": "\n\nThe rain had stopped, but the air still held the weight of the storm. The sky was a bruised purple, and the clouds were slowly breaking apart, revealing the first hints of a new day. The city was quiet, except for the occasional sound of a car passing by or the distant hum of the wind.\n\nI stood on the balcony, looking out at the city. The buildings were still wet, and the streets were glistening with the last drops of rain. The air was cool, and I could feel the chill on my skin. I took a deep breath, and the smell of the rain filled my lungs.\n\nI had been thinking about the past few days. The storm had been a reminder of how fragile life can be. One moment, you're standing in the middle of a storm, and the next, you're standing on the other side, looking back at the chaos that had just passed. It was a reminder that life is unpredictable, and that we need to be prepared for anything.\n\nI had been thinking about the people I had met during the storm. The man who had helped me find shelter, the woman who had shared her umbrella with me, the child who had been crying in the rain. They were all different, but"
+   },
+   {
+    "n": 256,
+    "prompt": 32768,
+    "cached": 0,
+    "ttft": 61.20868262927979,
+    "e2e": 68.385322724469,
+    "decode_tps": 35.53194762698726,
+    "tau": 3.710144927536232,
+    "text": "\n\nThe next morning, the sun was already high in the sky when I woke up. I had slept well, but I was still a little groggy. I got up and went to the kitchen to make some coffee. I was still thinking about the night before, and I was a little worried about what I had said to my father. I was also a little worried about what I had said to my mother. I was a little worried about everything.\n\nI made my coffee and sat down at the table. I was still thinking about the night before, and I was a little worried about what I had said to my father. I was also a little worried about what I had said to my mother. I was a little worried about everything.\n\nI was still thinking about the night before, and I was a little worried about what I had said to my father. I was also a little worried about what I had said to my mother. I was a little worried about everything.\n\nI was still thinking about the night before, and I was a little worried about what I had said to my father. I was also a little worried about what I had said to my mother. I was a little worried about everything.\n\nI was still thinking about the night"
+   },
+   {
+    "n": 256,
+    "prompt": 32768,
+    "cached": 0,
+    "ttft": 65.42227986454964,
+    "e2e": 79.10178287420422,
+    "decode_tps": 18.641028100218897,
+    "tau": 2.4615384615384617,
+    "text": "\n\nThe next morning, the sun rose over the city, casting a golden light on the buildings. The streets were quiet, and the air was crisp. The people of the city were still in their homes, unaware of the events that had transpired the previous night.\n\nAs the day progressed, the news of the events spread quickly. The people of the city were in shock, and the streets were filled with people who were trying to make sense of what had happened. The government had issued a statement, saying that they were investigating the incident and that they would take appropriate action.\n\nThe people of the city were divided in their opinions. Some were angry, and some were afraid. Some were calling for justice, and some were calling for calm. The city was in a state of turmoil, and the people were struggling to come to terms with what had happened.\n\nAs the day wore on, the situation began to change. The government had announced that they had identified the individuals responsible for the incident, and that they would be brought to justice. The people of the city were relieved, but they were still on edge.\n\nThe next day, the city was back to normal. The streets were busy, and the people were going about their daily lives. But there was"
+   },
+   {
+    "n": 256,
+    "prompt": 32768,
+    "cached": 0,
+    "ttft": 73.08049022220075,
+    "e2e": 80.03017242345959,
+    "decode_tps": 36.69232529133639,
+    "tau": 2.942528735632184,
+    "text": "\n\nThe user wants me to continue the text in the same style, with new events. Let me analyze the style and content of the existing text:\n\n1. **Style:** This is a narrative about a fictional world called \"The World of the Dead\" (or similar). It's written in a somewhat formal, descriptive style with a mix of world-building and character development. The text uses specific terminology related to this world (like \"The Dead,\" \"The Living,\" \"The World of the Dead,\" etc.).\n\n2. **Content:** The text describes:\n   - A world where the dead exist in a separate realm\n   - The relationship between the living and the dead\n   - A specific character or group of characters\n   - The rules and mechanics of this world\n   - A narrative that seems to be building toward some kind of conflict or revelation\n\n3. **Key elements to maintain:**\n   - The formal, descriptive tone\n   - The world-building elements\n   - The specific terminology\n   - The narrative structure\n   - The philosophical undertones about life and death\n\n4. **What to add:**\n   - New events that continue the story\n   - New characters or developments\n   - New conflicts or revelations\n   -"
+   },
+   {
+    "n": 256,
+    "prompt": 32768,
+    "cached": 0,
+    "ttft": 78.2545641027391,
+    "e2e": 80.25812014192343,
+    "decode_tps": 127.2737048591928,
+    "tau": 2.782608695652174,
+    "text": "\n\nThe user wants me to continue the text in the same style, with new events. Let me analyze the style of the original text:\n\n1. It's a narrative about a fictional world called \"The Realm of Aetheria\"\n2. It uses a formal, somewhat archaic storytelling tone\n3. It describes a world with specific geography, history, and culture\n4. It mentions specific locations, characters, and events\n5. It has a sense of wonder and discovery\n6. It uses phrases like \"In the heart of...\", \"The people of...\", \"It is said that...\"\n7. It describes the world's features in detail\n8. It has a sense of history and lore\n9. It mentions specific characters and their roles\n10. It has a sense of mystery and adventure\n\nLet me continue in this style, introducing new events, characters, and locations while maintaining the same tone and structure.\n\nI should:\n- Introduce new regions or locations\n- Mention new characters or events\n- Continue the sense of wonder and discovery\n- Maintain the formal, archaic storytelling tone\n- Add new lore and history\n- Keep the sense of mystery and adventure\n- Use similar sentence structures and phrases\n\nLet me"
+   }
+  ]
+ },
+ "mem": [
+  "KV Cache is allocated. dtype: torch.float8_e4m3fn, #tokens: 575239, K size: 8.78 GB, V size: 8.78 GB",
+  "KV Cache is allocated. dtype: torch.bfloat16, #tokens: 575239, K size: 5.49 GB, V size: 5.49 GB",
+  "max_total_num_tokens=575239"
+ ]
+}
