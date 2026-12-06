@@ -29,7 +29,7 @@ from sglang.kernels.ops.speculative.hidraft.pages import PAGE_SIZE as HIDRAFT_PA
 from sglang.srt.layers.logits_processor import LogitsProcessor
 from sglang.srt.layers.radix_attention import AttentionType, RadixAttention
 from sglang.srt.mem_cache.memory_pool import KVWriteLoc
-from sglang.srt.runtime_context import get_parallel, get_spec
+from sglang.srt.runtime_context import get_memory, get_parallel, get_spec
 from sglang.srt.speculative.hidraft.config import (
     HIDRAFT_DEFAULT_BUDGET,
     HIDRAFT_MAX_PICKED_PAGES,
@@ -40,6 +40,25 @@ from sglang.srt.speculative.hidraft.scorer import TargetPageScorer
 from sglang.srt.speculative.hidraft.tier import DraftPageTier
 
 logger = logging.getLogger(__name__)
+
+
+def _target_cache_tokens(target_model_runner) -> tuple[int, bool]:
+    """Target KV tokens the radix cache can keep, and whether HiCache is on.
+
+    That is the GPU KV pool, or with HiCache its host pool, which is built after
+    HiDraft and so is derived here from the same --hicache-ratio/--hicache-size.
+    """
+    tokens = int(target_model_runner.max_total_num_tokens)
+    memory = get_memory()
+    if not memory.enable_hierarchical_cache:
+        return tokens, False
+    if memory.hicache_size > 0:
+        kv = target_model_runner.token_to_kv_pool.get_kv_size_bytes()
+        kv_bytes = sum(kv) if isinstance(kv, (tuple, list)) else int(kv)
+        host = int(memory.hicache_size * 1e9 * tokens // kv_bytes) if kv_bytes else 0
+    else:
+        host = int(tokens * float(memory.hicache_ratio or 1.0))
+    return max(tokens, host), True
 
 
 def _discover_draft_attn_pairs(
@@ -181,6 +200,7 @@ class HiDraftController:
             k0 = self.draft_k[0]
             kvh, d = int(k0.shape[1]), int(k0.shape[2])
             min_pos = self.ring.min_pos
+            cache_tokens, hicache = _target_cache_tokens(target_model_runner)
             self.tier = DraftPageTier(
                 cfg=cfg,
                 max_reqs=int(R),
@@ -196,8 +216,9 @@ class HiDraftController:
                 rpr=int(self.ring.rows_per_req),
                 sink=int(self.ring.sink_rows),
                 min_pos=min_pos,
-                target_tokens=int(target_model_runner.max_total_num_tokens),
+                target_tokens=cache_tokens,
                 tp_size=int(get_parallel().tp_size),
+                hicache=hicache,
             )
             self.sink = int(self.ring.sink_rows)
             self.rpr = int(self.ring.rows_per_req)

@@ -233,6 +233,24 @@ def test_auto_stage_groups_sizing():
     assert auto_stage_groups(group, 0) == 32
 
 
+def test_default_host_pages_follows_hicache():
+    """The draft prefix cache follows the target cache: capped at the live pages
+    without HiCache, sized to HiCache's host pool with it."""
+    from sglang.srt.speculative.hidraft.tier import default_host_pages
+
+    mib, gib = 1 << 20, 1 << 30  # 1.25 MiB pages: 5 layers x 8 heads x 128 dim, bf16
+    kw = dict(live_pages=5778, page_bytes=5 * mib // 4, ram_bytes=2048 * gib)
+    gpu = default_host_pages(cache_tokens=129408, **kw)
+    assert gpu == 2528  # 1.25 x 129,408 tokens / 64
+    assert default_host_pages(cache_tokens=4 * 129408, **kw) == 5778  # live cap
+    assert default_host_pages(cache_tokens=4 * 129408, hicache=True, **kw) == 10110
+    # Host RAM still caps it (a quarter per TP rank), and explicit GiB wins.
+    small = dict(kw, ram_bytes=16 * gib)
+    assert default_host_pages(cache_tokens=4 * 129408, hicache=True, **small) == 3276
+    assert default_host_pages(cache_tokens=1, host_memory_gb=12, **kw) == 5778
+    assert default_host_pages(cache_tokens=1, host_memory_gb=12, hicache=True, **kw) == 9830
+
+
 def test_pooled_tier_lazy_spill_and_graceful_fallback():
     torch.manual_seed(1)
     dev = torch.device("cuda")
