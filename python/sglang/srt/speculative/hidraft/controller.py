@@ -25,6 +25,7 @@ from sglang.kernels.ops.speculative.hidraft.attn import (
     rope_tables_from_module,
 )
 from sglang.kernels.ops.speculative.hidraft.mtp_rows import build_sparse_indices
+from sglang.kernels.ops.speculative.hidraft.pages import PAGE_SIZE as HIDRAFT_PAGE_SIZE
 from sglang.srt.layers.logits_processor import LogitsProcessor
 from sglang.srt.layers.radix_attention import AttentionType, RadixAttention
 from sglang.srt.mem_cache.memory_pool import KVWriteLoc
@@ -32,7 +33,6 @@ from sglang.srt.runtime_context import get_parallel, get_spec
 from sglang.srt.speculative.hidraft.config import (
     HIDRAFT_DEFAULT_BUDGET,
     HIDRAFT_MAX_PICKED_PAGES,
-    HIDRAFT_PAGE_SIZE,
     HiDraftConfig,
     get_hidraft_config,
 )
