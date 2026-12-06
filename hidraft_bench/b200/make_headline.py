@@ -48,7 +48,9 @@ def cells(name, suite):
             Path(x) for x in glob.glob(str(D / "speed" / f"{name}_rep*_{suite}.json"))):
         d = load(p)
         if d:
-            out += [c for c in d["cells"] if c.get("rc") == 0]
+            # Repeat files restart rep at 0: key runs by (file, rep).
+            out += [dict(c, _run=f"{Path(p).name.replace(name, '')}:{c['rep']}") for c in d["cells"]
+                    if c.get("rc") == 0]
     return out
 
 
@@ -66,7 +68,7 @@ def per_rep(n_cells, h_cells, sel, metric):
     for arm, cs in (("n", n_cells), ("h", h_cells)):
         for c in cs:
             if sel(c):
-                out.setdefault(c["rep"], {}).setdefault(arm, []).append(metric(c))
+                out.setdefault(c["_run"], {}).setdefault(arm, []).append(metric(c))
     return {r: {a: sum(v) / len(v) for a, v in d.items()} for r, d in out.items() if "n" in d and "h" in d}
 
 
