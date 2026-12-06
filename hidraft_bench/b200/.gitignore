@@ -1,0 +1,6 @@
+# Raw per-request AIPerf exports, profiler traces and full server logs stay on the box
+# (/data/ml4/hidraft/bench/hidraft_bench/b200); the JSONs keep the summary metrics and key log lines.
+*_artifacts/
+*_traces/
+*.server.log
+micro/*.log
