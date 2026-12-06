@@ -45,9 +45,11 @@ class HiDraftConfig(msgspec.Struct, frozen=True):
             Must be >= 2 * max_picked_pages so the previous pick is never
             evicted while still read.
         stage_memory_mb: Total GPU staging pool budget (MiB) shared across
-            active long-context requests (0 = room for 32 concurrent long
-            requests, bounded by max_running_requests). Long requests beyond
-            it fall back to the native window.
+            active long-context requests (0 = auto: room for up to 64
+            concurrent long requests within a quarter of the GPU memory still
+            free after the KV pools, never fewer than 32, and bounded by
+            max_running_requests). Long requests beyond it fall back to the
+            native window.
         overlap: Run target query keep, page scan, selection, and host->stage
             fetch on a side stream overlapped with the remaining target layers
             inside the verify CUDA graph.
