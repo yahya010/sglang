@@ -62,8 +62,6 @@ def _pick(vec, jj, k):
         "fcap",
         "nslot",
         "ctx_lim",
-        "branch_page_size",
-        "branch_max_steps",
     ]
 )
 def _hidraft_attn_split_kernel(
@@ -77,7 +75,6 @@ def _hidraft_attn_split_kernel(
     R2T,
     POOL,
     N,
-    BPOS,
     MINP,
     FN,
     FT,
@@ -102,8 +99,6 @@ def _hidraft_attn_split_kernel(
     fcap,
     nslot,
     ctx_lim,
-    branch_page_size,
-    branch_max_steps,
     sq_r,
     skb_r,
     svb_r,
@@ -131,7 +126,6 @@ def _hidraft_attn_split_kernel(
     CAUSAL: tl.constexpr,
     COMPACT_ROPE: tl.constexpr,
     DIRECT_OUT: tl.constexpr,
-    BRANCH_MODE: tl.constexpr,
 ):
     b = tl.program_id(0)
     g = tl.program_id(1)
@@ -158,14 +152,11 @@ def _hidraft_attn_split_kernel(
     rvb = RV + g * srv_h
     # Cached (possibly FP8) keys/values carry the KV-cache scales; the block does not.
     qk_kv = qk_scale * kv_k_scale
-    bstep = tl.maximum(tl.load(BPOS + b).to(tl.int32) - n, 0) if BRANCH_MODE else 0
 
     if sp == SPLITS - 1:
         tt = tl.arange(0, BLK_PAD)
         bm = tt < BLK
-        if BRANCH_MODE:
-            bvis = bm[None, :] & (tt[None, :] == t[:, None])
-        elif CAUSAL:
+        if CAUSAL:
             bvis = bm[None, :] & (tt[None, :] <= t[:, None])
         else:
             bvis = bm[None, :]
@@ -181,32 +172,6 @@ def _hidraft_attn_split_kernel(
         sc = tl.dot(q1, tl.trans(k1)) + tl.dot(q2, tl.trans(k2))
         sc = tl.where(bvis, sc * qk_scale, float("-inf"))
         m_i, l_i, acc = _online2(sc, v, m_i, l_i, acc, 1.0)
-        if BRANCH_MODE:
-            last_page = n % branch_page_size
-            prefix_base = n - last_page
-            num_new_pages = (
-                last_page + branch_max_steps + branch_page_size - 1
-            ) // branch_page_size
-            bcol0 = prefix_base + tt * (num_new_pages * branch_page_size) + last_page
-            for bj in range(0, bstep):
-                bcol = bcol0 + bj
-                bld = bm & (bcol >= 0) & (bcol < ctx_lim)
-                btok = tl.load(R2T + r * sr2t + bcol, mask=bld, other=0).to(tl.int64)
-                bkp = rkb + btok[:, None] * srk_r
-                bk1 = tl.load(bkp + dh[None, :], mask=bld[:, None], other=0.0).to(
-                    q1.dtype
-                )
-                bk2 = tl.load(
-                    bkp + HALF + dh[None, :], mask=bld[:, None], other=0.0
-                ).to(q1.dtype)
-                bv = tl.load(
-                    rvb + btok[:, None] * srv_r + d[None, :],
-                    mask=bld[:, None],
-                    other=0.0,
-                ).to(q1.dtype)
-                bsc = tl.dot(q1, tl.trans(bk1)) + tl.dot(q2, tl.trans(bk2))
-                bsc = tl.where(bvis & bld[None, :], bsc * qk_kv, float("-inf"))
-                m_i, l_i, acc = _online2(bsc, bv, m_i, l_i, acc, kv_v_scale)
 
     mpos = tl.load(MINP + r)
     fn = tl.minimum(tl.load(FN + r), fcap)
@@ -225,10 +190,7 @@ def _hidraft_attn_split_kernel(
     run = tl.maximum(tl.where(fn > 0, recent, tl.minimum(n - mpos, window)), 0)
     c0 = n - run - ftok
     c_run = n - run
-    if BRANCH_MODE:
-        lim = tl.full([QR_PAD], n + bstep - window, tl.int32)
-    else:
-        lim = n + t - window
+    lim = n + t - window
     units = nf + tl.cdiv(run, BLOCK)
     bps = tl.cdiv(units, SPLITS)
     lo = sp * bps
@@ -507,10 +469,6 @@ def hidraft_attend(
     sink: int = 0,
     # Resident GPU pool mode (RING_MODE=False):
     req_to_token: Optional[torch.Tensor] = None,
-    # EAGLE tree decode mode (BRANCH_MODE=True, topk > 1):
-    branch_positions: Optional[torch.Tensor] = None,
-    branch_page_size: int = 1,
-    branch_max_steps: int = 1,
     out: Optional[torch.Tensor] = None,
     block: Optional[int] = None,
     splits: Optional[int] = None,
@@ -527,11 +485,7 @@ def hidraft_attend(
     if bs == 0:
         return q.new_empty(q.shape)
     ring_mode = stage_k is not None
-    branch_mode = branch_positions is not None
     if ring_mode:
-        assert not branch_mode, (
-            "branch_mode is only supported with resident req_to_token"
-        )
         assert stage_v is not None and far_slot is not None and rpr > 0
         nslot = stage_k.shape[0]
         ssk_s, ssk_t, ssk_h = stage_k.stride(0), stage_k.stride(1), stage_k.stride(2)
@@ -575,7 +529,6 @@ def hidraft_attend(
         cos = sin = q2
         maxpos = 1
 
-    bpos = branch_positions if branch_mode else seq_lens
     farp = triton.next_power_of_2(far_page.shape[1])
     qr = max(16, triton.next_power_of_2(B * rep))
     cfg = default_config(bs, KVH, qr, q.device, head_dim=D)
@@ -615,7 +568,6 @@ def hidraft_attend(
         r2t,
         req_pool_indices,
         seq_lens,
-        bpos,
         min_pos,
         far_n,
         far_tok,
@@ -640,8 +592,6 @@ def hidraft_attend(
         far_page.shape[1],
         nslot,
         ctx_lim,
-        int(branch_page_size),
-        int(branch_max_steps),
         q2.stride(0),
         kb2.stride(0),
         vb2.stride(0),
@@ -669,7 +619,6 @@ def hidraft_attend(
         CAUSAL=causal,
         COMPACT_ROPE=compact_rope,
         DIRECT_OUT=direct_out,
-        BRANCH_MODE=branch_mode,
         num_warps=cfg["num_warps"],
         num_stages=cfg["num_stages"],
     )

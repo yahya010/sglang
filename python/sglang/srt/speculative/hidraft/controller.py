@@ -25,6 +25,7 @@ from sglang.kernels.ops.speculative.hidraft.attn import (
     rope_tables_from_module,
 )
 from sglang.kernels.ops.speculative.hidraft.mtp_rows import build_sparse_indices
+from sglang.kernels.ops.speculative.hidraft.pages import PAGE_SIZE as HIDRAFT_PAGE_SIZE
 from sglang.srt.layers.logits_processor import LogitsProcessor
 from sglang.srt.layers.radix_attention import AttentionType, RadixAttention
 from sglang.srt.mem_cache.memory_pool import KVWriteLoc
@@ -32,7 +33,6 @@ from sglang.srt.runtime_context import get_parallel, get_spec
 from sglang.srt.speculative.hidraft.config import (
     HIDRAFT_DEFAULT_BUDGET,
     HIDRAFT_MAX_PICKED_PAGES,
-    HIDRAFT_PAGE_SIZE,
     HiDraftConfig,
     get_hidraft_config,
 )
@@ -88,8 +88,6 @@ class HiDraftController:
         causal_block: Optional[bool] = None,
         draft_kv_ring=None,
         defer_prefill_pick: bool = False,
-        eagle_topk: int = 1,
-        eagle_num_steps: int = 1,
     ) -> None:
         self.cfg = cfg
         self.mode = mode
@@ -102,11 +100,6 @@ class HiDraftController:
         self.compact_rope = bool(compact_rope)
         self.ring = draft_kv_ring
         self.defer_prefill_pick = bool(defer_prefill_pick)
-        self._eagle_topk = int(eagle_topk)
-        self._eagle_num_steps = int(eagle_num_steps)
-        self._eagle_page_size = max(
-            int(getattr(draft_model_runner.token_to_kv_pool, "page_size", 1) or 1), 1
-        )
 
         draft_pairs = _discover_draft_attn_pairs(draft_model_runner.model)
         if not draft_pairs:
@@ -205,7 +198,6 @@ class HiDraftController:
             verify_width=verify_width,
             budget=self.budget,
             min_pos=min_pos,
-            is_tree=self._eagle_topk > 1,
             on_pick_selected=_on_pick if self.tier is not None else None,
             on_slot_reset=self._release_slot if self.tier is not None else None,
         )
@@ -346,14 +338,6 @@ class HiDraftController:
             else:
                 compact_rope = bool(cfg.compact_rope)
             window = budget + verify_width
-        eagle_topk = int(
-            getattr(worker, "topk", None) or spec.speculative_eagle_topk or 1
-        )
-        eagle_num_steps = int(
-            getattr(worker, "speculative_num_steps", None)
-            or spec.speculative_num_steps
-            or 1
-        )
         return cls(
             cfg=cfg,
             mode=mode,
@@ -366,8 +350,6 @@ class HiDraftController:
             causal_block=True,
             draft_kv_ring=None,
             defer_prefill_pick=False,
-            eagle_topk=eagle_topk,
-            eagle_num_steps=eagle_num_steps,
         )
 
     # ---- Target hooks (called by ModelRunner, RadixAttention, LogitsProcessor) -------------------
@@ -608,18 +590,12 @@ class HiDraftController:
                 attn.v_scale,
             )
         pos = fb.positions.to(torch.int32)
-        branch_positions = None
         if fm.is_decode():
-            assert T % bs == 0, (
-                f"HiDraft EAGLE decode expects T % bs == 0 (T={T}, bs={bs})"
+            # Chain drafting only (--speculative-eagle-topk 1, enforced at launch).
+            assert T == bs, (
+                f"HiDraft EAGLE decode expects one row per request (T={T}, bs={bs})"
             )
-            if T == bs:
-                n = pos
-            else:
-                # Tree drafting (topk > 1): shared committed prefix in fb.seq_lens,
-                # per-branch prior steps in req_to_token, diagonal self-attention.
-                n = fb.seq_lens.to(torch.int32)
-                branch_positions = pos.view(bs, T // bs)[:, 0].contiguous()
+            n = pos
             causal = False
         else:
             assert T % bs == 0
@@ -634,9 +610,6 @@ class HiDraftController:
             n,
             causal=causal,
             req_to_token=self.d_r2t,
-            branch_positions=branch_positions,
-            branch_page_size=self._eagle_page_size,
-            branch_max_steps=self._eagle_num_steps,
         )
 
     def _draft_sparse_index(

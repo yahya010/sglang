@@ -43,7 +43,6 @@ def _keep_verify_kernel(
     NQ: tl.constexpr,
     W: tl.constexpr,
     WP: tl.constexpr,
-    IS_TREE: tl.constexpr,
 ):
     b = tl.program_id(0)
     r = tl.load(RPI + b).to(tl.int64)
@@ -52,26 +51,24 @@ def _keep_verify_kernel(
     a = p - n0
     w = tl.arange(0, WP)
     wm = w < W
-    if not IS_TREE:
-        for j in tl.static_range(1, B):
-            keep = (n0 >= 0) & (j < a) & (a <= B) & (j >= a - NQ)
-            if keep:
-                v = tl.load(QPREV + r * s_qp_r + j * s_qp_j + w, mask=wm)
-                q = (n0 + j) % NQ
-                tl.store(TQ + r * s_tq_r + q * s_tq_q + w, v, mask=wm)
-                tl.store(QPOS + r * s_qpos + q, (n0 + j).to(tl.int32))
+    for j in tl.static_range(1, B):
+        keep = (n0 >= 0) & (j < a) & (a <= B) & (j >= a - NQ)
+        if keep:
+            v = tl.load(QPREV + r * s_qp_r + j * s_qp_j + w, mask=wm)
+            q = (n0 + j) % NQ
+            tl.store(TQ + r * s_tq_r + q * s_tq_q + w, v, mask=wm)
+            tl.store(QPOS + r * s_qpos + q, (n0 + j).to(tl.int32))
     q0 = p % NQ
     tl.store(
         TQ + r * s_tq_r + q0 * s_tq_q + w, tl.load(QB + b * s_qb + w, mask=wm), mask=wm
     )
     tl.store(QPOS + r * s_qpos + q0, p.to(tl.int32))
-    if not IS_TREE:
-        for j in tl.static_range(0, B):
-            tl.store(
-                QPREV + r * s_qp_r + j * s_qp_j + w,
-                tl.load(QB + b * s_qb + j * W + w, mask=wm),
-                mask=wm,
-            )
+    for j in tl.static_range(0, B):
+        tl.store(
+            QPREV + r * s_qp_r + j * s_qp_j + w,
+            tl.load(QB + b * s_qb + j * W + w, mask=wm),
+            mask=wm,
+        )
     tl.store(PREV_N + r, p.to(tl.int32))
     nk = (p + 1).to(tl.int32)
     is_active = nk > budget
@@ -96,7 +93,6 @@ def keep_verify_queries(
     *,
     budget: int,
     recent: int,
-    is_tree: bool = False,
 ) -> None:
     """Update per-slot kept target queries on the side stream (CUDA-graph safe)."""
     bs, B, H, D = qb.shape
@@ -129,7 +125,6 @@ def keep_verify_queries(
         NQ=tq.shape[1],
         W=W,
         WP=triton.next_power_of_2(W),
-        IS_TREE=is_tree,
         num_warps=4,
     )
 

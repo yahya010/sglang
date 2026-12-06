@@ -774,98 +774,6 @@ def test_tier_prefix_cache_retire_and_restore():
     assert tier.stats()["host_pages_cached"] == 0
 
 
-@pytest.mark.parametrize("page_size", [1, 16])
-def test_eagle_tree_branch_mode_matches_dense_reference(page_size: int):
-    """Verify EAGLE topk > 1 tree decode (BRANCH_MODE=True) matches exact branch reference."""
-    torch.manual_seed(23)
-    dev = "cuda"
-    bs, topk, num_steps, step = 2, 4, 4, 2
-    HQ, KVH, D = 8, 2, 128
-    CTX = 2048
-    scale = 1.0 / math.sqrt(D)
-    base_lens = [900, 1400]
-
-    q = torch.randn(bs * topk, HQ, D, dtype=torch.bfloat16, device=dev) * 0.3
-    kb = torch.randn(bs * topk, KVH, D, dtype=torch.bfloat16, device=dev) * 0.3
-    vb = torch.randn(bs * topk, KVH, D, dtype=torch.bfloat16, device=dev) * 0.3
-    kv_k = torch.randn(bs * CTX, KVH, D, dtype=torch.bfloat16, device=dev) * 0.3
-    kv_v = torch.randn(bs * CTX, KVH, D, dtype=torch.bfloat16, device=dev) * 0.3
-    r2t = torch.arange(bs * CTX, dtype=torch.int32, device=dev).view(bs, CTX)
-    rpi = torch.arange(bs, dtype=torch.int32, device=dev)
-    seq = torch.tensor(base_lens, dtype=torch.int32, device=dev)
-    bpos = seq + step
-    minp = torch.zeros(bs, dtype=torch.int32, device=dev)
-    far_n = torch.tensor([1, 2], dtype=torch.int32, device=dev)
-    far_tok = torch.tensor([64, 128], dtype=torch.int32, device=dev)
-    far_page = torch.full((bs, 16), -1, dtype=torch.int32, device=dev)
-    far_size = torch.zeros((bs, 16), dtype=torch.int32, device=dev)
-    far_start = torch.zeros((bs, 16), dtype=torch.int32, device=dev)
-    far_page[0, :1] = torch.tensor([1], dtype=torch.int32, device=dev)
-    far_size[0, :1] = torch.tensor([64], dtype=torch.int32, device=dev)
-    far_start[0, :1] = torch.tensor([0], dtype=torch.int32, device=dev)
-    far_page[1, :2] = torch.tensor([0, 5], dtype=torch.int32, device=dev)
-    far_size[1, :2] = torch.tensor([64, 64], dtype=torch.int32, device=dev)
-    far_start[1, :2] = torch.tensor([0, 64], dtype=torch.int32, device=dev)
-
-    out = hidraft_attend(
-        q,
-        kb,
-        vb,
-        kv_k,
-        kv_v,
-        rpi,
-        seq,
-        PageSelection(minp, far_n, far_tok, far_page, far_size, far_start, None),
-        None,
-        None,
-        scale=scale,
-        window=2047,
-        recent=512,
-        causal=False,
-        compact_rope=False,
-        req_to_token=r2t,
-        branch_positions=bpos,
-        branch_page_size=page_size,
-        branch_max_steps=num_steps,
-    )
-
-    # Exact dense reference per (request, branch)
-    rep = HQ // KVH
-    for b in range(bs):
-        n = base_lens[b]
-        last_page = n % page_size
-        prefix_base = n - last_page
-        num_new_pages = (last_page + num_steps + page_size - 1) // page_size
-        # Shared far + recent indices
-        shared_pos = []
-        for fi in range(int(far_n[b])):
-            pg = int(far_page[b, fi])
-            shared_pos.extend(range(pg * 64, pg * 64 + 64))
-        shared_pos.extend(range(n - 512, n))
-        shared_tok = r2t[b, shared_pos].long()
-        k_shared = kv_k[shared_tok].float()  # [S, KVH, D]
-        v_shared = kv_v[shared_tok].float()
-        for t in range(topk):
-            row = b * topk + t
-            bcol0 = prefix_base + t * num_new_pages * page_size + last_page
-            btoks = r2t[b, bcol0 : bcol0 + step].long()
-            kt = torch.cat(
-                [k_shared, kv_k[btoks].float(), kb[row : row + 1].float()], dim=0
-            )
-            vt = torch.cat(
-                [v_shared, kv_v[btoks].float(), vb[row : row + 1].float()], dim=0
-            )
-            kt_exp = kt.repeat_interleave(rep, dim=1)  # [K, HQ, D]
-            vt_exp = vt.repeat_interleave(rep, dim=1)
-            sc = torch.einsum("hd,khd->hk", q[row].float(), kt_exp) * scale
-            w = torch.softmax(sc, dim=-1)
-            ref = torch.einsum("hk,khd->hd", w, vt_exp)
-            err = (out[row].float() - ref).abs().max().item()
-            assert err < 2e-2, (
-                f"tree topk>1 (page_size={page_size}, b={b}, t={t}) err={err}"
-            )
-
-
 def test_radix_prefix_hit_min_pos_tier_and_attend():
     """Verify DraftPageTier with non-zero RadixCache prefix floor (min_pos > 0)."""
     torch.manual_seed(31)
@@ -967,3 +875,30 @@ def test_pooled_host_copy_from_ring_with_commit_lens():
     assert tier.stats()["host_pages_used"] > 0
     tier.release_slot(0)
     assert tier.stats()["host_pages_used"] == 0
+
+
+@pytest.mark.parametrize("topk", [None, 1, 4])
+def test_eagle_tree_drafting_is_rejected(monkeypatch, topk):
+    """HiDraft supports chain drafting only; topk > 1 must fail at launch."""
+    from types import SimpleNamespace
+
+    import sglang.srt.arg_groups.speculative_hook as hook
+
+    cfg = SimpleNamespace(
+        enable_hidraft=True,
+        hidraft_config=None,
+        speculative_algorithm="EAGLE3",
+        speculative_eagle_topk=topk,
+        device="cuda",
+        pp_size=1,
+        disaggregation_mode="null",
+        dcp_size=1,
+        attn_cp_size=1,
+    )
+    monkeypatch.setattr(hook, "resolving_view", lambda _: cfg)
+    monkeypatch.setattr(hook, "attn_dp_enabled_of", lambda _: False)
+    if topk == 4:
+        with pytest.raises(ValueError, match="speculative-eagle-topk"):
+            hook._resolve_hidraft(None)
+    else:
+        hook._resolve_hidraft(None)
