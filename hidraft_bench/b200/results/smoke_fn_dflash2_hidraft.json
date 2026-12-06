@@ -1,0 +1,42 @@
+{
+ "name": "fn_dflash2_hidraft",
+ "cmd": [
+  "/data/ml4/hidraft/venv-sgl/bin/python",
+  "-m",
+  "sglang.launch_server",
+  "--model-path",
+  "/data/ml4/hidraft/hf/hub/models--RadixArk--Qwen3.8-Flash-Next-NVFP4/snapshots/7b719225242aacd3dbd3f9407468c2ee9a9d2594",
+  "--port",
+  "31005",
+  "--host",
+  "127.0.0.1",
+  "--trust-remote-code",
+  "--context-length",
+  "131072",
+  "--mem-fraction-static",
+  "0.85",
+  "--speculative-algorithm",
+  "DFLASH",
+  "--speculative-draft-model-path",
+  "/data/ml4/hidraft/hf/hub/models--incoai--Qwen3.8-Flash-Next-DFlash2/snapshots/a22a1744e85c17364dcc54a6a420af7135d4c7f6",
+  "--speculative-num-draft-tokens",
+  "8",
+  "--speculative-draft-model-quantization",
+  "unquant",
+  "--enable-hidraft"
+ ],
+ "gpus": "5",
+ "prompts": {},
+ "log": [
+  "HiDraft).",
+  "HiDraft enabled: algo=DFLASH, budget=auto, recent=512, pick_layer=-1, offload=True (host_memory_gb=auto), compact_rope=auto, overlap=True",
+  "draft KV ring: 106688 rows, 2.04 GB charged to the KV budget.",
+  "KV Cache is allocated. dtype: torch.bfloat16, #tokens: 1979776, K size: 22.66 GB, V size: 22.66 GB",
+  "KV Cache is allocated. dtype: torch.bfloat16, #tokens: 106688, K size: 1.02 GB, V size: 1.02 GB",
+  "draft KV ring: 2176 rows per request per rank (2176 positions), 49 req_to_token rows, draft pool 106688 rows.",
+  "DraftPageTier: host pool 9510 pages (11.61 GiB pinned, 37.27s), GPU stage 32 groups x 48 slots (1920.0 MiB), lazy spill threshold 1919 tokens.",
+  "HiDraft DraftPageTier: host pool 9510 pages (11.61 GiB pinned, 37.27s), GPU stage 32 groups x 48 slots (1920.0 MiB), lazy spill threshold 1919 tokens.",
+  "HiDraft TargetPageScorer: pick_layer=27 (24/2 heads x 256), budget=2047 (far=1535 + recent=512), verify_width=8, overlap=True, tp=1 (symm=False)",
+  "HiDraftController attached: mode=dflash, layers=5, budget=2047, window=2047, recent=512, compact_rope=True, causal=False, tier=pooled_host"
+ ]
+}
