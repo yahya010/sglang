@@ -27,6 +27,8 @@ import threading
 import time
 from pathlib import Path
 
+import secrets
+
 import pyarrow.parquet as pq
 import requests
 from transformers import AutoTokenizer
@@ -122,16 +124,19 @@ def main():
     tok = AutoTokenizer.from_pretrained(a.model)
     prof_root = out / f"{a.name}_traces"
     logp = out / f"{a.name}_micro.server.log"
+    # /start_profile and /abort_request are admin endpoints on this build.
+    admin_key = secrets.token_hex(16)
+    auth = {"Authorization": f"Bearer {admin_key}"}
     cmd = [f"{H}/venv-sgl/bin/python", "-m", "sglang.launch_server", "--model-path", a.model,
-           "--port", str(a.port), "--host", "127.0.0.1", *server_args]
+           "--port", str(a.port), "--host", "127.0.0.1", "--admin-api-key", admin_key, *server_args]
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=a.gpus, HF_HUB_OFFLINE="1",
                SGLANG_TORCH_PROFILER_DIR=str(prof_root))
     log = open(logp, "w")
-    log.write("CMD: " + " ".join(cmd) + "\n")
+    log.write("CMD: " + " ".join(cmd).replace(admin_key, "<admin-key>") + "\n")
     log.flush()
     proc = subprocess.Popen(cmd, env=env, stdout=log, stderr=subprocess.STDOUT)
     base = f"http://127.0.0.1:{a.port}"
-    res = {"name": a.name, "server_cmd": cmd, "cells": []}
+    res = {"name": a.name, "server_cmd": [x if x != admin_key else "<admin-key>" for x in cmd], "cells": []}
     res_path = out / f"{a.name}_micro.json"
     try:
         t0 = time.time()
@@ -178,9 +183,11 @@ def main():
                 time.sleep(2.0)  # all requests in steady decode
                 pdir = prof_root / f"ctx{ctx}_bs{bs}"
                 before = set(glob.glob(str(pdir / "*")))
-                requests.post(base + "/start_profile", timeout=600, json={
+                pr = requests.post(base + "/start_profile", timeout=600, headers=auth, json={
                     "output_dir": str(pdir), "num_steps": a.steps, "activities": ["CPU", "GPU"]})
-                deadline = time.time() + 1800
+                if not pr.ok:
+                    raise SystemExit(f"/start_profile failed: {pr.status_code} {pr.text[:300]}")
+                deadline = time.time() + 900
                 trace = None
                 while time.time() < deadline and trace is None:
                     new = [p for p in glob.glob(str(pdir / "*.json*")) if p not in before]
@@ -189,7 +196,7 @@ def main():
                         trace = max(new, key=os.path.getmtime)
                     else:
                         time.sleep(2)
-                requests.post(base + "/abort_request", json={"abort_all": True}, timeout=60)
+                requests.post(base + "/abort_request", json={"abort_all": True}, timeout=60, headers=auth)
                 for t in th:
                     t.join(600)
                 if trace is None:
