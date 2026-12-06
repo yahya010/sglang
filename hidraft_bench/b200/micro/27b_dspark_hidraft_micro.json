@@ -1,0 +1,4947 @@
+{
+ "name": "27b_dspark_hidraft",
+ "server_cmd": [
+  "/data/ml4/hidraft/venv-sgl/bin/python",
+  "-m",
+  "sglang.launch_server",
+  "--model-path",
+  "/data/ml4/hidraft/hf/hub/models--RadixArk--Qwen3.8-27B-NVFP4/snapshots/319f741cce68d7914884900c138a1fbb70a42f30",
+  "--port",
+  "32005",
+  "--host",
+  "127.0.0.1",
+  "--admin-api-key",
+  "<admin-key>",
+  "--watchdog-timeout",
+  "1800",
+  "--trust-remote-code",
+  "--mem-fraction-static",
+  "0.85",
+  "--max-running-requests",
+  "64",
+  "--context-length",
+  "139264",
+  "--speculative-algorithm",
+  "DSPARK",
+  "--speculative-draft-model-path",
+  "/data/ml4/hidraft/hf/hub/models--RadixArk--Qwen3.8-27B-DSpark/snapshots/b9a5dbdf03bc999c6c73c426b19c2d9041cea393",
+  "--speculative-draft-attention-backend",
+  "fa4",
+  "--enable-hidraft"
+ ],
+ "cells": [
+  {
+   "ctx": 4096,
+   "bs": 1,
+   "trace": "/data/ml4/hidraft/bench/hidraft_bench/b200/micro/27b_dspark_hidraft_traces/ctx4096_bs1/1796536455.0359607-TP-0.trace.json.gz",
+   "draft_steps": 24,
+   "verify_steps": 24,
+   "draft_busy_us_med": 946.138671875,
+   "draft_wall_us_med": 958.0751953125,
+   "verify_busy_us_med": 7712.5595703125,
+   "verify_wall_us_med": 7743.3486328125,
+   "draft_busy_us_per_step": 945.843017578125,
+   "spans": {
+    "DRAFT": [
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 948.919921875,
+      "wall_us": 1490.966796875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 947.9599609375,
+      "wall_us": 959.931640625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.787109375,
+      "wall_us": 958.0751953125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.49609375,
+      "wall_us": 957.59375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 948.9833984375,
+      "wall_us": 961.595703125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 947.76953125,
+      "wall_us": 959.0673828125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.3408203125,
+      "wall_us": 958.1708984375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 946.138671875,
+      "wall_us": 958.4599609375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 946.970703125,
+      "wall_us": 959.35546875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.5947265625,
+      "wall_us": 956.4111328125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 946.3994140625,
+      "wall_us": 958.8759765625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.8564453125,
+      "wall_us": 957.2431640625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 940.921875,
+      "wall_us": 952.9228515625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.8291015625,
+      "wall_us": 957.115234375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 941.4951171875,
+      "wall_us": 952.7626953125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 946.2978515625,
+      "wall_us": 957.8193359375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.33984375,
+      "wall_us": 956.634765625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 946.3857421875,
+      "wall_us": 957.9462890625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 946.359375,
+      "wall_us": 959.1943359375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 946.744140625,
+      "wall_us": 957.5,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.7236328125,
+      "wall_us": 959.0029296875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.3798828125,
+      "wall_us": 955.38671875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.666015625,
+      "wall_us": 955.8984375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 946.873046875,
+      "wall_us": 958.875,
+      "kernels": 100
+     }
+    ],
+    "VERIFY": [
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7715.763671875,
+      "wall_us": 8663.8251953125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7716.0068359375,
+      "wall_us": 7744.7890625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7710.4521484375,
+      "wall_us": 7742.326171875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7710.1611328125,
+      "wall_us": 7741.1416015625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7722.953125,
+      "wall_us": 7753.3017578125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7718.9375,
+      "wall_us": 7749.3974609375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7719.837890625,
+      "wall_us": 7750.806640625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7707.4052734375,
+      "wall_us": 7738.0380859375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7707.638671875,
+      "wall_us": 7738.517578125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7708.0234375,
+      "wall_us": 7738.166015625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7706.625,
+      "wall_us": 7737.9423828125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7713.6572265625,
+      "wall_us": 7743.509765625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7702.0009765625,
+      "wall_us": 7731.9560546875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7717.52734375,
+      "wall_us": 7747.9892578125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7712.5595703125,
+      "wall_us": 7742.869140625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7712.4619140625,
+      "wall_us": 7743.3486328125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7712.0537109375,
+      "wall_us": 7743.2216796875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7704.0439453125,
+      "wall_us": 7734.998046875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7710.1328125,
+      "wall_us": 7741.142578125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7706.5166015625,
+      "wall_us": 7737.97265625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7716.2216796875,
+      "wall_us": 7747.2861328125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7715.31640625,
+      "wall_us": 7745.23828125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7714.8408203125,
+      "wall_us": 7746.0693359375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 7716.2822265625,
+      "wall_us": 7746.998046875,
+      "kernels": 1110
+     }
+    ],
+    "OTHER": []
+   }
+  },
+  {
+   "ctx": 4096,
+   "bs": 8,
+   "trace": "/data/ml4/hidraft/bench/hidraft_bench/b200/micro/27b_dspark_hidraft_traces/ctx4096_bs8/1796536466.281185-TP-0.trace.json.gz",
+   "draft_steps": 24,
+   "verify_steps": 24,
+   "draft_busy_us_med": 1158.4580078125,
+   "draft_wall_us_med": 1170.5859375,
+   "verify_busy_us_med": 11924.544921875,
+   "verify_wall_us_med": 11954.787109375,
+   "draft_busy_us_per_step": 1158.0391438802083,
+   "spans": {
+    "DRAFT": [
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1155.259765625,
+      "wall_us": 1167.8984375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1162.267578125,
+      "wall_us": 1174.9384765625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1160.5029296875,
+      "wall_us": 1173.05078125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1155.802734375,
+      "wall_us": 1168.9541015625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.59375,
+      "wall_us": 1170.9697265625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.5966796875,
+      "wall_us": 1169.43359375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1155.419921875,
+      "wall_us": 1167.0029296875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1159.900390625,
+      "wall_us": 1171.7373046875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1158.4580078125,
+      "wall_us": 1170.9052734375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1160.5361328125,
+      "wall_us": 1173.5625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1161.65625,
+      "wall_us": 1174.330078125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1155.4130859375,
+      "wall_us": 1168.0576171875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.236328125,
+      "wall_us": 1169.8818359375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1154.9736328125,
+      "wall_us": 1167.09765625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1158.5234375,
+      "wall_us": 1170.5859375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1158.68359375,
+      "wall_us": 1171.9619140625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1159.3779296875,
+      "wall_us": 1170.330078125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.2421875,
+      "wall_us": 1169.75390625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1160.251953125,
+      "wall_us": 1171.9306640625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1160.603515625,
+      "wall_us": 1172.05859375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1155.0029296875,
+      "wall_us": 1168.154296875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.634765625,
+      "wall_us": 1169.8173828125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1154.6484375,
+      "wall_us": 1167.994140625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1159.353515625,
+      "wall_us": 1172.4423828125,
+      "kernels": 105
+     }
+    ],
+    "VERIFY": [
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11915.0107421875,
+      "wall_us": 11944.5146484375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11908.033203125,
+      "wall_us": 11937.1240234375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11919.61328125,
+      "wall_us": 11948.1318359375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11932.61328125,
+      "wall_us": 11962.337890625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11938.123046875,
+      "wall_us": 11968.6103515625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11928.2490234375,
+      "wall_us": 11958.466796875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11927.421875,
+      "wall_us": 11955.7158203125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11921.0869140625,
+      "wall_us": 11951.939453125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11937.568359375,
+      "wall_us": 11967.2353515625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11930.6298828125,
+      "wall_us": 11961.3486328125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11952.26171875,
+      "wall_us": 11983.39453125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11946.783203125,
+      "wall_us": 11976.2900390625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11920.828125,
+      "wall_us": 11950.8515625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11901.3134765625,
+      "wall_us": 11932.291015625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11917.31640625,
+      "wall_us": 11948.9951171875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11896.5712890625,
+      "wall_us": 11925.3798828125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11927.849609375,
+      "wall_us": 11956.099609375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11924.544921875,
+      "wall_us": 11954.787109375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11937.0029296875,
+      "wall_us": 11968.00390625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11914.2470703125,
+      "wall_us": 11944.00390625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11917.8896484375,
+      "wall_us": 11949.091796875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11920.224609375,
+      "wall_us": 11950.53125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11930.8251953125,
+      "wall_us": 11960.8994140625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 11920.7646484375,
+      "wall_us": 11950.787109375,
+      "kernels": 1158
+     }
+    ],
+    "OTHER": []
+   }
+  },
+  {
+   "ctx": 4096,
+   "bs": 32,
+   "trace": "/data/ml4/hidraft/bench/hidraft_bench/b200/micro/27b_dspark_hidraft_traces/ctx4096_bs32/1796536482.781933-TP-0.trace.json.gz",
+   "draft_steps": 24,
+   "verify_steps": 24,
+   "draft_busy_us_med": 1547.384765625,
+   "draft_wall_us_med": 1559.44921875,
+   "verify_busy_us_med": 25629.8369140625,
+   "verify_wall_us_med": 25655.1181640625,
+   "draft_busy_us_per_step": 1546.7985432942708,
+   "spans": {
+    "DRAFT": [
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1549.0166015625,
+      "wall_us": 1561.1455078125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.5126953125,
+      "wall_us": 1559.3525390625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.447265625,
+      "wall_us": 1559.48046875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1545.5869140625,
+      "wall_us": 1557.11328125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1543.3857421875,
+      "wall_us": 1554.841796875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1549.845703125,
+      "wall_us": 1561.6884765625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1549.91015625,
+      "wall_us": 1562.1689453125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.67578125,
+      "wall_us": 1559.44921875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1548.8251953125,
+      "wall_us": 1560.8251953125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.384765625,
+      "wall_us": 1559.7041015625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1545.625,
+      "wall_us": 1557.4970703125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1548.533203125,
+      "wall_us": 1560.953125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1548.052734375,
+      "wall_us": 1559.9287109375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1545.3056640625,
+      "wall_us": 1556.9208984375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1549.4619140625,
+      "wall_us": 1562.13671875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1544.6064453125,
+      "wall_us": 1557.3681640625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1543.9580078125,
+      "wall_us": 1555.7041015625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1543.8330078125,
+      "wall_us": 1556.9208984375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.927734375,
+      "wall_us": 1560.248046875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1545.365234375,
+      "wall_us": 1557.0166015625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1543.380859375,
+      "wall_us": 1554.904296875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1546.2646484375,
+      "wall_us": 1557.9765625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.0673828125,
+      "wall_us": 1559.5771484375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.1923828125,
+      "wall_us": 1558.45703125,
+      "kernels": 95
+     }
+    ],
+    "VERIFY": [
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25645.697265625,
+      "wall_us": 25670.478515625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25630.638671875,
+      "wall_us": 25655.1181640625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25654.62890625,
+      "wall_us": 25680.7177734375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25615.7861328125,
+      "wall_us": 25641.0703125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25655.21875,
+      "wall_us": 25680.4296875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25652.75,
+      "wall_us": 25678.28515625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25635.0107421875,
+      "wall_us": 25659.8857421875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25658.1240234375,
+      "wall_us": 25684.173828125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25649.1611328125,
+      "wall_us": 25674.0947265625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25675.78515625,
+      "wall_us": 25701.037109375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25675.1474609375,
+      "wall_us": 25700.5263671875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25684.58984375,
+      "wall_us": 25709.7421875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25553.287109375,
+      "wall_us": 25578.6650390625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25552.75,
+      "wall_us": 25577.83203125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25568.810546875,
+      "wall_us": 25594.50390625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25565.7353515625,
+      "wall_us": 25590.5361328125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25569.9990234375,
+      "wall_us": 25594.6318359375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25571.240234375,
+      "wall_us": 25596.4560546875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25583.4013671875,
+      "wall_us": 25608.1669921875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25593.3505859375,
+      "wall_us": 25617.736328125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25599.630859375,
+      "wall_us": 25625.4873046875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25629.8369140625,
+      "wall_us": 25655.3095703125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25619.697265625,
+      "wall_us": 25645.517578125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 25624.2724609375,
+      "wall_us": 25649.7109375,
+      "kernels": 1158
+     }
+    ],
+    "OTHER": []
+   }
+  },
+  {
+   "ctx": 8192,
+   "bs": 1,
+   "trace": "/data/ml4/hidraft/bench/hidraft_bench/b200/micro/27b_dspark_hidraft_traces/ctx8192_bs1/1796536492.4631171-TP-0.trace.json.gz",
+   "draft_steps": 24,
+   "verify_steps": 24,
+   "draft_busy_us_med": 944.3818359375,
+   "draft_wall_us_med": 957.244140625,
+   "verify_busy_us_med": 8042.6171875,
+   "verify_wall_us_med": 8073.310546875,
+   "draft_busy_us_per_step": 944.9444580078125,
+   "spans": {
+    "DRAFT": [
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.896484375,
+      "wall_us": 955.419921875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 942.203125,
+      "wall_us": 953.98046875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.908203125,
+      "wall_us": 955.9326171875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.2841796875,
+      "wall_us": 956.4443359375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 942.0146484375,
+      "wall_us": 954.076171875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 946.107421875,
+      "wall_us": 957.724609375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.2236328125,
+      "wall_us": 955.931640625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.2861328125,
+      "wall_us": 956.37890625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 946.30078125,
+      "wall_us": 958.2998046875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 949.1162109375,
+      "wall_us": 960.63671875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 946.6220703125,
+      "wall_us": 958.3310546875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 948.6708984375,
+      "wall_us": 960.8603515625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.3427734375,
+      "wall_us": 957.2763671875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.3818359375,
+      "wall_us": 957.244140625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 942.427734375,
+      "wall_us": 954.044921875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 946.0771484375,
+      "wall_us": 957.66015625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 947.064453125,
+      "wall_us": 959.2919921875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.099609375,
+      "wall_us": 954.68359375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.1806640625,
+      "wall_us": 957.7890625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.998046875,
+      "wall_us": 955.5166015625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 947.7705078125,
+      "wall_us": 959.740234375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 946.36328125,
+      "wall_us": 958.8759765625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 941.6884765625,
+      "wall_us": 953.755859375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.638671875,
+      "wall_us": 955.8037109375,
+      "kernels": 100
+     }
+    ],
+    "VERIFY": [
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8039.26171875,
+      "wall_us": 8069.853515625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8042.6171875,
+      "wall_us": 8072.2216796875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8052.1923828125,
+      "wall_us": 8082.1728515625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8042.7783203125,
+      "wall_us": 8074.3017578125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8039.8310546875,
+      "wall_us": 8069.4375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8045.177734375,
+      "wall_us": 8075.453125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8042.9306640625,
+      "wall_us": 8073.59765625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8033.3125,
+      "wall_us": 8063.677734375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8057.6298828125,
+      "wall_us": 8088.57421875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8041.69140625,
+      "wall_us": 8073.310546875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8037.982421875,
+      "wall_us": 8068.4462890625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8046.751953125,
+      "wall_us": 8078.2373046875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8033.8193359375,
+      "wall_us": 8065.21484375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8058.013671875,
+      "wall_us": 8088.4130859375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8051.990234375,
+      "wall_us": 8081.4697265625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8044.5771484375,
+      "wall_us": 8075.998046875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8042.0751953125,
+      "wall_us": 8072.4453125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8042.203125,
+      "wall_us": 8072.7978515625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8043.5478515625,
+      "wall_us": 8074.3642578125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8036.08984375,
+      "wall_us": 8067.9970703125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8036.7177734375,
+      "wall_us": 8068.189453125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8046.716796875,
+      "wall_us": 8076.63671875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8036.3095703125,
+      "wall_us": 8066.3984375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8033.2265625,
+      "wall_us": 8064.126953125,
+      "kernels": 1110
+     }
+    ],
+    "OTHER": []
+   }
+  },
+  {
+   "ctx": 8192,
+   "bs": 8,
+   "trace": "/data/ml4/hidraft/bench/hidraft_bench/b200/micro/27b_dspark_hidraft_traces/ctx8192_bs8/1796536504.850871-TP-0.trace.json.gz",
+   "draft_steps": 24,
+   "verify_steps": 24,
+   "draft_busy_us_med": 1157.1767578125,
+   "draft_wall_us_med": 1169.9140625,
+   "verify_busy_us_med": 14163.517578125,
+   "verify_wall_us_med": 14194.8818359375,
+   "draft_busy_us_per_step": 1156.3805745442708,
+   "spans": {
+    "DRAFT": [
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.9892578125,
+      "wall_us": 1168.5068359375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.4404296875,
+      "wall_us": 1170.8427734375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.9541015625,
+      "wall_us": 1169.9794921875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1159.0009765625,
+      "wall_us": 1169.9140625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.1767578125,
+      "wall_us": 1169.2109375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1159.0009765625,
+      "wall_us": 1171.8662109375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.5673828125,
+      "wall_us": 1170.6826171875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1158.1728515625,
+      "wall_us": 1171.2900390625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1158.9404296875,
+      "wall_us": 1171.2265625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1152.9873046875,
+      "wall_us": 1166.361328125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1153.82421875,
+      "wall_us": 1166.74609375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.6572265625,
+      "wall_us": 1169.9462890625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1153.72265625,
+      "wall_us": 1167.0029296875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1155.9287109375,
+      "wall_us": 1169.0830078125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1155.609375,
+      "wall_us": 1168.314453125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.0263671875,
+      "wall_us": 1167.9306640625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1154.650390625,
+      "wall_us": 1167.9951171875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1151.322265625,
+      "wall_us": 1162.5537109375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1150.7822265625,
+      "wall_us": 1163.578125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1155.4462890625,
+      "wall_us": 1167.802734375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1158.078125,
+      "wall_us": 1170.5234375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1159.7705078125,
+      "wall_us": 1171.962890625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.947265625,
+      "wall_us": 1171.1953125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1158.1376953125,
+      "wall_us": 1170.7470703125,
+      "kernels": 105
+     }
+    ],
+    "VERIFY": [
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14136.15625,
+      "wall_us": 14166.6884765625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14180.6298828125,
+      "wall_us": 14211.2646484375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14178.0830078125,
+      "wall_us": 14207.6484375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14172.0654296875,
+      "wall_us": 14202.0166015625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14188.4775390625,
+      "wall_us": 14219.3916015625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14158.978515625,
+      "wall_us": 14189.0888671875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14161.6083984375,
+      "wall_us": 14191.13671875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14178.3759765625,
+      "wall_us": 14208.03125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14170.8232421875,
+      "wall_us": 14200.7998046875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14174.6845703125,
+      "wall_us": 14206.3359375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14155.96875,
+      "wall_us": 14185.76171875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14166.8486328125,
+      "wall_us": 14197.28125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14136.9326171875,
+      "wall_us": 14166.2080078125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14149.6875,
+      "wall_us": 14180.224609375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14166.18359375,
+      "wall_us": 14196.0,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14153.916015625,
+      "wall_us": 14184.9921875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14175.736328125,
+      "wall_us": 14205.4404296875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14152.1318359375,
+      "wall_us": 14181.8896484375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14156.5546875,
+      "wall_us": 14185.7919921875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14157.1494140625,
+      "wall_us": 14187.583984375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14163.517578125,
+      "wall_us": 14194.8818359375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14139.1064453125,
+      "wall_us": 14169.3125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14168.9521484375,
+      "wall_us": 14199.3603515625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 14144.9638671875,
+      "wall_us": 14173.953125,
+      "kernels": 1158
+     }
+    ],
+    "OTHER": []
+   }
+  },
+  {
+   "ctx": 8192,
+   "bs": 32,
+   "trace": "/data/ml4/hidraft/bench/hidraft_bench/b200/micro/27b_dspark_hidraft_traces/ctx8192_bs32/1796536525.9239666-TP-0.trace.json.gz",
+   "draft_steps": 24,
+   "verify_steps": 24,
+   "draft_busy_us_med": 1547.6376953125,
+   "draft_wall_us_med": 1559.2568359375,
+   "verify_busy_us_med": 33419.408203125,
+   "verify_wall_us_med": 33444.8193359375,
+   "draft_busy_us_per_step": 1547.1561686197917,
+   "spans": {
+    "DRAFT": [
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1548.6005859375,
+      "wall_us": 1562.10546875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1548.990234375,
+      "wall_us": 1561.720703125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1550.5869140625,
+      "wall_us": 1562.10546875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1552.4365234375,
+      "wall_us": 1564.9521484375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1548.4716796875,
+      "wall_us": 1560.185546875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.6376953125,
+      "wall_us": 1559.2568359375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1545.595703125,
+      "wall_us": 1557.1142578125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.3828125,
+      "wall_us": 1560.28125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1542.681640625,
+      "wall_us": 1554.48828125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1549.6572265625,
+      "wall_us": 1560.953125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1548.1533203125,
+      "wall_us": 1559.9296875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1542.330078125,
+      "wall_us": 1554.7783203125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1549.6279296875,
+      "wall_us": 1563.6728515625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1546.494140625,
+      "wall_us": 1557.8818359375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.6435546875,
+      "wall_us": 1558.681640625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1544.603515625,
+      "wall_us": 1558.330078125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1546.486328125,
+      "wall_us": 1558.009765625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1548.0244140625,
+      "wall_us": 1560.6640625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.2578125,
+      "wall_us": 1559.0654296875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1542.7421875,
+      "wall_us": 1554.744140625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1545.40234375,
+      "wall_us": 1557.5625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1546.939453125,
+      "wall_us": 1559.224609375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1546.1982421875,
+      "wall_us": 1558.423828125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.8037109375,
+      "wall_us": 1559.4501953125,
+      "kernels": 95
+     }
+    ],
+    "VERIFY": [
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33510.41015625,
+      "wall_us": 33535.1875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33447.99609375,
+      "wall_us": 33472.849609375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33399.7001953125,
+      "wall_us": 33424.9482421875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33422.5546875,
+      "wall_us": 33447.890625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33434.330078125,
+      "wall_us": 33460.017578125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33443.7734375,
+      "wall_us": 33468.5625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33397.685546875,
+      "wall_us": 33421.009765625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33405.6796875,
+      "wall_us": 33430.7705078125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33419.408203125,
+      "wall_us": 33444.8193359375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33491.4072265625,
+      "wall_us": 33516.4658203125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33541.5283203125,
+      "wall_us": 33565.74609375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33512.28125,
+      "wall_us": 33536.818359375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33262.6416015625,
+      "wall_us": 33286.484375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33303.240234375,
+      "wall_us": 33328.2431640625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33402.3916015625,
+      "wall_us": 33426.4814453125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33320.66015625,
+      "wall_us": 33346.482421875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33445.3115234375,
+      "wall_us": 33470.8662109375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33377.2021484375,
+      "wall_us": 33402.8349609375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33334.9375,
+      "wall_us": 33361.3310546875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33358.673828125,
+      "wall_us": 33383.986328125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33318.9951171875,
+      "wall_us": 33343.7646484375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33451.087890625,
+      "wall_us": 33476.7216796875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 33333.6220703125,
+      "wall_us": 33358.9951171875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 35121.353515625,
+      "wall_us": 35146.7314453125,
+      "kernels": 1158
+     }
+    ],
+    "OTHER": []
+   }
+  },
+  {
+   "ctx": 16384,
+   "bs": 1,
+   "trace": "/data/ml4/hidraft/bench/hidraft_bench/b200/micro/27b_dspark_hidraft_traces/ctx16384_bs1/1796536536.1154456-TP-0.trace.json.gz",
+   "draft_steps": 24,
+   "verify_steps": 24,
+   "draft_busy_us_med": 946.65234375,
+   "draft_wall_us_med": 957.533203125,
+   "verify_busy_us_med": 8749.7119140625,
+   "verify_wall_us_med": 8780.287109375,
+   "draft_busy_us_per_step": 946.273681640625,
+   "spans": {
+    "DRAFT": [
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.7880859375,
+      "wall_us": 958.205078125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.1904296875,
+      "wall_us": 956.6357421875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 946.8447265625,
+      "wall_us": 959.61328125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 949.630859375,
+      "wall_us": 961.404296875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 946.65234375,
+      "wall_us": 957.212890625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.482421875,
+      "wall_us": 955.484375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.8955078125,
+      "wall_us": 956.701171875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.7021484375,
+      "wall_us": 956.796875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.796875,
+      "wall_us": 957.435546875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 947.3564453125,
+      "wall_us": 959.7412109375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.689453125,
+      "wall_us": 956.8603515625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.1259765625,
+      "wall_us": 955.2265625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.294921875,
+      "wall_us": 956.251953125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.603515625,
+      "wall_us": 957.2119140625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 948.634765625,
+      "wall_us": 959.3876953125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 947.837890625,
+      "wall_us": 958.7158203125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 947.1318359375,
+      "wall_us": 957.533203125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 948.86328125,
+      "wall_us": 959.998046875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 948.1240234375,
+      "wall_us": 960.8291015625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 948.349609375,
+      "wall_us": 960.796875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 947.865234375,
+      "wall_us": 958.1728515625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 946.654296875,
+      "wall_us": 957.3720703125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.626953125,
+      "wall_us": 956.8291015625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 946.4267578125,
+      "wall_us": 958.2041015625,
+      "kernels": 100
+     }
+    ],
+    "VERIFY": [
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8749.111328125,
+      "wall_us": 8780.287109375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8743.0458984375,
+      "wall_us": 8772.9609375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8757.3447265625,
+      "wall_us": 8787.263671875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8756.8671875,
+      "wall_us": 8787.7451171875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8743.611328125,
+      "wall_us": 8774.3359375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8748.220703125,
+      "wall_us": 8778.1123046875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8763.453125,
+      "wall_us": 8793.2158203125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8746.4423828125,
+      "wall_us": 8778.14453125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8744.029296875,
+      "wall_us": 8774.208984375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8758.25,
+      "wall_us": 8788.51171875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8751.271484375,
+      "wall_us": 8782.7529296875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8738.947265625,
+      "wall_us": 8768.958984375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8749.9833984375,
+      "wall_us": 8781.6875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8743.0029296875,
+      "wall_us": 8772.34375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8750.0185546875,
+      "wall_us": 8780.5673828125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8749.7119140625,
+      "wall_us": 8779.3193359375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8750.076171875,
+      "wall_us": 8779.5517578125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8750.91796875,
+      "wall_us": 8780.9296875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8743.994140625,
+      "wall_us": 8775.328125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8745.3828125,
+      "wall_us": 8776.0,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8749.1904296875,
+      "wall_us": 8780.0,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8752.3740234375,
+      "wall_us": 8781.7919921875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8755.8076171875,
+      "wall_us": 8786.9765625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 8749.1044921875,
+      "wall_us": 8780.609375,
+      "kernels": 1110
+     }
+    ],
+    "OTHER": []
+   }
+  },
+  {
+   "ctx": 16384,
+   "bs": 8,
+   "trace": "/data/ml4/hidraft/bench/hidraft_bench/b200/micro/27b_dspark_hidraft_traces/ctx16384_bs8/1796536551.7481725-TP-0.trace.json.gz",
+   "draft_steps": 24,
+   "verify_steps": 24,
+   "draft_busy_us_med": 1156.2822265625,
+   "draft_wall_us_med": 1168.8271484375,
+   "verify_busy_us_med": 18425.0771484375,
+   "verify_wall_us_med": 18453.169921875,
+   "draft_busy_us_per_step": 1156.4320068359375,
+   "spans": {
+    "DRAFT": [
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1155.9609375,
+      "wall_us": 1168.3798828125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.1875,
+      "wall_us": 1168.5703125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.7861328125,
+      "wall_us": 1170.4267578125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1159.83984375,
+      "wall_us": 1171.2265625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1155.6103515625,
+      "wall_us": 1168.634765625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1153.853515625,
+      "wall_us": 1165.9794921875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.8291015625,
+      "wall_us": 1168.763671875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1159.5439453125,
+      "wall_us": 1171.2578125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1155.67578125,
+      "wall_us": 1167.931640625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1158.201171875,
+      "wall_us": 1170.3955078125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.2734375,
+      "wall_us": 1170.04296875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1155.4208984375,
+      "wall_us": 1168.123046875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.79296875,
+      "wall_us": 1171.0673828125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1154.9482421875,
+      "wall_us": 1166.74609375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.4423828125,
+      "wall_us": 1168.8271484375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.05859375,
+      "wall_us": 1168.828125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1152.1181640625,
+      "wall_us": 1164.5068359375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.1474609375,
+      "wall_us": 1169.4365234375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1154.78125,
+      "wall_us": 1167.35546875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1155.7109375,
+      "wall_us": 1166.810546875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.2158203125,
+      "wall_us": 1170.0439453125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.2822265625,
+      "wall_us": 1169.2119140625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1153.75390625,
+      "wall_us": 1166.236328125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1159.93359375,
+      "wall_us": 1172.6982421875,
+      "kernels": 105
+     }
+    ],
+    "VERIFY": [
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18494.7421875,
+      "wall_us": 18524.177734375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18430.1982421875,
+      "wall_us": 18459.5390625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18414.7373046875,
+      "wall_us": 18443.697265625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18425.0771484375,
+      "wall_us": 18453.169921875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18428.9404296875,
+      "wall_us": 18458.833984375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18458.1005859375,
+      "wall_us": 18486.8017578125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18432.662109375,
+      "wall_us": 18463.2822265625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18449.67578125,
+      "wall_us": 18480.2734375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18523.412109375,
+      "wall_us": 18552.625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18434.515625,
+      "wall_us": 18463.6015625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18481.2685546875,
+      "wall_us": 18510.001953125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18460.244140625,
+      "wall_us": 18489.7138671875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18382.97265625,
+      "wall_us": 18410.0107421875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18401.0849609375,
+      "wall_us": 18430.3623046875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18394.6357421875,
+      "wall_us": 18424.923828125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18391.4833984375,
+      "wall_us": 18422.458984375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18401.8173828125,
+      "wall_us": 18432.3798828125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18420.0908203125,
+      "wall_us": 18448.3466796875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18384.9833984375,
+      "wall_us": 18414.2021484375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18395.5166015625,
+      "wall_us": 18425.01953125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18401.75390625,
+      "wall_us": 18430.3623046875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18392.5126953125,
+      "wall_us": 18423.162109375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18391.7021484375,
+      "wall_us": 18420.1162109375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 18448.24609375,
+      "wall_us": 18477.330078125,
+      "kernels": 1158
+     }
+    ],
+    "OTHER": []
+   }
+  },
+  {
+   "ctx": 16384,
+   "bs": 32,
+   "trace": "/data/ml4/hidraft/bench/hidraft_bench/b200/micro/27b_dspark_hidraft_traces/ctx16384_bs32/1796536586.1710517-TP-0.trace.json.gz",
+   "draft_steps": 24,
+   "verify_steps": 24,
+   "draft_busy_us_med": 1550.2666015625,
+   "draft_wall_us_med": 1562.138671875,
+   "verify_busy_us_med": 49122.6376953125,
+   "verify_wall_us_med": 49147.15625,
+   "draft_busy_us_per_step": 1550.1284993489583,
+   "spans": {
+    "DRAFT": [
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1548.6337890625,
+      "wall_us": 1560.314453125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1550.7421875,
+      "wall_us": 1563.322265625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1551.5791015625,
+      "wall_us": 1563.06640625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1550.2666015625,
+      "wall_us": 1562.07421875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1550.2998046875,
+      "wall_us": 1563.513671875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1549.7578125,
+      "wall_us": 1561.8505859375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.2255859375,
+      "wall_us": 1559.2568359375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1550.9033203125,
+      "wall_us": 1562.5537109375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1549.2080078125,
+      "wall_us": 1561.978515625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1549.7802734375,
+      "wall_us": 1562.265625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1550.1064453125,
+      "wall_us": 1562.009765625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1549.8486328125,
+      "wall_us": 1561.787109375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1550.7138671875,
+      "wall_us": 1564.185546875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1550.779296875,
+      "wall_us": 1562.138671875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1551.900390625,
+      "wall_us": 1564.923828125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1552.25,
+      "wall_us": 1564.9853515625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1551.9990234375,
+      "wall_us": 1564.0908203125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1553.0791015625,
+      "wall_us": 1565.2099609375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1549.4970703125,
+      "wall_us": 1561.5634765625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1544.5400390625,
+      "wall_us": 1556.4423828125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.6064453125,
+      "wall_us": 1560.5693359375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1550.1708984375,
+      "wall_us": 1561.849609375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1553.4345703125,
+      "wall_us": 1565.08203125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1548.76171875,
+      "wall_us": 1560.3779296875,
+      "kernels": 95
+     }
+    ],
+    "VERIFY": [
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49071.732421875,
+      "wall_us": 49096.5322265625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49241.0419921875,
+      "wall_us": 49265.458984375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49021.8818359375,
+      "wall_us": 49047.251953125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49133.0283203125,
+      "wall_us": 49156.8525390625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49164.177734375,
+      "wall_us": 49187.7626953125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49122.6376953125,
+      "wall_us": 49147.15625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49069.52734375,
+      "wall_us": 49094.38671875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49259.9951171875,
+      "wall_us": 49283.2509765625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49246.0634765625,
+      "wall_us": 49270.8349609375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49297.0859375,
+      "wall_us": 49321.9072265625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49236.1845703125,
+      "wall_us": 49259.4755859375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49296.0810546875,
+      "wall_us": 49321.0751953125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49050.4580078125,
+      "wall_us": 49074.2587890625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 48927.3896484375,
+      "wall_us": 48952.275390625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 48964.20703125,
+      "wall_us": 48989.1728515625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49037.0185546875,
+      "wall_us": 49061.876953125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49036.4970703125,
+      "wall_us": 49061.171875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49151.0869140625,
+      "wall_us": 49175.37890625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49120.884765625,
+      "wall_us": 49145.748046875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49099.830078125,
+      "wall_us": 49124.1796875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 48957.7177734375,
+      "wall_us": 48982.99609375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49027.9892578125,
+      "wall_us": 49053.2998046875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49218.2939453125,
+      "wall_us": 49242.5146484375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 49258.7783203125,
+      "wall_us": 49284.0830078125,
+      "kernels": 1158
+     }
+    ],
+    "OTHER": []
+   }
+  },
+  {
+   "ctx": 32768,
+   "bs": 1,
+   "trace": "/data/ml4/hidraft/bench/hidraft_bench/b200/micro/27b_dspark_hidraft_traces/ctx32768_bs1/1796536599.6748009-TP-0.trace.json.gz",
+   "draft_steps": 24,
+   "verify_steps": 24,
+   "draft_busy_us_med": 944.1220703125,
+   "draft_wall_us_med": 955.9970703125,
+   "verify_busy_us_med": 10010.26953125,
+   "verify_wall_us_med": 10040.478515625,
+   "draft_busy_us_per_step": 943.8690999348959,
+   "spans": {
+    "DRAFT": [
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 942.4296875,
+      "wall_us": 954.2685546875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.453125,
+      "wall_us": 954.65234375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.1279296875,
+      "wall_us": 956.7001953125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.890625,
+      "wall_us": 956.9580078125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.8935546875,
+      "wall_us": 956.9560546875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.501953125,
+      "wall_us": 957.5322265625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.90234375,
+      "wall_us": 955.5166015625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 941.146484375,
+      "wall_us": 953.40625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 942.62109375,
+      "wall_us": 954.3642578125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.1220703125,
+      "wall_us": 956.1884765625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.859375,
+      "wall_us": 956.4453125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 947.005859375,
+      "wall_us": 960.029296875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.3212890625,
+      "wall_us": 955.9658203125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.9375,
+      "wall_us": 955.9970703125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 946.7197265625,
+      "wall_us": 958.845703125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 941.7255859375,
+      "wall_us": 954.396484375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 941.6640625,
+      "wall_us": 953.7255859375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 941.5,
+      "wall_us": 953.8857421875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 942.30078125,
+      "wall_us": 954.1416015625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.337890625,
+      "wall_us": 957.564453125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.673828125,
+      "wall_us": 955.4853515625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.2431640625,
+      "wall_us": 957.0537109375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.1796875,
+      "wall_us": 956.5087890625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 942.30078125,
+      "wall_us": 954.1416015625,
+      "kernels": 100
+     }
+    ],
+    "VERIFY": [
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10007.166015625,
+      "wall_us": 10036.447265625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10016.5634765625,
+      "wall_us": 10045.6630859375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10005.724609375,
+      "wall_us": 10036.6083984375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10012.2275390625,
+      "wall_us": 10041.630859375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10002.17578125,
+      "wall_us": 10031.5205078125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10002.8818359375,
+      "wall_us": 10033.2802734375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10019.158203125,
+      "wall_us": 10049.5029296875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10012.6650390625,
+      "wall_us": 10043.19921875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 9994.4599609375,
+      "wall_us": 10025.53515625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10010.26953125,
+      "wall_us": 10041.7919921875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10009.048828125,
+      "wall_us": 10040.0,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 9999.0458984375,
+      "wall_us": 10030.3984375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10017.912109375,
+      "wall_us": 10048.86328125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10017.2822265625,
+      "wall_us": 10048.1923828125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10002.78125,
+      "wall_us": 10032.3505859375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10010.49609375,
+      "wall_us": 10040.478515625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 9996.73828125,
+      "wall_us": 10026.431640625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10003.9296875,
+      "wall_us": 10035.1044921875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10007.1884765625,
+      "wall_us": 10037.310546875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10018.2607421875,
+      "wall_us": 10048.51171875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10015.2353515625,
+      "wall_us": 10046.52734375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 9999.4853515625,
+      "wall_us": 10030.2080078125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10021.908203125,
+      "wall_us": 10051.6796875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 10013.181640625,
+      "wall_us": 10041.375,
+      "kernels": 1110
+     }
+    ],
+    "OTHER": []
+   }
+  },
+  {
+   "ctx": 32768,
+   "bs": 8,
+   "trace": "/data/ml4/hidraft/bench/hidraft_bench/b200/micro/27b_dspark_hidraft_traces/ctx32768_bs8/1796536625.7548697-TP-0.trace.json.gz",
+   "draft_steps": 24,
+   "verify_steps": 24,
+   "draft_busy_us_med": 1157.0205078125,
+   "draft_wall_us_med": 1169.66015625,
+   "verify_busy_us_med": 27016.7607421875,
+   "verify_wall_us_med": 27046.4658203125,
+   "draft_busy_us_per_step": 1156.9753011067708,
+   "spans": {
+    "DRAFT": [
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1158.9375,
+      "wall_us": 1171.5478515625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.0927734375,
+      "wall_us": 1168.4755859375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.177734375,
+      "wall_us": 1169.5634765625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.1875,
+      "wall_us": 1168.892578125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1159.931640625,
+      "wall_us": 1172.7646484375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.21875,
+      "wall_us": 1168.0595703125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1155.51953125,
+      "wall_us": 1168.7001953125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1154.970703125,
+      "wall_us": 1168.02734375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.595703125,
+      "wall_us": 1169.5947265625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1158.2373046875,
+      "wall_us": 1169.66015625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1159.6123046875,
+      "wall_us": 1172.69921875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1158.7470703125,
+      "wall_us": 1171.515625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.318359375,
+      "wall_us": 1171.00390625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1150.6220703125,
+      "wall_us": 1162.1083984375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1155.201171875,
+      "wall_us": 1166.908203125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1160.5693359375,
+      "wall_us": 1173.7880859375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.796875,
+      "wall_us": 1169.0517578125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1152.4453125,
+      "wall_us": 1164.859375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.6064453125,
+      "wall_us": 1168.6044921875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1158.3955078125,
+      "wall_us": 1169.98046875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.5009765625,
+      "wall_us": 1171.1953125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.2236328125,
+      "wall_us": 1169.8837890625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1160.478515625,
+      "wall_us": 1171.5478515625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.0205078125,
+      "wall_us": 1169.9794921875,
+      "kernels": 105
+     }
+    ],
+    "VERIFY": [
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 26972.2685546875,
+      "wall_us": 27002.1806640625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 27082.373046875,
+      "wall_us": 27113.283203125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 26988.494140625,
+      "wall_us": 27017.8916015625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 26985.1552734375,
+      "wall_us": 27013.7314453125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 27092.3251953125,
+      "wall_us": 27121.69921875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 26944.7666015625,
+      "wall_us": 26974.0185546875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 26937.724609375,
+      "wall_us": 26967.4912109375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 27016.7607421875,
+      "wall_us": 27046.4658203125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 27078.943359375,
+      "wall_us": 27109.443359375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 26972.5126953125,
+      "wall_us": 27002.8828125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 26980.0263671875,
+      "wall_us": 27009.9873046875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 27033.44140625,
+      "wall_us": 27062.37109375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 27062.7177734375,
+      "wall_us": 27089.0908203125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 26955.3935546875,
+      "wall_us": 26984.580078125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 27061.79296875,
+      "wall_us": 27092.130859375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 27078.8935546875,
+      "wall_us": 27107.04296875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 26943.1474609375,
+      "wall_us": 26968.8984375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 26988.76953125,
+      "wall_us": 27017.794921875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 26944.8349609375,
+      "wall_us": 26973.5400390625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 27047.935546875,
+      "wall_us": 27077.091796875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 27039.005859375,
+      "wall_us": 27069.283203125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 26957.318359375,
+      "wall_us": 26987.4921875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 27092.513671875,
+      "wall_us": 27121.4423828125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 27055.685546875,
+      "wall_us": 27085.1552734375,
+      "kernels": 1158
+     }
+    ],
+    "OTHER": []
+   }
+  },
+  {
+   "ctx": 32768,
+   "bs": 32,
+   "trace": "/data/ml4/hidraft/bench/hidraft_bench/b200/micro/27b_dspark_hidraft_traces/ctx32768_bs32/1796536701.792834-TP-0.trace.json.gz",
+   "draft_steps": 24,
+   "verify_steps": 24,
+   "draft_busy_us_med": 1548.15625,
+   "draft_wall_us_med": 1560.0908203125,
+   "verify_busy_us_med": 86016.08984375,
+   "verify_wall_us_med": 86040.4111328125,
+   "draft_busy_us_per_step": 1547.7622884114583,
+   "spans": {
+    "DRAFT": [
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.642578125,
+      "wall_us": 1559.6123046875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1551.7060546875,
+      "wall_us": 1563.8994140625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1548.279296875,
+      "wall_us": 1560.0908203125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.609375,
+      "wall_us": 1560.3466796875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1551.69921875,
+      "wall_us": 1564.6025390625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1548.47265625,
+      "wall_us": 1560.443359375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.0986328125,
+      "wall_us": 1559.1953125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1549.435546875,
+      "wall_us": 1561.083984375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1549.013671875,
+      "wall_us": 1560.73046875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1548.5712890625,
+      "wall_us": 1560.9228515625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1546.5234375,
+      "wall_us": 1558.619140625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1548.95703125,
+      "wall_us": 1560.732421875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1542.521484375,
+      "wall_us": 1556.0595703125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1544.857421875,
+      "wall_us": 1556.5068359375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.099609375,
+      "wall_us": 1558.650390625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1548.1552734375,
+      "wall_us": 1559.802734375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1548.474609375,
+      "wall_us": 1560.6025390625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1546.0126953125,
+      "wall_us": 1558.1708984375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1549.2158203125,
+      "wall_us": 1560.7314453125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1551.1279296875,
+      "wall_us": 1563.291015625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1548.15625,
+      "wall_us": 1559.8671875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1544.53515625,
+      "wall_us": 1556.1552734375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1545.7587890625,
+      "wall_us": 1557.4990234375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1545.37109375,
+      "wall_us": 1557.37109375,
+      "kernels": 95
+     }
+    ],
+    "VERIFY": [
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 86115.5146484375,
+      "wall_us": 86140.8583984375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 86027.9365234375,
+      "wall_us": 86052.314453125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 86106.361328125,
+      "wall_us": 86129.9775390625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 85967.0341796875,
+      "wall_us": 85990.42578125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 86215.056640625,
+      "wall_us": 86238.80859375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 86010.681640625,
+      "wall_us": 86036.5712890625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 86052.37890625,
+      "wall_us": 86075.994140625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 86027.447265625,
+      "wall_us": 86053.01953125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 86016.08984375,
+      "wall_us": 86040.4111328125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 86183.640625,
+      "wall_us": 86207.6103515625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 86059.95703125,
+      "wall_us": 86084.75,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 86146.81640625,
+      "wall_us": 86170.560546875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 85912.763671875,
+      "wall_us": 85938.2978515625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 85913.1162109375,
+      "wall_us": 85938.2021484375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 85849.44140625,
+      "wall_us": 85875.3232421875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 85866.4287109375,
+      "wall_us": 85890.1396484375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 85921.1826171875,
+      "wall_us": 85946.6826171875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 85901.154296875,
+      "wall_us": 85925.626953125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 85991.4208984375,
+      "wall_us": 86015.833984375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 85925.7587890625,
+      "wall_us": 85950.009765625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 85661.978515625,
+      "wall_us": 85687.5478515625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 85936.6044921875,
+      "wall_us": 85961.1787109375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 86078.1416015625,
+      "wall_us": 86103.322265625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 86068.9892578125,
+      "wall_us": 86094.2021484375,
+      "kernels": 1158
+     }
+    ],
+    "OTHER": []
+   }
+  },
+  {
+   "ctx": 65536,
+   "bs": 1,
+   "trace": "/data/ml4/hidraft/bench/hidraft_bench/b200/micro/27b_dspark_hidraft_traces/ctx65536_bs1/1796536719.7061133-TP-0.trace.json.gz",
+   "draft_steps": 24,
+   "verify_steps": 24,
+   "draft_busy_us_med": 943.9931640625,
+   "draft_wall_us_med": 956.09375,
+   "verify_busy_us_med": 12644.5859375,
+   "verify_wall_us_med": 12675.0302734375,
+   "draft_busy_us_per_step": 944.1648356119791,
+   "spans": {
+    "DRAFT": [
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.005859375,
+      "wall_us": 954.8125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.6474609375,
+      "wall_us": 955.357421875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.9208984375,
+      "wall_us": 956.9892578125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.6484375,
+      "wall_us": 955.8701171875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.1328125,
+      "wall_us": 955.357421875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.0849609375,
+      "wall_us": 956.8291015625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.69921875,
+      "wall_us": 956.92578125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.123046875,
+      "wall_us": 956.125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.4248046875,
+      "wall_us": 955.0048828125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.8037109375,
+      "wall_us": 954.3330078125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.029296875,
+      "wall_us": 955.677734375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.2646484375,
+      "wall_us": 955.2294921875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.7880859375,
+      "wall_us": 957.7880859375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 941.755859375,
+      "wall_us": 952.25390625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 947.4189453125,
+      "wall_us": 959.515625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.9931640625,
+      "wall_us": 956.5400390625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 947.001953125,
+      "wall_us": 959.677734375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.6611328125,
+      "wall_us": 956.9892578125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 942.94140625,
+      "wall_us": 955.3564453125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.0048828125,
+      "wall_us": 955.421875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 941.822265625,
+      "wall_us": 954.365234375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.70703125,
+      "wall_us": 956.09375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.884765625,
+      "wall_us": 957.4375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.19140625,
+      "wall_us": 956.509765625,
+      "kernels": 100
+     }
+    ],
+    "VERIFY": [
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12645.166015625,
+      "wall_us": 12676.0224609375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12653.6201171875,
+      "wall_us": 12683.57421875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12644.2109375,
+      "wall_us": 12675.0302734375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12649.650390625,
+      "wall_us": 12680.2138671875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12629.6162109375,
+      "wall_us": 12659.0947265625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12666.751953125,
+      "wall_us": 12696.0859375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12650.3828125,
+      "wall_us": 12680.0859375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12647.9853515625,
+      "wall_us": 12678.0068359375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12626.9345703125,
+      "wall_us": 12656.6298828125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12630.421875,
+      "wall_us": 12660.7265625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12646.162109375,
+      "wall_us": 12675.4775390625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12650.580078125,
+      "wall_us": 12680.0224609375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12608.46875,
+      "wall_us": 12639.509765625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12642.02734375,
+      "wall_us": 12672.1826171875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12634.19140625,
+      "wall_us": 12664.0869140625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12652.947265625,
+      "wall_us": 12684.181640625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12650.8603515625,
+      "wall_us": 12680.7578125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12634.041015625,
+      "wall_us": 12664.822265625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12644.5859375,
+      "wall_us": 12673.685546875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12639.513671875,
+      "wall_us": 12668.94921875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12636.02734375,
+      "wall_us": 12665.5263671875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12627.724609375,
+      "wall_us": 12658.0380859375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12657.42578125,
+      "wall_us": 12688.630859375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 12635.4501953125,
+      "wall_us": 12665.0458984375,
+      "kernels": 1110
+     }
+    ],
+    "OTHER": []
+   }
+  },
+  {
+   "ctx": 65536,
+   "bs": 8,
+   "trace": "/data/ml4/hidraft/bench/hidraft_bench/b200/micro/27b_dspark_hidraft_traces/ctx65536_bs8/1796536780.6680746-TP-0.trace.json.gz",
+   "draft_steps": 24,
+   "verify_steps": 24,
+   "draft_busy_us_med": 1157.4716796875,
+   "draft_wall_us_med": 1169.8193359375,
+   "verify_busy_us_med": 44669.0185546875,
+   "verify_wall_us_med": 44697.8515625,
+   "draft_busy_us_per_step": 1157.0491536458333,
+   "spans": {
+    "DRAFT": [
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1155.35546875,
+      "wall_us": 1168.2841796875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.1201171875,
+      "wall_us": 1169.5654296875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1158.7158203125,
+      "wall_us": 1171.5166015625,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1160.2822265625,
+      "wall_us": 1172.7958984375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.6572265625,
+      "wall_us": 1169.404296875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.416015625,
+      "wall_us": 1168.6357421875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1154.5947265625,
+      "wall_us": 1167.740234375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.255859375,
+      "wall_us": 1168.98828125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1152.189453125,
+      "wall_us": 1164.0283203125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.244140625,
+      "wall_us": 1169.1162109375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1160.69921875,
+      "wall_us": 1173.0849609375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1158.0146484375,
+      "wall_us": 1170.3642578125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1159.0673828125,
+      "wall_us": 1171.771484375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1154.783203125,
+      "wall_us": 1167.388671875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.82421875,
+      "wall_us": 1169.94921875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1156.5458984375,
+      "wall_us": 1167.6123046875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1153.27734375,
+      "wall_us": 1164.796875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1155.4228515625,
+      "wall_us": 1168.9560546875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1158.556640625,
+      "wall_us": 1170.908203125,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.9169921875,
+      "wall_us": 1169.8193359375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1158.392578125,
+      "wall_us": 1170.9716796875,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1157.4716796875,
+      "wall_us": 1170.1396484375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1158.1396484375,
+      "wall_us": 1170.68359375,
+      "kernels": 105
+     },
+     {
+      "name": "step[DRAFT bs=8]",
+      "busy_us": 1158.236328125,
+      "wall_us": 1170.556640625,
+      "kernels": 105
+     }
+    ],
+    "VERIFY": [
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44669.0185546875,
+      "wall_us": 44697.8515625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44800.5400390625,
+      "wall_us": 44829.275390625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44658.80078125,
+      "wall_us": 44688.634765625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44635.8671875,
+      "wall_us": 44665.6923828125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44780.529296875,
+      "wall_us": 44809.1787109375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44776.982421875,
+      "wall_us": 44804.154296875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44625.498046875,
+      "wall_us": 44654.6826171875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44565.9892578125,
+      "wall_us": 44596.05859375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44660.1298828125,
+      "wall_us": 44690.6513671875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44629.3076171875,
+      "wall_us": 44659.099609375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44684.341796875,
+      "wall_us": 44713.7861328125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44702.466796875,
+      "wall_us": 44731.7705078125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44885.74609375,
+      "wall_us": 44912.9853515625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44618.466796875,
+      "wall_us": 44648.443359375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44644.7568359375,
+      "wall_us": 44674.71484375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44844.27734375,
+      "wall_us": 44874.3935546875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44600.505859375,
+      "wall_us": 44631.2265625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44541.0751953125,
+      "wall_us": 44570.8427734375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44817.9423828125,
+      "wall_us": 44847.9619140625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44562.3369140625,
+      "wall_us": 44592.892578125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44675.9287109375,
+      "wall_us": 44706.5869140625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44744.3740234375,
+      "wall_us": 44772.921875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44794.546875,
+      "wall_us": 44823.70703125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=8]",
+      "busy_us": 44660.5068359375,
+      "wall_us": 44690.04296875,
+      "kernels": 1158
+     }
+    ],
+    "OTHER": []
+   }
+  },
+  {
+   "ctx": 65536,
+   "bs": 32,
+   "trace": "/data/ml4/hidraft/bench/hidraft_bench/b200/micro/27b_dspark_hidraft_traces/ctx65536_bs32/1796536996.4851596-TP-0.trace.json.gz",
+   "draft_steps": 24,
+   "verify_steps": 24,
+   "draft_busy_us_med": 1549.8203125,
+   "draft_wall_us_med": 1561.8837890625,
+   "verify_busy_us_med": 154855.5791015625,
+   "verify_wall_us_med": 154879.671875,
+   "draft_busy_us_per_step": 1549.5723876953125,
+   "spans": {
+    "DRAFT": [
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.44921875,
+      "wall_us": 1559.32421875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1550.5234375,
+      "wall_us": 1562.0439453125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1546.841796875,
+      "wall_us": 1558.84375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.7734375,
+      "wall_us": 1559.6767578125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1554.267578125,
+      "wall_us": 1566.68359375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1550.2314453125,
+      "wall_us": 1562.076171875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1550.19921875,
+      "wall_us": 1562.8115234375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1550.2685546875,
+      "wall_us": 1562.8115234375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1551.5439453125,
+      "wall_us": 1563.8359375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1545.9169921875,
+      "wall_us": 1557.9794921875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.4521484375,
+      "wall_us": 1559.2919921875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1549.1171875,
+      "wall_us": 1560.4755859375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1550.5205078125,
+      "wall_us": 1565.0517578125,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1548.1572265625,
+      "wall_us": 1559.99609375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.3876953125,
+      "wall_us": 1559.515625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1549.306640625,
+      "wall_us": 1561.8837890625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1551.9306640625,
+      "wall_us": 1564.1572265625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1551.7392578125,
+      "wall_us": 1563.740234375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1549.369140625,
+      "wall_us": 1561.435546875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1549.8203125,
+      "wall_us": 1561.275390625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1547.390625,
+      "wall_us": 1559.03515625,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1548.9912109375,
+      "wall_us": 1561.1484375,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1552.4091796875,
+      "wall_us": 1563.9638671875,
+      "kernels": 95
+     },
+     {
+      "name": "step[DRAFT bs=32]",
+      "busy_us": 1551.1298828125,
+      "wall_us": 1563.259765625,
+      "kernels": 95
+     }
+    ],
+    "VERIFY": [
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 155164.345703125,
+      "wall_us": 155189.396484375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154860.53125,
+      "wall_us": 154884.822265625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154954.9287109375,
+      "wall_us": 154979.95703125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154890.07421875,
+      "wall_us": 154913.9423828125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154767.5732421875,
+      "wall_us": 154792.3095703125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 155012.140625,
+      "wall_us": 155037.78125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154837.65625,
+      "wall_us": 154861.26953125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154943.85546875,
+      "wall_us": 154969.8134765625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 155038.3212890625,
+      "wall_us": 155063.09375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154797.3974609375,
+      "wall_us": 154823.0625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 155053.841796875,
+      "wall_us": 155078.9345703125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154926.6494140625,
+      "wall_us": 154950.8701171875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154755.130859375,
+      "wall_us": 154779.671875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154887.4501953125,
+      "wall_us": 154912.919921875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154725.0439453125,
+      "wall_us": 154750.13671875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154802.5966796875,
+      "wall_us": 154827.0,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154814.453125,
+      "wall_us": 154839.767578125,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154900.794921875,
+      "wall_us": 154924.951171875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154844.0859375,
+      "wall_us": 154868.9521484375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154770.841796875,
+      "wall_us": 154795.671875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154855.376953125,
+      "wall_us": 154879.671875,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154855.5791015625,
+      "wall_us": 154879.2880859375,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154770.9287109375,
+      "wall_us": 154796.8212890625,
+      "kernels": 1158
+     },
+     {
+      "name": "step[VERIFY bs=32]",
+      "busy_us": 154780.1171875,
+      "wall_us": 154803.541015625,
+      "kernels": 1158
+     }
+    ],
+    "OTHER": []
+   }
+  },
+  {
+   "ctx": 131072,
+   "bs": 1,
+   "trace": "/data/ml4/hidraft/bench/hidraft_bench/b200/micro/27b_dspark_hidraft_traces/ctx131072_bs1/1796537032.4625943-TP-0.trace.json.gz",
+   "draft_steps": 24,
+   "verify_steps": 24,
+   "draft_busy_us_med": 943.5185546875,
+   "draft_wall_us_med": 955.93359375,
+   "verify_busy_us_med": 17837.6142578125,
+   "verify_wall_us_med": 17868.591796875,
+   "draft_busy_us_per_step": 943.5235595703125,
+   "spans": {
+    "DRAFT": [
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 940.1220703125,
+      "wall_us": 952.6689453125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.037109375,
+      "wall_us": 954.26953125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.5419921875,
+      "wall_us": 956.1259765625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.6455078125,
+      "wall_us": 955.29296875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.2587890625,
+      "wall_us": 956.349609375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 942.7802734375,
+      "wall_us": 955.0693359375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.3798828125,
+      "wall_us": 957.27734375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 942.0478515625,
+      "wall_us": 955.0693359375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.1669921875,
+      "wall_us": 955.93359375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.67578125,
+      "wall_us": 956.220703125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 942.875,
+      "wall_us": 955.388671875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.6767578125,
+      "wall_us": 955.9990234375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.861328125,
+      "wall_us": 957.40625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.72265625,
+      "wall_us": 958.1083984375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 946.4619140625,
+      "wall_us": 958.3017578125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 940.9853515625,
+      "wall_us": 953.8857421875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.0390625,
+      "wall_us": 955.1982421875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 942.2373046875,
+      "wall_us": 954.1103515625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.5,
+      "wall_us": 957.470703125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.392578125,
+      "wall_us": 955.26171875,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 944.1240234375,
+      "wall_us": 956.765625,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 945.6962890625,
+      "wall_us": 957.3095703125,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 943.5185546875,
+      "wall_us": 954.4287109375,
+      "kernels": 100
+     },
+     {
+      "name": "step[DRAFT bs=1]",
+      "busy_us": 941.818359375,
+      "wall_us": 953.88671875,
+      "kernels": 100
+     }
+    ],
+    "VERIFY": [
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17839.6240234375,
+      "wall_us": 17870.0,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17853.2724609375,
+      "wall_us": 17882.7998046875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17846.919921875,
+      "wall_us": 17878.255859375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17832.9072265625,
+      "wall_us": 17863.248046875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17853.73046875,
+      "wall_us": 17883.5029296875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17837.6142578125,
+      "wall_us": 17868.591796875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17843.025390625,
+      "wall_us": 17872.6884765625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17846.248046875,
+      "wall_us": 17875.7587890625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17850.2861328125,
+      "wall_us": 17880.0791015625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17835.4013671875,
+      "wall_us": 17865.55078125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17840.9169921875,
+      "wall_us": 17872.55859375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17837.7109375,
+      "wall_us": 17869.2958984375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17810.603515625,
+      "wall_us": 17842.3193359375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17826.0244140625,
+      "wall_us": 17857.134765625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17832.275390625,
+      "wall_us": 17861.8720703125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17826.1650390625,
+      "wall_us": 17855.6962890625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17844.0068359375,
+      "wall_us": 17873.6474609375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17821.6787109375,
+      "wall_us": 17851.919921875,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17812.271484375,
+      "wall_us": 17841.744140625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17826.8564453125,
+      "wall_us": 17857.7119140625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17827.3525390625,
+      "wall_us": 17857.87109375,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17840.560546875,
+      "wall_us": 17869.7119140625,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17832.6513671875,
+      "wall_us": 17862.83203125,
+      "kernels": 1110
+     },
+     {
+      "name": "step[VERIFY bs=1]",
+      "busy_us": 17828.2626953125,
+      "wall_us": 17858.51171875,
+      "kernels": 1110
+     }
+    ],
+    "OTHER": []
+   }
+  }
+ ],
+ "max_total_num_tokens": 2513459
+}
