@@ -1,0 +1,2296 @@
+{
+ "name": "27b_mtp_hidraft",
+ "server_cmd": [
+  "/data/ml4/hidraft/venv-sgl/bin/python",
+  "-m",
+  "sglang.launch_server",
+  "--model-path",
+  "/data/ml4/hidraft/hf/hub/models--RadixArk--Qwen3.8-27B-NVFP4/snapshots/319f741cce68d7914884900c138a1fbb70a42f30",
+  "--port",
+  "32000",
+  "--host",
+  "127.0.0.1",
+  "--trust-remote-code",
+  "--mem-fraction-static",
+  "0.85",
+  "--max-running-requests",
+  "64",
+  "--context-length",
+  "131072",
+  "--speculative-algorithm",
+  "NEXTN",
+  "--speculative-num-steps",
+  "3",
+  "--speculative-eagle-topk",
+  "1",
+  "--speculative-num-draft-tokens",
+  "4",
+  "--enable-hidraft"
+ ],
+ "cells": [
+  {
+   "length": 65536,
+   "task": "niah_single_2",
+   "n": 25,
+   "acc": 1.0,
+   "tau": 3.3333333333333335,
+   "tokens": 250,
+   "decode_tps_mean": 399.1624506834612,
+   "ttft_mean": 1.2162324619293212,
+   "latency_mean": 1.238849115371704,
+   "rows": [
+    {
+     "index": 0,
+     "pred": " **5107245**.",
+     "refs": [
+      "5107245"
+     ],
+     "prompt_tok": 65417,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 2.0872597694396973,
+     "latency": 2.1106817722320557,
+     "decode_tps": 384.25407424749847
+    },
+    {
+     "index": 1,
+     "pred": " **5528972**.",
+     "refs": [
+      "5528972"
+     ],
+     "prompt_tok": 65414,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 2.053980827331543,
+     "latency": 2.077852725982666,
+     "decode_tps": 377.0123244711663
+    },
+    {
+     "index": 2,
+     "pred": " **6440561**.",
+     "refs": [
+      "6440561"
+     ],
+     "prompt_tok": 65417,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 2.053525447845459,
+     "latency": 2.0779945850372314,
+     "decode_tps": 367.8102717502509
+    },
+    {
+     "index": 3,
+     "pred": " **6292423**.",
+     "refs": [
+      "6292423"
+     ],
+     "prompt_tok": 65420,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.642730474472046,
+     "latency": 1.668935775756836,
+     "decode_tps": 343.4419586400153
+    },
+    {
+     "index": 4,
+     "pred": " **9375710**.",
+     "refs": [
+      "9375710"
+     ],
+     "prompt_tok": 64794,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.6144049167633057,
+     "latency": 1.6371426582336426,
+     "decode_tps": 395.81767660350846
+    },
+    {
+     "index": 5,
+     "pred": " **5443951**.",
+     "refs": [
+      "5443951"
+     ],
+     "prompt_tok": 65420,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.966435432434082,
+     "latency": 1.9870007038116455,
+     "decode_tps": 437.63098647066323
+    },
+    {
+     "index": 6,
+     "pred": " **5408072**.",
+     "refs": [
+      "5408072"
+     ],
+     "prompt_tok": 65420,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 0.8931903839111328,
+     "latency": 0.9136922359466553,
+     "decode_tps": 438.9847309602168
+    },
+    {
+     "index": 7,
+     "pred": " **7700828**.",
+     "refs": [
+      "7700828"
+     ],
+     "prompt_tok": 65417,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.6505625247955322,
+     "latency": 1.6735780239105225,
+     "decode_tps": 391.040835353347
+    },
+    {
+     "index": 8,
+     "pred": " **9548432**.",
+     "refs": [
+      "9548432"
+     ],
+     "prompt_tok": 65417,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 0.8965702056884766,
+     "latency": 0.919093132019043,
+     "decode_tps": 399.5928356692213
+    },
+    {
+     "index": 9,
+     "pred": " **2839607**.",
+     "refs": [
+      "2839607"
+     ],
+     "prompt_tok": 65417,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.7754900455474854,
+     "latency": 1.7957391738891602,
+     "decode_tps": 444.46357631489093
+    },
+    {
+     "index": 10,
+     "pred": " **8082668**.",
+     "refs": [
+      "8082668"
+     ],
+     "prompt_tok": 65417,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 0.3162550926208496,
+     "latency": 0.3387455940246582,
+     "decode_tps": 400.1689352499682
+    },
+    {
+     "index": 11,
+     "pred": " **7402509**.",
+     "refs": [
+      "7402509"
+     ],
+     "prompt_tok": 65417,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 0.33362722396850586,
+     "latency": 0.35552048683166504,
+     "decode_tps": 411.0853670489072
+    },
+    {
+     "index": 12,
+     "pred": " **5218028**.",
+     "refs": [
+      "5218028"
+     ],
+     "prompt_tok": 65417,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 0.32312703132629395,
+     "latency": 0.3455805778503418,
+     "decode_tps": 400.82754812746214
+    },
+    {
+     "index": 13,
+     "pred": " **2921859**.",
+     "refs": [
+      "2921859"
+     ],
+     "prompt_tok": 65417,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 0.5537192821502686,
+     "latency": 0.5765178203582764,
+     "decode_tps": 394.76215176106416
+    },
+    {
+     "index": 14,
+     "pred": " **6707197**.",
+     "refs": [
+      "6707197"
+     ],
+     "prompt_tok": 65417,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.962071180343628,
+     "latency": 1.9846000671386719,
+     "decode_tps": 399.4871154477051
+    },
+    {
+     "index": 15,
+     "pred": " **5418934**.",
+     "refs": [
+      "5418934"
+     ],
+     "prompt_tok": 64794,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 0.5346240997314453,
+     "latency": 0.5567760467529297,
+     "decode_tps": 406.28482865507146
+    },
+    {
+     "index": 16,
+     "pred": " **2785277**.",
+     "refs": [
+      "2785277"
+     ],
+     "prompt_tok": 65417,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.6477150917053223,
+     "latency": 1.6704294681549072,
+     "decode_tps": 396.2248323204333
+    },
+    {
+     "index": 17,
+     "pred": " **7273233**.",
+     "refs": [
+      "7273233"
+     ],
+     "prompt_tok": 65420,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.6479332447052002,
+     "latency": 1.6717331409454346,
+     "decode_tps": 378.1529091200513
+    },
+    {
+     "index": 18,
+     "pred": " **7089806**.",
+     "refs": [
+      "7089806"
+     ],
+     "prompt_tok": 64791,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.6075491905212402,
+     "latency": 1.6315813064575195,
+     "decode_tps": 374.49885910434733
+    },
+    {
+     "index": 19,
+     "pred": " **5041154**.",
+     "refs": [
+      "5041154"
+     ],
+     "prompt_tok": 65420,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 0.32091546058654785,
+     "latency": 0.34306859970092773,
+     "decode_tps": 406.2629658727682
+    },
+    {
+     "index": 20,
+     "pred": " **9153566**.",
+     "refs": [
+      "9153566"
+     ],
+     "prompt_tok": 65420,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.9472036361694336,
+     "latency": 1.96993088722229,
+     "decode_tps": 396.00037765538946
+    },
+    {
+     "index": 21,
+     "pred": " **8973915**.",
+     "refs": [
+      "8973915"
+     ],
+     "prompt_tok": 65417,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 0.31868696212768555,
+     "latency": 0.3410649299621582,
+     "decode_tps": 402.1812912848924
+    },
+    {
+     "index": 22,
+     "pred": " **9852897**.",
+     "refs": [
+      "9852897"
+     ],
+     "prompt_tok": 65420,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 0.15661311149597168,
+     "latency": 0.17782354354858398,
+     "decode_tps": 424.31950361386197
+    },
+    {
+     "index": 23,
+     "pred": " **4374754**.",
+     "refs": [
+      "4374754"
+     ],
+     "prompt_tok": 65414,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.2099997997283936,
+     "latency": 1.2319138050079346,
+     "decode_tps": 410.69625954696784
+    },
+    {
+     "index": 24,
+     "pred": " **7264956**.",
+     "refs": [
+      "7264956"
+     ],
+     "prompt_tok": 65417,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 0.8916211128234863,
+     "latency": 0.9142308235168457,
+     "decode_tps": 398.0590517968618
+    }
+   ]
+  },
+  {
+   "length": 65536,
+   "task": "niah_multikey_1",
+   "n": 25,
+   "acc": 1.0,
+   "tau": 3.3333333333333335,
+   "tokens": 250,
+   "decode_tps_mean": 389.4637128073067,
+   "ttft_mean": 1.7487173461914063,
+   "latency_mean": 1.771919994354248,
+   "rows": [
+    {
+     "index": 0,
+     "pred": " **2642635**.",
+     "refs": [
+      "2642635"
+     ],
+     "prompt_tok": 64806,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.6223878860473633,
+     "latency": 1.6473512649536133,
+     "decode_tps": 360.5281173594132
+    },
+    {
+     "index": 1,
+     "pred": " **1981186**.",
+     "refs": [
+      "1981186"
+     ],
+     "prompt_tok": 64803,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.9432435035705566,
+     "latency": 1.9660992622375488,
+     "decode_tps": 393.77384628223314
+    },
+    {
+     "index": 2,
+     "pred": " **5374922**.",
+     "refs": [
+      "5374922"
+     ],
+     "prompt_tok": 64806,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.7992362976074219,
+     "latency": 1.8203246593475342,
+     "decode_tps": 426.7756837118857
+    },
+    {
+     "index": 3,
+     "pred": " **3646552**.",
+     "refs": [
+      "3646552"
+     ],
+     "prompt_tok": 64805,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 2.037175178527832,
+     "latency": 2.0627501010894775,
+     "decode_tps": 351.90722389506755
+    },
+    {
+     "index": 4,
+     "pred": " **6596150**.",
+     "refs": [
+      "6596150"
+     ],
+     "prompt_tok": 64808,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.740525722503662,
+     "latency": 1.7609589099884033,
+     "decode_tps": 440.459913888662
+    },
+    {
+     "index": 5,
+     "pred": " **7117837**.",
+     "refs": [
+      "7117837"
+     ],
+     "prompt_tok": 64807,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.9112207889556885,
+     "latency": 1.934387445449829,
+     "decode_tps": 388.48937921949613
+    },
+    {
+     "index": 6,
+     "pred": " **6866294**.",
+     "refs": [
+      "6866294"
+     ],
+     "prompt_tok": 64808,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 2.0489113330841064,
+     "latency": 2.072706460952759,
+     "decode_tps": 378.2286882289287
+    },
+    {
+     "index": 7,
+     "pred": " **6262632**.",
+     "refs": [
+      "6262632"
+     ],
+     "prompt_tok": 64808,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.8327126502990723,
+     "latency": 1.8550865650177002,
+     "decode_tps": 402.2541478852978
+    },
+    {
+     "index": 8,
+     "pred": " **6038571**.",
+     "refs": [
+      "6038571"
+     ],
+     "prompt_tok": 64804,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.198352336883545,
+     "latency": 1.2247607707977295,
+     "decode_tps": 340.8002166749424
+    },
+    {
+     "index": 9,
+     "pred": " **6406444**.",
+     "refs": [
+      "6406444"
+     ],
+     "prompt_tok": 64808,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.4897172451019287,
+     "latency": 1.5117323398590088,
+     "decode_tps": 408.8104139140982
+    },
+    {
+     "index": 10,
+     "pred": " **2221854**.",
+     "refs": [
+      "2221854"
+     ],
+     "prompt_tok": 64804,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.4978158473968506,
+     "latency": 1.5206172466278076,
+     "decode_tps": 394.7126186791585
+    },
+    {
+     "index": 11,
+     "pred": " **9468772**.",
+     "refs": [
+      "9468772"
+     ],
+     "prompt_tok": 64812,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.6967525482177734,
+     "latency": 1.7202908992767334,
+     "decode_tps": 382.35473578656297
+    },
+    {
+     "index": 12,
+     "pred": " **7426265**.",
+     "refs": [
+      "7426265"
+     ],
+     "prompt_tok": 64805,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.9321837425231934,
+     "latency": 1.9571020603179932,
+     "decode_tps": 361.1800794144381
+    },
+    {
+     "index": 13,
+     "pred": " **8312114**.",
+     "refs": [
+      "8312114"
+     ],
+     "prompt_tok": 64806,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.9979093074798584,
+     "latency": 2.0209174156188965,
+     "decode_tps": 391.16645078391343
+    },
+    {
+     "index": 14,
+     "pred": " **7360307**.",
+     "refs": [
+      "7360307"
+     ],
+     "prompt_tok": 64800,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.166020393371582,
+     "latency": 1.1890974044799805,
+     "decode_tps": 389.99851227374165
+    },
+    {
+     "index": 15,
+     "pred": " **3556551**.",
+     "refs": [
+      "3556551"
+     ],
+     "prompt_tok": 64804,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.6358380317687988,
+     "latency": 1.6590487957000732,
+     "decode_tps": 387.7511324766571
+    },
+    {
+     "index": 16,
+     "pred": " **7217147**.",
+     "refs": [
+      "7217147"
+     ],
+     "prompt_tok": 64806,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 2.037713050842285,
+     "latency": 2.0620675086975098,
+     "decode_tps": 369.54220264317183
+    },
+    {
+     "index": 17,
+     "pred": " **5679639**.",
+     "refs": [
+      "5679639"
+     ],
+     "prompt_tok": 64803,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.4061412811279297,
+     "latency": 1.42869234085083,
+     "decode_tps": 399.0943268559829
+    },
+    {
+     "index": 18,
+     "pred": " **7818732**.",
+     "refs": [
+      "7818732"
+     ],
+     "prompt_tok": 64809,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.4008703231811523,
+     "latency": 1.4228112697601318,
+     "decode_tps": 410.1919654014583
+    },
+    {
+     "index": 19,
+     "pred": " **8612582**.",
+     "refs": [
+      "8612582"
+     ],
+     "prompt_tok": 64808,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.8008637428283691,
+     "latency": 1.8228936195373535,
+     "decode_tps": 408.5361038961039
+    },
+    {
+     "index": 20,
+     "pred": " **6071208**.",
+     "refs": [
+      "6071208"
+     ],
+     "prompt_tok": 64805,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.7409286499023438,
+     "latency": 1.7624986171722412,
+     "decode_tps": 417.2468083695328
+    },
+    {
+     "index": 21,
+     "pred": " **6097514**.",
+     "refs": [
+      "6097514"
+     ],
+     "prompt_tok": 64806,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.9130356311798096,
+     "latency": 1.935304880142212,
+     "decode_tps": 404.1447475482849
+    },
+    {
+     "index": 22,
+     "pred": " 2259379.",
+     "refs": [
+      "2259379"
+     ],
+     "prompt_tok": 64803,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 2.0447311401367188,
+     "latency": 2.0710978507995605,
+     "decode_tps": 341.33950628447417
+    },
+    {
+     "index": 23,
+     "pred": " 5833597.",
+     "refs": [
+      "5833597"
+     ],
+     "prompt_tok": 65419,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.946648120880127,
+     "latency": 1.9701075553894043,
+     "decode_tps": 383.6409610146754
+    },
+    {
+     "index": 24,
+     "pred": " **3086308**.",
+     "refs": [
+      "3086308"
+     ],
+     "prompt_tok": 64804,
+     "tok": 10,
+     "verify": 3,
+     "ttft": 1.8769989013671875,
+     "latency": 1.8992946147918701,
+     "decode_tps": 403.6650376944875
+    }
+   ]
+  },
+  {
+   "length": 65536,
+   "task": "niah_multivalue",
+   "n": 25,
+   "acc": 1.0,
+   "tau": 3.834983498349835,
+   "tokens": 1162,
+   "decode_tps_mean": 473.02304433303306,
+   "ttft_mean": 1.8748788738250732,
+   "latency_mean": 1.971252384185791,
+   "rows": [
+    {
+     "index": 0,
+     "pred": ":\n\n*   4860684\n*   1352896\n*   4694634\n*   6672134",
+     "refs": [
+      "6672134",
+      "1352896",
+      "4860684",
+      "4694634"
+     ],
+     "prompt_tok": 65410,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 2.07654070854187,
+     "latency": 2.1745142936706543,
+     "decode_tps": 459.30747497755095
+    },
+    {
+     "index": 1,
+     "pred": ":\n\n*   8935169\n*   5076817\n*   7829332\n*   8930103",
+     "refs": [
+      "8930103",
+      "5076817",
+      "8935169",
+      "7829332"
+     ],
+     "prompt_tok": 64795,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 2.053807497024536,
+     "latency": 2.146031379699707,
+     "decode_tps": 487.94302185799415
+    },
+    {
+     "index": 2,
+     "pred": ":\n\n*   **3351868**\n*   **8526486**\n*   **8077999**\n*   **9997381**",
+     "refs": [
+      "9997381",
+      "8526486",
+      "3351868",
+      "8077999"
+     ],
+     "prompt_tok": 64795,
+     "tok": 50,
+     "verify": 13,
+     "ttft": 2.0377137660980225,
+     "latency": 2.1485490798950195,
+     "decode_tps": 442.0973633885953
+    },
+    {
+     "index": 3,
+     "pred": ":\n\n*   1247595\n*   1848731\n*   2564689\n*   2642635",
+     "refs": [
+      "2642635",
+      "1848731",
+      "1247595",
+      "2564689"
+     ],
+     "prompt_tok": 65410,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 1.8741447925567627,
+     "latency": 1.9630126953125,
+     "decode_tps": 506.36955081169395
+    },
+    {
+     "index": 4,
+     "pred": ":\n\n*   4185957\n*   3597059\n*   5977931\n*   9164991",
+     "refs": [
+      "9164991",
+      "3597059",
+      "4185957",
+      "5977931"
+     ],
+     "prompt_tok": 64789,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 2.034109592437744,
+     "latency": 2.1374056339263916,
+     "decode_tps": 435.64108896608235
+    },
+    {
+     "index": 5,
+     "pred": ":\n\n*   8999183\n*   1841248\n*   9436429\n*   1959074",
+     "refs": [
+      "1959074",
+      "1841248",
+      "8999183",
+      "9436429"
+     ],
+     "prompt_tok": 65410,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 1.9556598663330078,
+     "latency": 2.0524611473083496,
+     "decode_tps": 464.8698813341412
+    },
+    {
+     "index": 6,
+     "pred": ":\n\n*   **4946066**\n*   **2140194**\n*   **7774229**\n*   **2149597**",
+     "refs": [
+      "2149597",
+      "2140194",
+      "4946066",
+      "7774229"
+     ],
+     "prompt_tok": 65410,
+     "tok": 50,
+     "verify": 13,
+     "ttft": 1.8551604747772217,
+     "latency": 1.9511075019836426,
+     "decode_tps": 510.6984700482816
+    },
+    {
+     "index": 7,
+     "pred": ":\n\n*   9770838\n*   8033426\n*   6307805\n*   2375453",
+     "refs": [
+      "2375453",
+      "8033426",
+      "9770838",
+      "6307805"
+     ],
+     "prompt_tok": 65416,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 1.648742437362671,
+     "latency": 1.7488198280334473,
+     "decode_tps": 449.65201129230144
+    },
+    {
+     "index": 8,
+     "pred": ":\n\n*   8670955\n*   6033115\n*   6304573\n*   3195773",
+     "refs": [
+      "3195773",
+      "6033115",
+      "8670955",
+      "6304573"
+     ],
+     "prompt_tok": 65416,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 2.0653913021087646,
+     "latency": 2.163468360900879,
+     "decode_tps": 458.82289450974196
+    },
+    {
+     "index": 9,
+     "pred": ":\n\n*   9874152\n*   6075395\n*   1131249\n*   8351517",
+     "refs": [
+      "8351517",
+      "6075395",
+      "9874152",
+      "1131249"
+     ],
+     "prompt_tok": 64795,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 1.8445403575897217,
+     "latency": 1.9353680610656738,
+     "decode_tps": 495.4435516682898
+    },
+    {
+     "index": 10,
+     "pred": ":\n\n*   5569244\n*   3607983\n*   5727085\n*   2795765",
+     "refs": [
+      "2795765",
+      "3607983",
+      "5569244",
+      "5727085"
+     ],
+     "prompt_tok": 65410,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 1.6154437065124512,
+     "latency": 1.7174935340881348,
+     "decode_tps": 440.9610586223331
+    },
+    {
+     "index": 11,
+     "pred": ":\n\n*   1162230\n*   8175395\n*   2876932\n*   8412769",
+     "refs": [
+      "8412769",
+      "8175395",
+      "1162230",
+      "2876932"
+     ],
+     "prompt_tok": 64795,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 2.044290542602539,
+     "latency": 2.1396751403808594,
+     "decode_tps": 471.77428062948667
+    },
+    {
+     "index": 12,
+     "pred": ":\n\n*   3138181\n*   8210624\n*   1701771\n*   3484601",
+     "refs": [
+      "3484601",
+      "8210624",
+      "3138181",
+      "1701771"
+     ],
+     "prompt_tok": 65416,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 1.9965693950653076,
+     "latency": 2.0965120792388916,
+     "decode_tps": 450.25806913332855
+    },
+    {
+     "index": 13,
+     "pred": ":\n\n*   6933742\n*   2724590\n*   7817881\n*   5186414",
+     "refs": [
+      "5186414",
+      "2724590",
+      "6933742",
+      "7817881"
+     ],
+     "prompt_tok": 65410,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 1.822232961654663,
+     "latency": 1.910921335220337,
+     "decode_tps": 507.39457936589014
+    },
+    {
+     "index": 14,
+     "pred": ":\n\n*   6573147\n*   4009172\n*   7907400\n*   1415846",
+     "refs": [
+      "1415846",
+      "4009172",
+      "6573147",
+      "7907400"
+     ],
+     "prompt_tok": 65410,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 1.8560740947723389,
+     "latency": 1.9477951526641846,
+     "decode_tps": 490.61797840428795
+    },
+    {
+     "index": 15,
+     "pred": ":\n\n*   4348276\n*   4731818\n*   8722606\n*   8896868",
+     "refs": [
+      "8896868",
+      "4731818",
+      "4348276",
+      "8722606"
+     ],
+     "prompt_tok": 65416,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 2.0608134269714355,
+     "latency": 2.1578547954559326,
+     "decode_tps": 463.7197589313574
+    },
+    {
+     "index": 16,
+     "pred": ":\n\n*   2164686\n*   5674183\n*   5682940\n*   6507321",
+     "refs": [
+      "6507321",
+      "5674183",
+      "2164686",
+      "5682940"
+     ],
+     "prompt_tok": 65410,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 1.5143609046936035,
+     "latency": 1.613609790802002,
+     "decode_tps": 453.40559238973765
+    },
+    {
+     "index": 17,
+     "pred": ":\n\n*   3995870\n*   5382463\n*   5453786\n*   2935113",
+     "refs": [
+      "2935113",
+      "5382463",
+      "3995870",
+      "5453786"
+     ],
+     "prompt_tok": 65416,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 1.9920988082885742,
+     "latency": 2.084930181503296,
+     "decode_tps": 484.7499120358123
+    },
+    {
+     "index": 18,
+     "pred": ":\n\n*   9580255\n*   8321474\n*   2940214\n*   6262632",
+     "refs": [
+      "6262632",
+      "8321474",
+      "9580255",
+      "2940214"
+     ],
+     "prompt_tok": 65416,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 1.6184401512145996,
+     "latency": 1.7163426876068115,
+     "decode_tps": 459.64079847455025
+    },
+    {
+     "index": 19,
+     "pred": ":\n\n*   9722815\n*   1028374\n*   4305700\n*   8315831",
+     "refs": [
+      "8315831",
+      "1028374",
+      "9722815",
+      "4305700"
+     ],
+     "prompt_tok": 65416,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 1.9538209438323975,
+     "latency": 2.0530309677124023,
+     "decode_tps": 453.58319895606286
+    },
+    {
+     "index": 20,
+     "pred": ":\n\n*   **9508103**\n*   **6038571**\n*   **6188935**\n*   **3090865**",
+     "refs": [
+      "3090865",
+      "6038571",
+      "9508103",
+      "6188935"
+     ],
+     "prompt_tok": 65410,
+     "tok": 50,
+     "verify": 13,
+     "ttft": 1.511040210723877,
+     "latency": 1.617105484008789,
+     "decode_tps": 461.97967046552924
+    },
+    {
+     "index": 21,
+     "pred": ":\n\n*   3919694\n*   7361002\n*   6049101\n*   8053918",
+     "refs": [
+      "8053918",
+      "7361002",
+      "3919694",
+      "6049101"
+     ],
+     "prompt_tok": 65404,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 2.0562431812286377,
+     "latency": 2.1485586166381836,
+     "decode_tps": 487.45911017332173
+    },
+    {
+     "index": 22,
+     "pred": ":\n\n*   8801207\n*   6406444\n*   8411939\n*   8212326",
+     "refs": [
+      "8212326",
+      "6406444",
+      "8801207",
+      "8411939"
+     ],
+     "prompt_tok": 65404,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 1.51241135597229,
+     "latency": 1.601928949356079,
+     "decode_tps": 502.69447936420005
+    },
+    {
+     "index": 23,
+     "pred": ":\n\n*   9647849\n*   5761145\n*   6623525\n*   2422633",
+     "refs": [
+      "2422633",
+      "5761145",
+      "9647849",
+      "6623525"
+     ],
+     "prompt_tok": 65416,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 1.9427144527435303,
+     "latency": 2.032853126525879,
+     "decode_tps": 499.23077533466113
+    },
+    {
+     "index": 24,
+     "pred": ":\n\n*   5107776\n*   1775337\n*   8971465\n*   1409790",
+     "refs": [
+      "1409790",
+      "1775337",
+      "5107776",
+      "8971465"
+     ],
+     "prompt_tok": 65410,
+     "tok": 46,
+     "verify": 12,
+     "ttft": 1.9296069145202637,
+     "latency": 2.0219597816467285,
+     "decode_tps": 487.2615371905947
+    }
+   ]
+  },
+  {
+   "length": 65536,
+   "task": "vt",
+   "n": 25,
+   "acc": 1.0,
+   "tau": 3.869158878504673,
+   "tokens": 414,
+   "decode_tps_mean": 450.28989333284403,
+   "ttft_mean": 2.052677688598633,
+   "latency_mean": 2.087447557449341,
+   "rows": [
+    {
+     "index": 0,
+     "pred": " SHRUU OBNRB QAKML JXLDE NQQXU",
+     "refs": [
+      "SHRUU",
+      "OBNRB",
+      "QAKML",
+      "JXLDE",
+      "NQQXU"
+     ],
+     "prompt_tok": 65267,
+     "tok": 17,
+     "verify": 4,
+     "ttft": 2.0500075817108154,
+     "latency": 2.0817131996154785,
+     "decode_tps": 504.6424279795162
+    },
+    {
+     "index": 1,
+     "pred": " SHAYC SMTRQ MUCFR HPMNL TISHG",
+     "refs": [
+      "SHAYC",
+      "SMTRQ",
+      "MUCFR",
+      "HPMNL",
+      "TISHG"
+     ],
+     "prompt_tok": 65516,
+     "tok": 16,
+     "verify": 4,
+     "ttft": 2.0508828163146973,
+     "latency": 2.08176851272583,
+     "decode_tps": 485.6617056752918
+    },
+    {
+     "index": 2,
+     "pred": " OEKRM AHHWB GGUPU FCFDG DBUPV",
+     "refs": [
+      "OEKRM",
+      "AHHWB",
+      "GGUPU",
+      "FCFDG",
+      "DBUPV"
+     ],
+     "prompt_tok": 65263,
+     "tok": 16,
+     "verify": 4,
+     "ttft": 2.042029857635498,
+     "latency": 2.074498414993286,
+     "decode_tps": 461.9854166819647
+    },
+    {
+     "index": 3,
+     "pred": " RHBTM QXEPQ MCJIR WISHY VOLII",
+     "refs": [
+      "RHBTM",
+      "QXEPQ",
+      "MCJIR",
+      "WISHY",
+      "VOLII"
+     ],
+     "prompt_tok": 65514,
+     "tok": 16,
+     "verify": 4,
+     "ttft": 2.0492701530456543,
+     "latency": 2.0831573009490967,
+     "decode_tps": 442.64569100771814
+    },
+    {
+     "index": 4,
+     "pred": " KIMXJ ZUQDZ DZICV CXADW ZBUGQ",
+     "refs": [
+      "KIMXJ",
+      "ZUQDZ",
+      "DZICV",
+      "CXADW",
+      "ZBUGQ"
+     ],
+     "prompt_tok": 65274,
+     "tok": 20,
+     "verify": 5,
+     "ttft": 2.0445334911346436,
+     "latency": 2.0848872661590576,
+     "decode_tps": 470.8357517606466
+    },
+    {
+     "index": 5,
+     "pred": " EHAIB JLGKR EEPJR MPGQL RXMHO",
+     "refs": [
+      "EHAIB",
+      "JLGKR",
+      "EEPJR",
+      "MPGQL",
+      "RXMHO"
+     ],
+     "prompt_tok": 65514,
+     "tok": 15,
+     "verify": 4,
+     "ttft": 2.0589723587036133,
+     "latency": 2.091244697570801,
+     "decode_tps": 433.8080378250591
+    },
+    {
+     "index": 6,
+     "pred": " ORTBP MXHUP JQQRS RVQXQ ILPTC",
+     "refs": [
+      "ORTBP",
+      "MXHUP",
+      "JQQRS",
+      "RVQXQ",
+      "ILPTC"
+     ],
+     "prompt_tok": 65518,
+     "tok": 17,
+     "verify": 4,
+     "ttft": 2.0565693378448486,
+     "latency": 2.0916504859924316,
+     "decode_tps": 456.08541467028226
+    },
+    {
+     "index": 7,
+     "pred": " ZWSZZ UJUAN LRRPV YCGAW OXFBV",
+     "refs": [
+      "ZWSZZ",
+      "UJUAN",
+      "LRRPV",
+      "YCGAW",
+      "OXFBV"
+     ],
+     "prompt_tok": 65517,
+     "tok": 17,
+     "verify": 5,
+     "ttft": 2.0503151416778564,
+     "latency": 2.0892131328582764,
+     "decode_tps": 411.33229543365
+    },
+    {
+     "index": 8,
+     "pred": " MKYAJ LYWCR OZJKE DWLRQ PAUGD",
+     "refs": [
+      "MKYAJ",
+      "LYWCR",
+      "OZJKE",
+      "DWLRQ",
+      "PAUGD"
+     ],
+     "prompt_tok": 65518,
+     "tok": 17,
+     "verify": 5,
+     "ttft": 2.0460124015808105,
+     "latency": 2.0843536853790283,
+     "decode_tps": 417.3047539097721
+    },
+    {
+     "index": 9,
+     "pred": " UPAGD KCBLJ PLFPS XRHQA ZWLCS",
+     "refs": [
+      "UPAGD",
+      "KCBLJ",
+      "PLFPS",
+      "XRHQA",
+      "ZWLCS"
+     ],
+     "prompt_tok": 65514,
+     "tok": 15,
+     "verify": 4,
+     "ttft": 2.059576988220215,
+     "latency": 2.0920534133911133,
+     "decode_tps": 431.0819287014741
+    },
+    {
+     "index": 10,
+     "pred": " WLXKV KSIIG YRMCC LTJDB YORKW",
+     "refs": [
+      "WLXKV",
+      "KSIIG",
+      "YRMCC",
+      "LTJDB",
+      "YORKW"
+     ],
+     "prompt_tok": 65512,
+     "tok": 15,
+     "verify": 4,
+     "ttft": 2.0521092414855957,
+     "latency": 2.083188772201538,
+     "decode_tps": 450.45725200794743
+    },
+    {
+     "index": 11,
+     "pred": " QAYVG ESIIA WOKDQ ATFKI JSUOC",
+     "refs": [
+      "QAYVG",
+      "ESIIA",
+      "WOKDQ",
+      "ATFKI",
+      "JSUOC"
+     ],
+     "prompt_tok": 65515,
+     "tok": 17,
+     "verify": 4,
+     "ttft": 2.0491058826446533,
+     "latency": 2.0800161361694336,
+     "decode_tps": 517.627588760249
+    },
+    {
+     "index": 12,
+     "pred": " PAHFD GIATE JSNVU BWBAX WOOSK",
+     "refs": [
+      "PAHFD",
+      "GIATE",
+      "JSNVU",
+      "BWBAX",
+      "WOOSK"
+     ],
+     "prompt_tok": 65517,
+     "tok": 15,
+     "verify": 4,
+     "ttft": 2.0462586879730225,
+     "latency": 2.0807852745056152,
+     "decode_tps": 405.4846252114767
+    },
+    {
+     "index": 13,
+     "pred": " YTBXO EPNYL VVZCQ BSZNP JXKUR",
+     "refs": [
+      "YTBXO",
+      "EPNYL",
+      "VVZCQ",
+      "BSZNP",
+      "JXKUR"
+     ],
+     "prompt_tok": 65273,
+     "tok": 20,
+     "verify": 5,
+     "ttft": 2.0583083629608154,
+     "latency": 2.1010324954986572,
+     "decode_tps": 444.71353474927173
+    },
+    {
+     "index": 14,
+     "pred": " YIJUV RVTRN QLJJE FYMFD CVCUV",
+     "refs": [
+      "YIJUV",
+      "RVTRN",
+      "QLJJE",
+      "FYMFD",
+      "CVCUV"
+     ],
+     "prompt_tok": 65516,
+     "tok": 16,
+     "verify": 4,
+     "ttft": 2.0545105934143066,
+     "latency": 2.089186668395996,
+     "decode_tps": 432.5749095859518
+    },
+    {
+     "index": 15,
+     "pred": " DHVSD SLACG VOSNC HHBKU LCXPA",
+     "refs": [
+      "DHVSD",
+      "SLACG",
+      "VOSNC",
+      "HHBKU",
+      "LCXPA"
+     ],
+     "prompt_tok": 65263,
+     "tok": 16,
+     "verify": 4,
+     "ttft": 2.049907922744751,
+     "latency": 2.0832149982452393,
+     "decode_tps": 450.3547602004295
+    },
+    {
+     "index": 16,
+     "pred": " ZGAUI TQUTI BOVEU MSQVB ULHBF",
+     "refs": [
+      "ZGAUI",
+      "TQUTI",
+      "BOVEU",
+      "MSQVB",
+      "ULHBF"
+     ],
+     "prompt_tok": 65516,
+     "tok": 16,
+     "verify": 4,
+     "ttft": 2.052703857421875,
+     "latency": 2.083357334136963,
+     "decode_tps": 489.34090378781985
+    },
+    {
+     "index": 17,
+     "pred": " ZMMYN USCPV OICRH PLRJB WJZHZ",
+     "refs": [
+      "ZMMYN",
+      "USCPV",
+      "OICRH",
+      "PLRJB",
+      "WJZHZ"
+     ],
+     "prompt_tok": 65517,
+     "tok": 17,
+     "verify": 5,
+     "ttft": 2.0487494468688965,
+     "latency": 2.0880539417266846,
+     "decode_tps": 407.078123199175
+    },
+    {
+     "index": 18,
+     "pred": " JTONK QGCTM KOGGL ZHXMD WLXLC",
+     "refs": [
+      "JTONK",
+      "QGCTM",
+      "KOGGL",
+      "ZHXMD",
+      "WLXLC"
+     ],
+     "prompt_tok": 65518,
+     "tok": 17,
+     "verify": 4,
+     "ttft": 2.059382677078247,
+     "latency": 2.0911056995391846,
+     "decode_tps": 504.3655603655604
+    },
+    {
+     "index": 19,
+     "pred": " SPVOV ABQOQ TKQMQ HYMUR HBBLM",
+     "refs": [
+      "SPVOV",
+      "ABQOQ",
+      "TKQMQ",
+      "HYMUR",
+      "HBBLM"
+     ],
+     "prompt_tok": 65268,
+     "tok": 17,
+     "verify": 5,
+     "ttft": 2.0454752445220947,
+     "latency": 2.086733818054199,
+     "decode_tps": 387.79818666173554
+    },
+    {
+     "index": 20,
+     "pred": " KZXVY SEEZM WMCKL GPBHP VRHAC",
+     "refs": [
+      "KZXVY",
+      "SEEZM",
+      "WMCKL",
+      "GPBHP",
+      "VRHAC"
+     ],
+     "prompt_tok": 65518,
+     "tok": 17,
+     "verify": 5,
+     "ttft": 2.0593695640563965,
+     "latency": 2.101059913635254,
+     "decode_tps": 383.78186226853177
+    },
+    {
+     "index": 21,
+     "pred": " YTFNN BDIML PNIPE ZTHIV NSHVJ",
+     "refs": [
+      "YTFNN",
+      "BDIML",
+      "PNIPE",
+      "ZTHIV",
+      "NSHVJ"
+     ],
+     "prompt_tok": 65513,
+     "tok": 16,
+     "verify": 4,
+     "ttft": 2.0556795597076416,
+     "latency": 2.089089870452881,
+     "decode_tps": 448.9631992464302
+    },
+    {
+     "index": 22,
+     "pred": " YCAID RKUXW TBDFI RNIEX IJUSQ",
+     "refs": [
+      "YCAID",
+      "RKUXW",
+      "TBDFI",
+      "RNIEX",
+      "IJUSQ"
+     ],
+     "prompt_tok": 65517,
+     "tok": 17,
+     "verify": 4,
+     "ttft": 2.0614311695098877,
+     "latency": 2.0925514698028564,
+     "decode_tps": 514.1338563373375
+    },
+    {
+     "index": 23,
+     "pred": " XKIUD BYCYR TFVHO HCTGB XFGCI",
+     "refs": [
+      "XKIUD",
+      "BYCYR",
+      "TFVHO",
+      "HCTGB",
+      "XFGCI"
+     ],
+     "prompt_tok": 65516,
+     "tok": 16,
+     "verify": 4,
+     "ttft": 2.054438352584839,
+     "latency": 2.085824728012085,
+     "decode_tps": 477.91437513293425
+    },
+    {
+     "index": 24,
+     "pred": " AXKVY AVUET WHAHP YILQN XDNHV",
+     "refs": [
+      "AXKVY",
+      "AVUET",
+      "WHAHP",
+      "YILQN",
+      "XDNHV"
+     ],
+     "prompt_tok": 65516,
+     "tok": 16,
+     "verify": 4,
+     "ttft": 2.0613415241241455,
+     "latency": 2.096447706222534,
+     "decode_tps": 427.27517216087364
+    }
+   ]
+  },
+  {
+   "length": 65536,
+   "task": "qa_1",
+   "n": 25,
+   "acc": 0.88,
+   "tau": 3.736842105263158,
+   "tokens": 142,
+   "decode_tps_mean": 398.976627073436,
+   "ttft_mean": 2.037577600479126,
+   "latency_mean": 2.0489753913879394,
+   "rows": [
+    {
+     "index": 0,
+     "pred": " France",
+     "refs": [
+      "France",
+      "France",
+      "France",
+      "France"
+     ],
+     "prompt_tok": 64971,
+     "tok": 2,
+     "verify": 1,
+     "ttft": 2.0907907485961914,
+     "latency": 2.09794545173645,
+     "decode_tps": 139.7682028724716
+    },
+    {
+     "index": 1,
+     "pred": " In the 10th and 11th centuries",
+     "refs": [
+      "10th and 11th centuries",
+      "in the 10th and 11th centuries",
+      "10th and 11th centuries",
+      "10th and 11th centuries"
+     ],
+     "prompt_tok": 64554,
+     "tok": 13,
+     "verify": 3,
+     "ttft": 2.0825233459472656,
+     "latency": 2.105994939804077,
+     "decode_tps": 511.2562901865979
+    },
+    {
+     "index": 2,
+     "pred": " Denmark, Iceland and Norway",
+     "refs": [
+      "Denmark, Iceland and Norway",
+      "Denmark, Iceland and Norway",
+      "Denmark, Iceland and Norway",
+      "Denmark, Iceland and Norway"
+     ],
+     "prompt_tok": 64301,
+     "tok": 6,
+     "verify": 2,
+     "ttft": 2.052062511444092,
+     "latency": 2.067533493041992,
+     "decode_tps": 323.1856988750193
+    },
+    {
+     "index": 3,
+     "pred": " Rollo",
+     "refs": [
+      "Rollo",
+      "Rollo",
+      "Rollo",
+      "Rollo"
+     ],
+     "prompt_tok": 63427,
+     "tok": 3,
+     "verify": 1,
+     "ttft": 2.015162944793701,
+     "latency": 2.0228958129882812,
+     "decode_tps": 258.6362459147808
+    },
+    {
+     "index": 4,
+     "pred": " 10th century",
+     "refs": [
+      "10th century",
+      "the first half of the 10th century",
+      "10th",
+      "10th"
+     ],
+     "prompt_tok": 63989,
+     "tok": 6,
+     "verify": 2,
+     "ttft": 2.0368518829345703,
+     "latency": 2.0518786907196045,
+     "decode_tps": 332.73866755517474
+    },
+    {
+     "index": 5,
+     "pred": " Duke William II of Normandy",
+     "refs": [
+      "William the Conqueror",
+      "William the Conqueror",
+      "William the Conqueror"
+     ],
+     "prompt_tok": 64992,
+     "tok": 7,
+     "verify": 2,
+     "ttft": 2.0693235397338867,
+     "latency": 2.0841102600097656,
+     "decode_tps": 405.7694937117059
+    },
+    {
+     "index": 6,
+     "pred": " The Normans",
+     "refs": [
+      "Richard I",
+      "Richard I",
+      "Richard I"
+     ],
+     "prompt_tok": 63521,
+     "tok": 4,
+     "verify": 1,
+     "ttft": 2.0212502479553223,
+     "latency": 2.028240442276001,
+     "decode_tps": 429.1726184385552
+    },
+    {
+     "index": 7,
+     "pred": " Catholicism",
+     "refs": [
+      "Catholic",
+      "Catholic orthodoxy",
+      "Catholic"
+     ],
+     "prompt_tok": 65041,
+     "tok": 3,
+     "verify": 1,
+     "ttft": 2.0782573223114014,
+     "latency": 2.085414409637451,
+     "decode_tps": 279.44328591891804
+    },
+    {
+     "index": 8,
+     "pred": " \"Norseman, Viking\"",
+     "refs": [
+      "Viking",
+      "Norseman, Viking",
+      "Norseman, Viking"
+     ],
+     "prompt_tok": 65012,
+     "tok": 8,
+     "verify": 2,
+     "ttft": 2.0753064155578613,
+     "latency": 2.0906708240509033,
+     "decode_tps": 455.5984047918315
+    },
+    {
+     "index": 9,
+     "pred": " 9th century",
+     "refs": [
+      "9th century",
+      "9th century",
+      "9th century"
+     ],
+     "prompt_tok": 64061,
+     "tok": 5,
+     "verify": 1,
+     "ttft": 2.0286879539489746,
+     "latency": 2.035667657852173,
+     "decode_tps": 573.0902134927412
+    },
+    {
+     "index": 10,
+     "pred": " 911",
+     "refs": [
+      "911",
+      "911",
+      "911"
+     ],
+     "prompt_tok": 64901,
+     "tok": 5,
+     "verify": 1,
+     "ttft": 2.0536625385284424,
+     "latency": 2.060912847518921,
+     "decode_tps": 551.7006247944755
+    },
+    {
+     "index": 11,
+     "pred": " King Charles III of West Francia",
+     "refs": [
+      "King Charles III",
+      "King Charles III",
+      "King Charles III"
+     ],
+     "prompt_tok": 65435,
+     "tok": 7,
+     "verify": 2,
+     "ttft": 2.0862932205200195,
+     "latency": 2.1010220050811768,
+     "decode_tps": 407.365589135115
+    },
+    {
+     "index": 12,
+     "pred": " the river Epte",
+     "refs": [
+      "Seine",
+      "Epte",
+      "Seine"
+     ],
+     "prompt_tok": 63149,
+     "tok": 5,
+     "verify": 1,
+     "ttft": 1.9961254596710205,
+     "latency": 2.0033674240112305,
+     "decode_tps": 552.336329218107
+    },
+    {
+     "index": 13,
+     "pred": " Rollo",
+     "refs": [
+      "Rollo",
+      "Rollo",
+      "Rollo"
+     ],
+     "prompt_tok": 63548,
+     "tok": 3,
+     "verify": 1,
+     "ttft": 2.0066475868225098,
+     "latency": 2.0134403705596924,
+     "decode_tps": 294.430100733565
+    },
+    {
+     "index": 14,
+     "pred": " Catholicism",
+     "refs": [
+      "Catholicism",
+      "Catholicism",
+      "Catholicism"
+     ],
+     "prompt_tok": 64399,
+     "tok": 3,
+     "verify": 1,
+     "ttft": 2.044285535812378,
+     "latency": 2.051457166671753,
+     "decode_tps": 278.87659574468086
+    },
+    {
+     "index": 15,
+     "pred": " the north of France",
+     "refs": [
+      "north",
+      "the north",
+      "north"
+     ],
+     "prompt_tok": 65287,
+     "tok": 5,
+     "verify": 1,
+     "ttft": 2.07859468460083,
+     "latency": 2.0864524841308594,
+     "decode_tps": 509.0483645852297
+    },
+    {
+     "index": 16,
+     "pred": " fighting horsemen",
+     "refs": [
+      "fighting horsemen",
+      "fighting horsemen",
+      "fighting horsemen"
+     ],
+     "prompt_tok": 64970,
+     "tok": 4,
+     "verify": 1,
+     "ttft": 2.0498130321502686,
+     "latency": 2.0570216178894043,
+     "decode_tps": 416.1703985447329
+    },
+    {
+     "index": 17,
+     "pred": " the Seljuk Turks",
+     "refs": [
+      "Seljuk Turks",
+      "the Pechenegs, the Bulgars, and especially the Seljuk Turks",
+      "the Seljuk Turks"
+     ],
+     "prompt_tok": 64615,
+     "tok": 5,
+     "verify": 1,
+     "ttft": 2.0482277870178223,
+     "latency": 2.0557913780212402,
+     "decode_tps": 528.8493254318497
+    },
+    {
+     "index": 18,
+     "pred": " in the 1050s",
+     "refs": [
+      "1050s",
+      "in the 1050s",
+      "in the 1050s"
+     ],
+     "prompt_tok": 64539,
+     "tok": 9,
+     "verify": 2,
+     "ttft": 2.0533881187438965,
+     "latency": 2.068828821182251,
+     "decode_tps": 518.111143708599
+    },
+    {
+     "index": 19,
+     "pred": " In the 1060s",
+     "refs": [
+      "1060s",
+      "In the 1060s",
+      "In the 1060s"
+     ],
+     "prompt_tok": 64012,
+     "tok": 9,
+     "verify": 2,
+     "ttft": 2.031203508377075,
+     "latency": 2.0466506481170654,
+     "decode_tps": 517.8952307454854
+    },
+    {
+     "index": 20,
+     "pred": " Alexius Komnenos",
+     "refs": [
+      "Alexius Komnenos",
+      "Alexius Komnenos",
+      "Alexius Komnenos"
+     ],
+     "prompt_tok": 62359,
+     "tok": 6,
+     "verify": 2,
+     "ttft": 1.9596691131591797,
+     "latency": 1.974686861038208,
+     "decode_tps": 332.93940211783007
+    },
+    {
+     "index": 21,
+     "pred": " Trim Castle",
+     "refs": [
+      "Afranji",
+      "Afranji",
+      "Afranji"
+     ],
+     "prompt_tok": 64604,
+     "tok": 3,
+     "verify": 1,
+     "ttft": 2.0587704181671143,
+     "latency": 2.0660805702209473,
+     "decode_tps": 273.59212028309577
+    },
+    {
+     "index": 22,
+     "pred": " Oursel",
+     "refs": [
+      "Oursel",
+      "Oursel",
+      "Oursel"
+     ],
+     "prompt_tok": 62770,
+     "tok": 4,
+     "verify": 1,
+     "ttft": 1.9836056232452393,
+     "latency": 1.9907872676849365,
+     "decode_tps": 417.7316247261138
+    },
+    {
+     "index": 23,
+     "pred": " Turkish forces",
+     "refs": [
+      "Turkish forces",
+      "Turkish forces",
+      "Turkish forces"
+     ],
+     "prompt_tok": 64941,
+     "tok": 3,
+     "verify": 1,
+     "ttft": 2.057403087615967,
+     "latency": 2.0659427642822266,
+     "decode_tps": 234.20090457311966
+    },
+    {
+     "index": 24,
+     "pred": " They were descended from an Italo-Norman named Raoul.",
+     "refs": [
+      "Norman mercenary",
+      "an Italo-Norman named Raoul",
+      "descended from an Italo-Norman named Raoul"
+     ],
+     "prompt_tok": 59925,
+     "tok": 14,
+     "verify": 4,
+     "ttft": 1.8815333843231201,
+     "latency": 1.911590576171875,
+     "decode_tps": 432.50880073610483
+    }
+   ]
+  },
+  {
+   "length": 65536,
+   "task": "qa_2",
+   "n": 25,
+   "acc": 0.64,
+   "tau": 3.1219512195121952,
+   "tokens": 128,
+   "decode_tps_mean": 315.278865759154,
+   "ttft_mean": 2.0205868244171143,
+   "latency_mean": 2.0330653476715086,
+   "rows": [
+    {
+     "index": 0,
+     "pred": " Yes",
+     "refs": [
+      "yes"
+     ],
+     "prompt_tok": 62676,
+     "tok": 2,
+     "verify": 1,
+     "ttft": 1.992936611175537,
+     "latency": 2.000053882598877,
+     "decode_tps": 140.5032828621198
+    },
+    {
+     "index": 1,
+     "pred": " Chief of Protocol of the United States",
+     "refs": [
+      "Chief of Protocol"
+     ],
+     "prompt_tok": 64044,
+     "tok": 8,
+     "verify": 2,
+     "ttft": 2.0379064083099365,
+     "latency": 2.052560329437256,
+     "decode_tps": 477.6878447195874
+    },
+    {
+     "index": 2,
+     "pred": " Animorphs",
+     "refs": [
+      "Animorphs"
+     ],
+     "prompt_tok": 62748,
+     "tok": 4,
+     "verify": 1,
+     "ttft": 1.985947847366333,
+     "latency": 1.9930548667907715,
+     "decode_tps": 422.117883860579
+    },
+    {
+     "index": 3,
+     "pred": " No",
+     "refs": [
+      "no"
+     ],
+     "prompt_tok": 63344,
+     "tok": 2,
+     "verify": 1,
+     "ttft": 2.0074820518493652,
+     "latency": 2.0139453411102295,
+     "decode_tps": 154.7199822937032
+    },
+    {
+     "index": 4,
+     "pred": " Greenwich Village",
+     "refs": [
+      "Greenwich Village, New York City"
+     ],
+     "prompt_tok": 59757,
+     "tok": 3,
+     "verify": 1,
+     "ttft": 1.8611130714416504,
+     "latency": 1.8683750629425049,
+     "decode_tps": 275.40654650513807
+    },
+    {
+     "index": 5,
+     "pred": " YG Entertainment",
+     "refs": [
+      "YG Entertainment"
+     ],
+     "prompt_tok": 64030,
+     "tok": 4,
+     "verify": 1,
+     "ttft": 2.02262020111084,
+     "latency": 2.0298757553100586,
+     "decode_tps": 413.4763406940063
+    },
+    {
+     "index": 6,
+     "pred": " Eenasul Fateh",
+     "refs": [
+      "Eenasul Fateh"
+     ],
+     "prompt_tok": 64226,
+     "tok": 6,
+     "verify": 2,
+     "ttft": 2.031412124633789,
+     "latency": 2.047165870666504,
+     "decode_tps": 317.3848295901689
+    },
+    {
+     "index": 7,
+     "pred": " 4,000",
+     "refs": [
+      "3,677 seated"
+     ],
+     "prompt_tok": 64651,
+     "tok": 7,
+     "verify": 2,
+     "ttft": 2.0491127967834473,
+     "latency": 2.0641231536865234,
+     "decode_tps": 399.7240064805108
+    },
+    {
+     "index": 8,
+     "pred": " Terry Richardson",
+     "refs": [
+      "Terry Richardson"
+     ],
+     "prompt_tok": 62156,
+     "tok": 3,
+     "verify": 1,
+     "ttft": 1.9679219722747803,
+     "latency": 1.9756765365600586,
+     "decode_tps": 257.91262106072253
+    },
+    {
+     "index": 9,
+     "pred": " Yes",
+     "refs": [
+      "yes"
+     ],
+     "prompt_tok": 63467,
+     "tok": 2,
+     "verify": 1,
+     "ttft": 2.0121049880981445,
+     "latency": 2.0192432403564453,
+     "decode_tps": 140.09031396125584
+    },
+    {
+     "index": 10,
+     "pred": " Kansas Song",
+     "refs": [
+      "Kansas Song"
+     ],
+     "prompt_tok": 63699,
+     "tok": 3,
+     "verify": 1,
+     "ttft": 2.034104585647583,
+     "latency": 2.0409305095672607,
+     "decode_tps": 293.00062871114216
+    },
+    {
+     "index": 11,
+     "pred": " David Weissman",
+     "refs": [
+      "David Weissman"
+     ],
+     "prompt_tok": 62714,
+     "tok": 4,
+     "verify": 1,
+     "ttft": 1.9837346076965332,
+     "latency": 1.9907281398773193,
+     "decode_tps": 428.96778372481504
+    },
+    {
+     "index": 12,
+     "pred": " 1999",
+     "refs": [
+      "1999"
+     ],
+     "prompt_tok": 65006,
+     "tok": 6,
+     "verify": 2,
+     "ttft": 2.062584161758423,
+     "latency": 2.077801465988159,
+     "decode_tps": 328.57330868298186
+    },
+    {
+     "index": 13,
+     "pred": " Yes",
+     "refs": [
+      "no"
+     ],
+     "prompt_tok": 64982,
+     "tok": 2,
+     "verify": 1,
+     "ttft": 2.053666114807129,
+     "latency": 2.061131477355957,
+     "decode_tps": 133.951967296883
+    },
+    {
+     "index": 14,
+     "pred": " 1986 to 2013",
+     "refs": [
+      "from 1986 to 2013"
+     ],
+     "prompt_tok": 64604,
+     "tok": 12,
+     "verify": 3,
+     "ttft": 2.055267810821533,
+     "latency": 2.0783188343048096,
+     "decode_tps": 477.2022382425038
+    },
+    {
+     "index": 15,
+     "pred": " 308,745,538",
+     "refs": [
+      "9,984"
+     ],
+     "prompt_tok": 62283,
+     "tok": 13,
+     "verify": 5,
+     "ttft": 1.9603092670440674,
+     "latency": 1.9983808994293213,
+     "decode_tps": 315.19531073870894
+    },
+    {
+     "index": 16,
+     "pred": " North Atlantic Conference",
+     "refs": [
+      "the North Atlantic Conference"
+     ],
+     "prompt_tok": 64044,
+     "tok": 4,
+     "verify": 1,
+     "ttft": 2.022310256958008,
+     "latency": 2.0298449993133545,
+     "decode_tps": 398.1556181375186
+    },
+    {
+     "index": 17,
+     "pred": " Yes",
+     "refs": [
+      "yes"
+     ],
+     "prompt_tok": 63934,
+     "tok": 2,
+     "verify": 1,
+     "ttft": 2.0247490406036377,
+     "latency": 2.032106876373291,
+     "decode_tps": 135.9095298272901
+    },
+    {
+     "index": 18,
+     "pred": " 1969\u20131974",
+     "refs": [
+      "1969 until 1974"
+     ],
+     "prompt_tok": 64884,
+     "tok": 11,
+     "verify": 4,
+     "ttft": 2.051262617111206,
+     "latency": 2.083979845046997,
+     "decode_tps": 305.6493667380817
+    },
+    {
+     "index": 19,
+     "pred": " Robert Erskine Childers",
+     "refs": [
+      "Robert Erskine Childers DSC"
+     ],
+     "prompt_tok": 64210,
+     "tok": 7,
+     "verify": 2,
+     "ttft": 2.025719404220581,
+     "latency": 2.041154146194458,
+     "decode_tps": 388.7334177762674
+    },
+    {
+     "index": 20,
+     "pred": " Pedro Rodr\u00edguez",
+     "refs": [
+      "Pedro Rodr\u00edguez"
+     ],
+     "prompt_tok": 63515,
+     "tok": 3,
+     "verify": 1,
+     "ttft": 2.019793748855591,
+     "latency": 2.027127742767334,
+     "decode_tps": 272.70270797438315
+    },
+    {
+     "index": 21,
+     "pred": " Sonic the Hedgehog",
+     "refs": [
+      "Sonic"
+     ],
+     "prompt_tok": 65487,
+     "tok": 5,
+     "verify": 1,
+     "ttft": 2.080047130584717,
+     "latency": 2.0873870849609375,
+     "decode_tps": 544.9625154290911
+    },
+    {
+     "index": 22,
+     "pred": " Front Row",
+     "refs": [
+      "keyboard function keys"
+     ],
+     "prompt_tok": 65167,
+     "tok": 3,
+     "verify": 1,
+     "ttft": 2.0723674297332764,
+     "latency": 2.08001446723938,
+     "decode_tps": 261.53919062168734
+    },
+    {
+     "index": 23,
+     "pred": " Badly Drawn Boy",
+     "refs": [
+      "Badly Drawn Boy"
+     ],
+     "prompt_tok": 64564,
+     "tok": 6,
+     "verify": 2,
+     "ttft": 2.0415589809417725,
+     "latency": 2.0577495098114014,
+     "decode_tps": 308.8225245920952
+    },
+    {
+     "index": 24,
+     "pred": " World's Best Goalkeeper",
+     "refs": [
+      "World's Best Goalkeeper"
+     ],
+     "prompt_tok": 64942,
+     "tok": 6,
+     "verify": 2,
+     "ttft": 2.0586373805999756,
+     "latency": 2.0759036540985107,
+     "decode_tps": 289.5818834576084
+    }
+   ]
+  }
+ ],
+ "log": [
+  "HiDraft enabled: algo=EAGLE, budget=auto, recent=512, pick_layer=-1, offload=True (host_memory_gb=auto), compact_rope=auto, overlap=True",
+  "HiDraft TargetPageScorer: pick_layer=35 (24/4 heads x 256), budget=2047 (far=1535 + recent=512), verify_width=4, overlap=True, tp=1 (symm=False)",
+  "HiDraftController attached: mode=eagle_mha, layers=1, budget=2047, window=2051, recent=512, compact_rope=False, causal=True, tier=resident_gpu",
+  "max_total_num_tokens=2561728"
+ ]
+}
