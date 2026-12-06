@@ -967,3 +967,29 @@ def test_pooled_host_copy_from_ring_with_commit_lens():
     assert tier.stats()["host_pages_used"] > 0
     tier.release_slot(0)
     assert tier.stats()["host_pages_used"] == 0
+
+
+def test_mtp_draft_detection_keeps_absolute_rope():
+    """NEXTN aliases to EAGLE; bundled MTP heads must not get compact RoPE."""
+    from types import SimpleNamespace
+
+    from sglang.srt.speculative.hidraft.controller import _is_mtp_draft
+
+    class Qwen3_5ForCausalLMMTP(torch.nn.Module):
+        pass
+
+    class LlamaForCausalLMEagle3(torch.nn.Module):
+        pass
+
+    def runner(model, path):
+        return SimpleNamespace(
+            model=model, model_config=SimpleNamespace(model_path=path)
+        )
+
+    target = runner(torch.nn.Module(), "org/target")
+    # MTP class name, separate path.
+    assert _is_mtp_draft(target, runner(Qwen3_5ForCausalLMMTP(), "org/mtp"))
+    # Bundled head: same checkpoint as the target.
+    assert _is_mtp_draft(target, runner(torch.nn.Module(), "org/target"))
+    # EAGLE-3 drafter keeps the short-window default.
+    assert not _is_mtp_draft(target, runner(LlamaForCausalLMEagle3(), "org/eagle3"))

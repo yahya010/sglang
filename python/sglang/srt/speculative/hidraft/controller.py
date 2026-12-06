@@ -25,6 +25,7 @@ from sglang.kernels.ops.speculative.hidraft.attn import (
     rope_tables_from_module,
 )
 from sglang.kernels.ops.speculative.hidraft.mtp_rows import build_sparse_indices
+from sglang.kernels.ops.speculative.hidraft.pages import PAGE_SIZE as HIDRAFT_PAGE_SIZE
 from sglang.srt.layers.logits_processor import LogitsProcessor
 from sglang.srt.layers.radix_attention import AttentionType, RadixAttention
 from sglang.srt.mem_cache.memory_pool import KVWriteLoc
@@ -32,7 +33,6 @@ from sglang.srt.runtime_context import get_parallel, get_spec
 from sglang.srt.speculative.hidraft.config import (
     HIDRAFT_DEFAULT_BUDGET,
     HIDRAFT_MAX_PICKED_PAGES,
-    HIDRAFT_PAGE_SIZE,
     HiDraftConfig,
     get_hidraft_config,
 )
@@ -54,6 +54,23 @@ def _discover_draft_attn_pairs(
             seen.add(id(attn))
             pairs.append((mod, attn))
     return pairs
+
+
+def _is_mtp_draft(target_model_runner, draft_model_runner) -> bool:
+    """Whether the draft is a built-in MTP / NextN head rather than an EAGLE drafter.
+
+    ``--speculative-algorithm NEXTN`` is aliased to ``EAGLE`` during argument
+    resolution, so the algorithm name cannot tell them apart. MTP heads either
+    ship inside the target checkpoint (same model path) or load as an
+    ``*MTP`` / ``*NextN`` model class.
+    """
+    name = type(getattr(draft_model_runner, "model", None)).__name__.lower()
+    if "mtp" in name or "nextn" in name:
+        return True
+    t_cfg = getattr(target_model_runner, "model_config", None)
+    d_cfg = getattr(draft_model_runner, "model_config", None)
+    t_path = getattr(t_cfg, "model_path", None)
+    return t_path is not None and t_path == getattr(d_cfg, "model_path", None)
 
 
 def _bind_target_hooks(
@@ -341,8 +358,12 @@ class HiDraftController:
             algo = (spec.speculative_algorithm or "").upper()
             if cfg.compact_rope == "auto":
                 # EAGLE / EAGLE3 checkpoints are typically short-window trained (2K);
-                # NEXTN / STANDALONE models are full-context trained unless overridden.
-                compact_rope = algo in ("EAGLE", "EAGLE3")
+                # NEXTN / MTP / STANDALONE models are full-context trained unless
+                # overridden. NEXTN resolves to EAGLE before we get here, so the
+                # bundled MTP head is detected from the draft model itself.
+                compact_rope = algo in ("EAGLE", "EAGLE3") and not _is_mtp_draft(
+                    worker.target_worker.model_runner, dmr
+                )
             else:
                 compact_rope = bool(cfg.compact_rope)
             window = budget + verify_width
