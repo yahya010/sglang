@@ -322,3 +322,24 @@ Hypothesis for the short high-entropy regression: HiDraft keeps a 512-token rece
 - **Default unchanged on purpose:** with the 2,047-token budget, `recent` 1,536 leaves only 511 far tokens. That's harmless here (QSA caps verify at 4 tokens), but it could cut the far-context gains on 27B DFlash2 (RULER 64K τ 3.4 → 8.1). That wasn't tested.
 
 **Suggested next step:** run 27B DFlash2 RULER 64K and SPEED-Bench 32K with `recent` 1,024. If the far-context gains hold, make the default `recent` scale with the drafter's native window, or raise the budget for sliding-window drafts.
+
+## 14. Multi-GPU (tensor parallelism) check
+
+Run on `feat/hidraft@4c5e63d763` (all of #6–#12 merged): smoke and parity on the same 5 cold prompts, native vs HiDraft at the same TP size. TP1 vs TP2 native outputs differ from each other, because the reduction order changes, so parity is compared within a TP size.
+
+| Row | TP | Parity | τ native → HiDraft (short / 16K code / 16K story / 32K code / 32K story) | Per-GPU memory (HiDraft) |
+|---|---|---|---|---|
+| 27B + DFlash2 | 2 | **OK 5/5 byte-identical** | 4.74→4.79 / 4.16→5.69 / 2.78→2.93 / 4.03→5.95 / 3.07→3.46 | ring 1.02 GB, stage 49 groups (1.47 GiB), host 61.3 GiB |
+| 27B + DFlash2 | 4 | **OK 5/5 byte-identical** | 6.10→6.02 / 3.33→3.88 / 2.99→3.39 / 4.23→6.74 / 3.22→3.68 | ring 0.51 GB, stage 49 groups (735 MiB), host 30.7 GiB |
+| Flash-Next + DFlash2 (QSA) | 2 | diverges from token 7–192 (Flash-Next native non-determinism, as at TP1) | 3.01→3.35 / 2.55→2.96 / 2.28→2.33 / 3.01→3.44 / 2.47→2.54 | ring 1.02 GB, stage 49 groups |
+| Flash-Next + MTP (QSA, `sparse_index`) | 2 | diverges (as at TP1) | 3.26→3.41 / 3.26→3.51 / 2.39→2.32 / 3.44→3.08 / 2.50→2.37 | resident |
+
+On every TP run the scorer used the tensor-parallel symmetric-memory reduction (`tp=N (symm=True)`), and every rank picked the same layer and budget. Per-GPU draft memory scales as 1/TP. The auto stage pool (#12) picked 49 groups, capped by max running requests (48, plus one).
+
+## 15. `recent` window on 27B DFlash2 (follow-up to the Flash-Next ablation)
+
+Same budget (2,047) with `recent` 1,024 instead of 512:
+- **RULER 64K:** all 150 outputs byte-identical, accuracy identical. Overall τ is 8.05 with the default vs **7.76** with 1,024, mostly from variable tracking (decode +121% → +81% vs native). NIAH and QA are about unchanged.
+- **SPEED-Bench 16K/32K** (concurrency 1 and 16, single runs): the same as the default within noise (e.g. 32K low entropy, concurrency 1: +19.8% vs +20.2%).
+
+**Decision:** keep the default `recent` at 512. It protects far-context gains, the main reason to enable HiDraft. `recent` 1,024 is a per-deployment option for mostly short, high-entropy chat; it recovers Flash-Next DFlash2's short-prose dip, −5.5% to about −2%.
