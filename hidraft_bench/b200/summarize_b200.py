@@ -45,8 +45,11 @@ def speed_cells(name, suite):
     d = load(D / "speed" / f"{name}_{suite}.json")
     if not d:
         return {}
-    rep = load(D / "speed" / f"{name}_rep_{suite}.json")  # extra repeats of headline cells
-    cells = d["cells"] + (rep["cells"] if rep else [])
+    # Extra repeats of headline cells live in {name}_rep*_{suite}.json.
+    cells = list(d["cells"])
+    for p in sorted(glob.glob(str(D / "speed" / f"{name}_rep*_{suite}.json"))):
+        rep = load(p)
+        cells += rep["cells"] if rep else []
     out = defaultdict(list)
     for c in cells:
         if c.get("rc") != 0:
