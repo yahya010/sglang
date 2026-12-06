@@ -774,6 +774,33 @@ def test_tier_prefix_cache_retire_and_restore():
     assert tier.stats()["host_pages_cached"] == 0
 
 
+@pytest.mark.parametrize("topk", [None, 1, 4])
+def test_eagle_tree_drafting_is_rejected(monkeypatch, topk):
+    """HiDraft supports chain drafting only; topk > 1 must fail at launch."""
+    from types import SimpleNamespace
+
+    import sglang.srt.arg_groups.speculative_hook as hook
+
+    cfg = SimpleNamespace(
+        enable_hidraft=True,
+        hidraft_config=None,
+        speculative_algorithm="EAGLE3",
+        speculative_eagle_topk=topk,
+        device="cuda",
+        pp_size=1,
+        disaggregation_mode="null",
+        dcp_size=1,
+        attn_cp_size=1,
+    )
+    monkeypatch.setattr(hook, "resolving_view", lambda _: cfg)
+    monkeypatch.setattr(hook, "attn_dp_enabled_of", lambda _: False)
+    if topk == 4:
+        with pytest.raises(ValueError, match="speculative-eagle-topk"):
+            hook._resolve_hidraft(None)
+    else:
+        hook._resolve_hidraft(None)
+
+
 def test_radix_prefix_hit_min_pos_tier_and_attend():
     """Verify DraftPageTier with non-zero RadixCache prefix floor (min_pos > 0)."""
     torch.manual_seed(31)
@@ -875,30 +902,3 @@ def test_pooled_host_copy_from_ring_with_commit_lens():
     assert tier.stats()["host_pages_used"] > 0
     tier.release_slot(0)
     assert tier.stats()["host_pages_used"] == 0
-
-
-@pytest.mark.parametrize("topk", [None, 1, 4])
-def test_eagle_tree_drafting_is_rejected(monkeypatch, topk):
-    """HiDraft supports chain drafting only; topk > 1 must fail at launch."""
-    from types import SimpleNamespace
-
-    import sglang.srt.arg_groups.speculative_hook as hook
-
-    cfg = SimpleNamespace(
-        enable_hidraft=True,
-        hidraft_config=None,
-        speculative_algorithm="EAGLE3",
-        speculative_eagle_topk=topk,
-        device="cuda",
-        pp_size=1,
-        disaggregation_mode="null",
-        dcp_size=1,
-        attn_cp_size=1,
-    )
-    monkeypatch.setattr(hook, "resolving_view", lambda _: cfg)
-    monkeypatch.setattr(hook, "attn_dp_enabled_of", lambda _: False)
-    if topk == 4:
-        with pytest.raises(ValueError, match="speculative-eagle-topk"):
-            hook._resolve_hidraft(None)
-    else:
-        hook._resolve_hidraft(None)
