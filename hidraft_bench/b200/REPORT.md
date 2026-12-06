@@ -343,3 +343,18 @@ Same budget (2,047) with `recent` 1,024 instead of 512:
 - **SPEED-Bench 16K/32K** (concurrency 1 and 16, single runs): the same as the default within noise (e.g. 32K low entropy, concurrency 1: +19.8% vs +20.2%).
 
 **Decision:** keep the default `recent` at 512. It protects far-context gains, the main reason to enable HiDraft. `recent` 1,024 is a per-deployment option for mostly short, high-entropy chat; it recovers Flash-Next DFlash2's short-prose dip, −5.5% to about −2%.
+
+## 16. Parallelism compatibility (feat/hidraft@9c90580d9a)
+
+| Mode | HiDraft | Evidence |
+|---|---|---|
+| Tensor parallelism (`--tp-size`) | ✅ supported | TP2 / TP4 27B DFlash2 byte-identical to native (5/5); Flash-Next DFlash2 / MTP at TP2 run normally. The scorer reduces across ranks with symmetric memory (`tp=N (symm=True)`). Per-GPU draft memory scales as 1/TP. |
+| Expert parallelism (`--ep-size`, MoE) | ✅ supported | Flash-Next DFlash2 TP2 + EP2: HiDraft attaches and runs all prompts with no errors. Outputs diverge as at TP1 (Flash-Next native non-determinism). |
+| Data-parallel replicas (`--dp-size`, no DP attention) | ✅ supported | 27B DFlash2 `--dp-size 2`: byte-identical to native (5/5); τ gains as at TP1 (32K code 4.79 → 6.56). |
+| DP attention (`--attn-dp-size`) | ❌ rejected at launch | "--enable-hidraft does not support DP attention yet." Ranks hold different requests, so the scorer's cross-rank reduction and per-request tables would need per-attention-group handling. |
+| PD disaggregation (`--disaggregation-mode prefill/decode`) | ❌ rejected at launch | "...does not support PD disaggregation yet." The prefill pick and the host-tier draft pages are built on the prefill node and not transferred. |
+| Decode / attention context parallelism (`--dcp-size`, `--attn-cp-size`) | ❌ rejected at launch | One request's sequence is sharded across ranks; the scorer reads the whole context locally. |
+| Pipeline parallelism (`--pp-size`) | ❌ rejected at launch | HiDraft's guard covers all drafters; for DFlash, native SGLang already refuses PP outside PD prefill. |
+| EAGLE tree drafting (`--speculative-eagle-topk > 1`) | ❌ rejected at launch | Removed in #9; MTP, DFlash and DSpark draft chains. |
+
+Every unsupported mode fails fast with a clear error at argument resolution, before any model loads. The logs are in `parallel/reject_*.log`.
