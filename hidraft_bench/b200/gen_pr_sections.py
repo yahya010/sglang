@@ -172,7 +172,8 @@ def main():
     print("- **Built-in MTP heads keep their full-length draft KV resident** (11.2 GB for Qwen3.8-27B at 128K). A ring "
           "would free about 10 GB.")
     print("- **Flash-Next DFlash2 on short high-entropy prompts:** −5.5% (HiDraft's 512-token recent window vs the "
-          "drafter's 2K window). Recent-window ablation in the B200 report.")
+          "drafter's 2K window). `recent` 1,024–1,536 recovers most of it (−1% to −3%) without losing the 32K gains. "
+          "Before changing the default, check that 27B DFlash2's far-context wins hold with fewer far tokens.")
     print("- PD disaggregation support for host-tiered draft pages; end-to-end MLA target (DeepSeek-V3/V4); "
           "optional ROCm `hipHostRegister` host tiering.")
     print("- Done since v1:")
