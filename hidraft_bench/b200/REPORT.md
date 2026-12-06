@@ -159,7 +159,7 @@ HiDraft gives each active long request one staging group, and the default is `mi
 
 The same test on 27B DFlash2 lifts τ slightly too (5.36 → 5.56 on run 2). The H100 runs logged stage pools of 16–17 groups with 20 requests running, which is the same mechanism.
 
-**Proposed fix (pending your decision):** size the default pool from `--max-running-requests` with a cap. Each group costs about 60 MB on 27B. The KV pool did not shrink in these runs, because the stage memory came out of non-KV headroom.
+**Fix: [PR #12](https://github.com/yahya010/sglang/pull/12).** The default now holds up to 64 long requests within a quarter of the free GPU memory, never fewer than 32 (≈60 MiB per group on 27B). Re-run with the new default, no override: 64 groups, no fallback, τ 2.55 / 4.05 / 2.91 (native 2.47 / 4.07 / 2.87), 479 / 584 / 513 tok/s (native 461 / 588 / 497). The KV pool is unchanged (2.04M tokens).
 
 ## 5. Parity
 
@@ -226,7 +226,7 @@ All at 128K context (8B at 40K). The host link is PCIe Gen5 x16 per GPU (no C2C)
 | [#9](https://github.com/yahya010/sglang/pull/9) | Dropped EAGLE tree drafting (`BRANCH_MODE`); `--speculative-eagle-topk > 1` is rejected at launch. |
 | [#10](https://github.com/yahya010/sglang/pull/10) | DSpark drafts automatically get a ring-capable draft backend (`fa4` on sm100, `fa3` on sm90). On B200 it inherited `triton` and HiDraft freed no memory. |
 | [#11](https://github.com/yahya010/sglang/pull/11) (open) | Docs: when to enable HiDraft per drafter. |
-| pending | Default stage-pool sizing (§4), awaiting your choice. |
+| [#12](https://github.com/yahya010/sglang/pull/12) (open) | The default GPU stage pool holds up to 64 long requests (was 32); this fixes the DSpark τ drop under concurrency (§4). |
 
 Harness bugs found along the way are documented in the commit history: the profiler endpoint needs an admin key on this build, the environment wasn't propagated by queue restarts, and a monitor false alarm.
 
