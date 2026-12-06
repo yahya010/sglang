@@ -1262,6 +1262,7 @@ def _resolve_dflash_mla_draft_window(server_args: ServerArgs) -> None:
 def _resolve_dflash_draft_kv_ring(server_args: ServerArgs) -> None:
     """Runs after the draft backend is final, which it reads."""
     from sglang.srt.speculative.dflash_draft_ring import (
+        DFLASH_MHA_RING_DRAFT_BACKENDS,
         draft_kv_ring_unsupported_reason,
     )
 
@@ -1298,10 +1299,19 @@ def _resolve_dflash_draft_kv_ring(server_args: ServerArgs) -> None:
     if reason is not None:
         if not hidraft_wants_ring:
             raise ValueError(f"SGLANG_ENABLE_DFLASH_DRAFT_KV_RING=1, but {reason}.")
-        logger.info(
-            "HiDraft: draft KV ring unavailable (%s); using the resident draft "
-            "KV pool.",
+        # Without the ring HiDraft keeps the full-length draft KV pool, so the
+        # memory saving users usually enable it for is lost: say so loudly.
+        hint = ""
+        if draft_backend not in DFLASH_MHA_RING_DRAFT_BACKENDS:
+            hint = (
+                " Pass --speculative-draft-attention-backend with one of "
+                f"{list(DFLASH_MHA_RING_DRAFT_BACKENDS)} to enable it."
+            )
+        logger.warning(
+            "HiDraft: draft KV ring unavailable (%s); using the resident "
+            "full-length draft KV pool, so HiDraft frees no draft KV memory.%s",
             reason,
+            hint,
         )
         return
     logger.info(

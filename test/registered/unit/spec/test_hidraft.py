@@ -673,6 +673,37 @@ def test_config_types_and_file_path(tmp_path):
     assert cfg.budget == 1535 and cfg.recent == 256
 
 
+def test_ring_fallback_warns_with_backend_hint(monkeypatch, caplog):
+    """A draft backend without a ring path silently kept the full draft KV pool."""
+    import logging
+    from types import SimpleNamespace
+
+    import sglang.srt.arg_groups.speculative_hook as hook
+
+    cfg = SimpleNamespace(
+        enable_hidraft=True,
+        hidraft_config=None,
+        speculative_draft_attention_backend="triton",
+        speculative_algorithm="DSPARK",
+        attention_backend="triton",
+        disaggregation_mode="null",
+        disaggregation_transfer_backend="mooncake",
+        disaggregation_decode_host_receive_threshold=1.0,
+        enable_unified_memory=False,
+        dcp_size=1,
+        attn_cp_size=1,
+        speculative_draft_window_size=None,
+    )
+    monkeypatch.setattr(hook, "resolving_view", lambda _: cfg)
+    monkeypatch.setattr(hook, "attn_dp_enabled_of", lambda _: False)
+    with caplog.at_level(logging.WARNING, logger=hook.logger.name):
+        hook._resolve_dflash_draft_kv_ring(None)
+    msg = " ".join(
+        r.getMessage() for r in caplog.records if r.levelno == logging.WARNING
+    )
+    assert "frees no draft KV memory" in msg and "fa4" in msg
+
+
 def test_tier_incremental_alloc_and_reclaim():
     """Decode grows a contiguous page range in O(new pages); finished slots are reclaimed."""
     dev = "cuda"
