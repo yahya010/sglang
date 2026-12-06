@@ -2298,6 +2298,8 @@ class Qwen4ExpModel(Qwen3_5ForCausalLM):
         super().__init__(config, quant_config, prefix, is_nextn)
         self.hc_count = config.hc_count
         self.hidden_size = config.hidden_size
+        # Zero-based layers whose completed output is captured for DFlash.
+        self._dflash_capture_layer_ids: tuple[int, ...] = ()
         self.has_ple = any(
             self.layers[layer_id].ple is not None
             for layer_id in range(self.start_layer, self.end_layer)
@@ -2417,6 +2419,16 @@ class Qwen4ExpModel(Qwen3_5ForCausalLM):
                 )
 
             prepared_norm = norms.output
+            if i in self._dflash_capture_layer_ids:
+                # DFlash/DFlash2 drafters are trained on completed, zero-based
+                # layer outputs averaged over the hyper-connection streams.
+                assert not shards_rows, "DFlash target capture is TP/CP1-row only"
+                assert hidden_states.shape[-1] == self.hc_count * self.hidden_size
+                aux_hidden_states.append(
+                    hidden_states.unflatten(-1, (self.hc_count, self.hidden_size)).mean(
+                        dim=-2
+                    )
+                )
 
         if breakable_ple:
             _breakable_commit_ple_batch(batch=ple_batch)
@@ -2446,6 +2458,8 @@ class Qwen4ExpModel(Qwen3_5ForCausalLM):
                 if capture is not None and capture.need_capture()
                 else None
             )
+        if self._dflash_capture_layer_ids:
+            return hidden_states, aux_hidden_states
         if not forward_batch.forward_mode.is_idle():
             return hidden_states, hc_hidden_states
 
@@ -2506,6 +2520,9 @@ class Qwen4ExpVLModel(Qwen4ExpModel):
         )
         if isinstance(model_output, PPProxyTensors):
             return model_output
+        if self._dflash_capture_layer_ids:
+            # (hidden_states, aux_hidden_states) for the DFlash drafter.
+            return model_output
         if isinstance(model_output, tuple):
             hidden_states, self.last_hc_hidden_states = model_output
             self.last_hc_hidden_states = self._captured_hc_hidden_states(
@@ -2557,6 +2574,22 @@ class Qwen4ExpForConditionalGeneration(Qwen3VLForConditionalGeneration):
         embed = self.model.embed_tokens.weight if self.pp_group.is_first_rank else None
         head = self.lm_head.weight if self.pp_group.is_last_rank else None
         return embed, head
+
+    def set_dflash_layers_to_capture(self, layer_ids: list[int]):
+        """Capture DFlash target features from completed hyper-connection layers.
+
+        Qwen4-Exp decoder layers do not honor the generic per-layer capture
+        hook, so the language model collects the zero-based layer outputs
+        itself, averaged over the hyper-connection streams.
+        """
+        if not self.pp_group.is_last_rank:
+            return
+        if layer_ids is None:
+            raise ValueError("DFLASH requires explicit layer_ids for aux capture.")
+        self.capture_aux_hidden_states = True
+        self.model._dflash_capture_layer_ids = tuple(int(i) for i in layer_ids)
+        for layer in self.model.layers:
+            layer._is_layer_to_capture = False
 
     @torch.no_grad()
     def forward(
