@@ -972,6 +972,7 @@ def _handle_dspark(server_args: ServerArgs) -> None:
         )
     if draft_config is not None:
         _publish_dspark_mla_draft_backend(server_args, draft_config)
+        _pick_hidraft_dspark_ring_backend(server_args, draft_config)
 
     gamma: Optional[int] = None
     if cfg.speculative_dspark_block_size is not None:
@@ -1074,6 +1075,49 @@ def _keep_mla_draft_off_trtllm_mha(
         logger.warning("MLA drafts cannot use 'trtllm_mha'; using 'flashinfer'.")
         return "flashinfer"
     return draft_backend
+
+
+def _pick_hidraft_dspark_ring_backend(
+    server_args: ServerArgs, draft_config: DSparkDraftConfig
+) -> None:
+    """Give a HiDraft DSpark draft a backend that can serve the draft KV ring.
+
+    The DSpark draft inherits the target's attention backend (e.g. ``triton``
+    for hybrid targets on Blackwell), which has no ring path, so HiDraft would
+    keep the full-length draft KV pool. When the user did not choose a draft
+    backend, pick one that serves the ring.
+    """
+    cfg = resolving_view(server_args)
+    if not cfg.enable_hidraft or cfg.speculative_draft_attention_backend is not None:
+        return
+    if draft_config.is_mla or not current_platform.is_cuda():
+        return
+    from sglang.srt.speculative.dflash_draft_ring import (
+        DFLASH_MHA_RING_DRAFT_BACKENDS,
+    )
+    from sglang.srt.speculative.hidraft.config import get_hidraft_config
+
+    if not get_hidraft_config(cfg.hidraft_config).offload:
+        return
+    current, _ = attention_backends_of(resolved_view(server_args))
+    if current in DFLASH_MHA_RING_DRAFT_BACKENDS:
+        return
+    platform = get_platform()
+    pick = "fa4" if platform.is_sm100 else "fa3" if platform.is_sm90 else None
+    if pick is None:
+        return
+    declare_resolution(
+        server_args,
+        "_handle_dspark",
+        speculative_draft_attention_backend=pick,
+    )
+    logger.info(
+        "HiDraft: DSpark draft attention backend %r has no draft KV ring path; "
+        "using %r so HiDraft can tier the draft KV. Set "
+        "--speculative-draft-attention-backend to override.",
+        current,
+        pick,
+    )
 
 
 def _publish_dspark_mla_draft_backend(
