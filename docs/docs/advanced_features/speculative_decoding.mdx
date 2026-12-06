@@ -785,7 +785,10 @@ Pass overrides as JSON or a path to a JSON file with `--hidraft-config`:
 
 ### Notes and limitations
 
-- Supported algorithms: `DFLASH`, `DSPARK`, `EAGLE`, `EAGLE3`, `NEXTN`, `STANDALONE`. CUDA only; chain drafting only (`--speculative-eagle-topk 1`). Not yet supported with pipeline parallelism, DP attention, PD disaggregation, or decode/attention context parallelism.
+- Supported algorithms: `DFLASH`, `DSPARK`, `EAGLE`, `EAGLE3`, `NEXTN`, `STANDALONE`. CUDA only; chain drafting only (`--speculative-eagle-topk 1`).
+- Parallelism:
+  - **Works with** tensor parallelism (`--tp-size`), expert parallelism (`--ep-size`) and data-parallel replicas (`--dp-size` without DP attention).
+  - **Not yet supported:** DP attention (`--attn-dp-size`), PD disaggregation, decode or attention context parallelism, and pipeline parallelism. These are rejected at launch with an error.
 - The draft KV ring needs a draft attention backend that reads rows by position (`trtllm_mha`, `fa3`, `fa4`). For DSpark, HiDraft picks `fa4` (Blackwell) or `fa3` (Hopper) automatically when no `--speculative-draft-attention-backend` is given; otherwise it warns that no draft memory is freed.
 - Greedy outputs match native speculative decoding wherever the engine's verify is bit-stable. On targets whose verify numerics depend on the accept pattern (for example Qwen3.8-Flash-Next with QSA), native decoding itself changes at near-tie tokens when only the draft changes, and HiDraft behaves the same way.
 
