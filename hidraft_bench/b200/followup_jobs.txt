@@ -1,5 +1,5 @@
 27b_dflash2_hidraft_micro	rerun after queue: pilot hit the 64K bugs fixed in bench_micro.py
-27b_dflash2 + 27b_dspark capacity 32K, HiDraft with stage_memory_mb=3840 (64 groups): default caps stage groups at 32, 58 concurrent long requests fell back to the native window ("GPU stage-group pool exhausted")
+27b_dflash2 + 27b_dspark capacity 32K, HiDraft with stage_memory_mb=3840 (64 groups): default caps stage groups at 32, 58-59 concurrent long requests fell back to the native window ("GPU stage-group pool exhausted")
+  -> also tests the H100 open issue (DSpark tau drop under concurrency): H100 stage pools were 16-17 groups with 20 requests running
 27b_dflash2 + 27b_dspark capacity 32K with --osl 8192 (both arms): with 2048 output the 77-request load is still about half prefill on B200
-fn_dflash2 repeats at 1k/2k high_entropy c1 (single-run -8%, tau 2.7->2.5): HiDraft recent window 512 < drafter's native 2048 sliding window?
-  -> tests the H100 open issue: DSpark tau drop under concurrency; H100 stage pools were 16-17 groups with 20 requests running
+fn_dflash2 1k/2k high_entropy c1 repeats (queued in jobs_repeats.tsv): single-run -8%, tau 2.7->2.5; HiDraft recent window 512 < drafter's native 2048 sliding window?
