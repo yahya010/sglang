@@ -54,6 +54,43 @@ def test_config_parsing_and_validation():
         parse_hidraft_config('{"budget": 4096, "recent": 512}')
 
 
+@pytest.mark.parametrize(
+    "user_backend,target_backend,sm100,mla,expect",
+    [
+        (None, "triton", True, False, "fa4"),  # B200 hybrid target: pick fa4
+        (None, "triton", False, False, "fa3"),  # Hopper: pick fa3
+        (None, "fa3", False, False, None),  # already ring capable
+        ("triton", "triton", True, False, None),  # user choice wins
+        (None, "triton", True, True, None),  # MLA drafts keep their backend
+    ],
+)
+def test_dspark_ring_backend_autoselect(
+    monkeypatch, user_backend, target_backend, sm100, mla, expect
+):
+    """HiDraft DSpark picks a ring-capable draft backend when none was chosen."""
+    from types import SimpleNamespace
+
+    import sglang.srt.arg_groups.speculative_hook as hook
+
+    cfg = SimpleNamespace(
+        enable_hidraft=True,
+        hidraft_config=None,
+        speculative_draft_attention_backend=user_backend,
+    )
+    declared = {}
+    monkeypatch.setattr(hook, "resolving_view", lambda _: cfg)
+    monkeypatch.setattr(hook, "resolved_view", lambda _: cfg)
+    monkeypatch.setattr(hook, "attention_backends_of", lambda _: (target_backend, None))
+    monkeypatch.setattr(
+        hook, "get_platform", lambda: SimpleNamespace(is_sm100=sm100, is_sm90=not sm100)
+    )
+    monkeypatch.setattr(
+        hook, "declare_resolution", lambda _sa, _src, **kw: declared.update(kw)
+    )
+    hook._pick_hidraft_dspark_ring_backend(None, SimpleNamespace(is_mla=mla))
+    assert declared.get("speculative_draft_attention_backend") == expect
+
+
 def test_keep_short_context_zeros_cut():
     """Verify 512 < seq_len <= budget gets cut=0 and act=0 so page_mass skips it."""
     dev = "cuda"
