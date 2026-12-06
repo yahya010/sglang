@@ -309,6 +309,8 @@ def handle_speculative_decoding(server_args: ServerArgs) -> None:
             # stash on that instead.
             algo.handle_server_args(server_args)
 
+    _resolve_hidraft(server_args)
+
 
 def _handle_dflash(server_args: ServerArgs) -> None:
     cfg = resolving_view(server_args)
@@ -970,6 +972,7 @@ def _handle_dspark(server_args: ServerArgs) -> None:
         )
     if draft_config is not None:
         _publish_dspark_mla_draft_backend(server_args, draft_config)
+        _pick_hidraft_dspark_ring_backend(server_args, draft_config)
 
     gamma: Optional[int] = None
     if cfg.speculative_dspark_block_size is not None:
@@ -1049,6 +1052,8 @@ def _handle_dspark(server_args: ServerArgs) -> None:
             "scheduler, which is off under SGLANG_RAGGED_VERIFY_MODE=static; it "
             "will be a no-op."
         )
+    if cfg.enable_hidraft:
+        _resolve_dflash_draft_kv_ring(server_args)
 
 
 def _load_draft_hf_config(cfg):
@@ -1070,6 +1075,49 @@ def _keep_mla_draft_off_trtllm_mha(
         logger.warning("MLA drafts cannot use 'trtllm_mha'; using 'flashinfer'.")
         return "flashinfer"
     return draft_backend
+
+
+def _pick_hidraft_dspark_ring_backend(
+    server_args: ServerArgs, draft_config: DSparkDraftConfig
+) -> None:
+    """Give a HiDraft DSpark draft a backend that can serve the draft KV ring.
+
+    The DSpark draft inherits the target's attention backend (e.g. ``triton``
+    for hybrid targets on Blackwell), which has no ring path, so HiDraft would
+    keep the full-length draft KV pool. When the user did not choose a draft
+    backend, pick one that serves the ring.
+    """
+    cfg = resolving_view(server_args)
+    if not cfg.enable_hidraft or cfg.speculative_draft_attention_backend is not None:
+        return
+    if draft_config.is_mla or not current_platform.is_cuda():
+        return
+    from sglang.srt.speculative.dflash_draft_ring import (
+        DFLASH_MHA_RING_DRAFT_BACKENDS,
+    )
+    from sglang.srt.speculative.hidraft.config import get_hidraft_config
+
+    if not get_hidraft_config(cfg.hidraft_config).offload:
+        return
+    current, _ = attention_backends_of(resolved_view(server_args))
+    if current in DFLASH_MHA_RING_DRAFT_BACKENDS:
+        return
+    platform = get_platform()
+    pick = "fa4" if platform.is_sm100 else "fa3" if platform.is_sm90 else None
+    if pick is None:
+        return
+    declare_resolution(
+        server_args,
+        "_handle_dspark",
+        speculative_draft_attention_backend=pick,
+    )
+    logger.info(
+        "HiDraft: DSpark draft attention backend %r has no draft KV ring path; "
+        "using %r so HiDraft can tier the draft KV. Set "
+        "--speculative-draft-attention-backend to override.",
+        current,
+        pick,
+    )
 
 
 def _publish_dspark_mla_draft_backend(
@@ -1258,15 +1306,27 @@ def _resolve_dflash_mla_draft_window(server_args: ServerArgs) -> None:
 def _resolve_dflash_draft_kv_ring(server_args: ServerArgs) -> None:
     """Runs after the draft backend is final, which it reads."""
     from sglang.srt.speculative.dflash_draft_ring import (
+        DFLASH_MHA_RING_DRAFT_BACKENDS,
         draft_kv_ring_unsupported_reason,
     )
 
-    if not envs.SGLANG_ENABLE_DFLASH_DRAFT_KV_RING.get():
-        return
     cfg = resolving_view(server_args)
+    env_ring = envs.SGLANG_ENABLE_DFLASH_DRAFT_KV_RING.get()
+    # HiDraft offload backs the ring with a host tier, so it also serves
+    # full-attention drafts (DFlash, DSpark).
+    hidraft_wants_ring = False
+    if cfg.enable_hidraft and current_platform.is_cuda():
+        from sglang.srt.speculative.hidraft.config import get_hidraft_config
+
+        hidraft_wants_ring = get_hidraft_config(cfg.hidraft_config).offload
+    if not env_ring and not hidraft_wants_ring:
+        return
+    draft_backend = cfg.speculative_draft_attention_backend
+    if draft_backend is None and cfg.speculative_algorithm == "DSPARK":
+        draft_backend = cfg.attention_backend or "fa3"
     reason = draft_kv_ring_unsupported_reason(
         lambda: _load_draft_hf_config(cfg),
-        draft_backend=cfg.speculative_draft_attention_backend,
+        draft_backend=draft_backend,
         disaggregation_mode=cfg.disaggregation_mode,
         disaggregation_transfer_backend=cfg.disaggregation_transfer_backend,
         disaggregation_decode_host_receive_threshold=(
@@ -1278,14 +1338,88 @@ def _resolve_dflash_draft_kv_ring(server_args: ServerArgs) -> None:
         enable_dp_attention=attn_dp_enabled_of(cfg),
         draft_window_size=cfg.speculative_draft_window_size,
         is_cuda=current_platform.is_cuda(),
+        allow_full_attention=hidraft_wants_ring,
     )
     if reason is not None:
-        raise ValueError(f"SGLANG_ENABLE_DFLASH_DRAFT_KV_RING=1, but {reason}.")
-    logger.info("DFLASH draft KV ring: on.")
+        if not hidraft_wants_ring:
+            raise ValueError(f"SGLANG_ENABLE_DFLASH_DRAFT_KV_RING=1, but {reason}.")
+        # Without the ring HiDraft keeps the full-length draft KV pool, so the
+        # memory saving users usually enable it for is lost: say so loudly.
+        hint = ""
+        if draft_backend not in DFLASH_MHA_RING_DRAFT_BACKENDS:
+            hint = (
+                " Pass --speculative-draft-attention-backend with one of "
+                f"{list(DFLASH_MHA_RING_DRAFT_BACKENDS)} to enable it."
+            )
+        logger.warning(
+            "HiDraft: draft KV ring unavailable (%s); using the resident "
+            "full-length draft KV pool, so HiDraft frees no draft KV memory.%s",
+            reason,
+            hint,
+        )
+        return
+    logger.info(
+        "Draft KV ring: on%s.", " (enabled by HiDraft)" if hidraft_wants_ring else ""
+    )
     declare_resolution(
         server_args,
         "_resolve_dflash_draft_kv_ring",
         speculative_dflash_draft_kv_ring=True,
+    )
+
+
+def _resolve_hidraft(server_args: ServerArgs) -> None:
+    """Validate and resolve --enable-hidraft / --hidraft-config."""
+    from sglang.srt.speculative.hidraft.config import (
+        HIDRAFT_SUPPORTED_ALGORITHMS,
+        get_hidraft_config,
+    )
+
+    cfg = resolving_view(server_args)
+    if not cfg.enable_hidraft:
+        if cfg.hidraft_config is not None:
+            raise ValueError("--hidraft-config requires --enable-hidraft.")
+        return
+
+    if cfg.speculative_algorithm is None:
+        raise ValueError("--enable-hidraft requires --speculative-algorithm.")
+    if cfg.speculative_algorithm not in HIDRAFT_SUPPORTED_ALGORITHMS:
+        raise ValueError(
+            f"--enable-hidraft does not support --speculative-algorithm="
+            f"{cfg.speculative_algorithm!r}. Supported: {HIDRAFT_SUPPORTED_ALGORITHMS}."
+        )
+    if cfg.device != "cuda":
+        raise ValueError("--enable-hidraft currently requires CUDA.")
+    unsupported = {
+        "--pp-size > 1": cfg.pp_size != 1,
+        "DP attention": attn_dp_enabled_of(cfg),
+        "PD disaggregation": cfg.disaggregation_mode != "null",
+        "decode context parallelism": (cfg.dcp_size or 1) != 1,
+        "attention context parallelism": (cfg.attn_cp_size or 1) != 1,
+        # HiDraft's draft attention covers chain drafting only; MTP / NEXTN,
+        # DFlash and DSpark always draft a chain.
+        "EAGLE tree drafting (--speculative-eagle-topk > 1)": (
+            cfg.speculative_eagle_topk or 1
+        )
+        != 1,
+    }
+    bad = [name for name, on in unsupported.items() if on]
+    if bad:
+        raise ValueError(f"--enable-hidraft does not support {', '.join(bad)} yet.")
+
+    hcfg = get_hidraft_config(cfg.hidraft_config)
+
+    logger.info(
+        "HiDraft enabled: algo=%s, budget=%s, recent=%d, pick_layer=%d, "
+        "offload=%s (host_memory_gb=%s), compact_rope=%s, overlap=%s",
+        cfg.speculative_algorithm,
+        "auto" if hcfg.budget == 0 else hcfg.budget,
+        hcfg.recent,
+        hcfg.pick_layer,
+        hcfg.offload,
+        hcfg.host_memory_gb or "auto",
+        hcfg.compact_rope,
+        hcfg.overlap,
     )
 
 
