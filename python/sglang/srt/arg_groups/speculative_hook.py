@@ -1352,6 +1352,12 @@ def _resolve_hidraft(server_args: ServerArgs) -> None:
         "PD disaggregation": cfg.disaggregation_mode != "null",
         "decode context parallelism": (cfg.dcp_size or 1) != 1,
         "attention context parallelism": (cfg.attn_cp_size or 1) != 1,
+        # HiDraft's draft attention covers chain drafting only; MTP / NEXTN,
+        # DFlash and DSpark always draft a chain.
+        "EAGLE tree drafting (--speculative-eagle-topk > 1)": (
+            cfg.speculative_eagle_topk or 1
+        )
+        != 1,
     }
     bad = [name for name, on in unsupported.items() if on]
     if bad:

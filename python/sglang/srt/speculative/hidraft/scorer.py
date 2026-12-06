@@ -18,6 +18,7 @@ from sglang.kernels.ops.speculative.hidraft.keep import (
     keep_prefill_queries,
     keep_verify_queries,
 )
+from sglang.kernels.ops.speculative.hidraft.pages import PAGE_SIZE as HIDRAFT_PAGE_SIZE
 from sglang.kernels.ops.speculative.hidraft.scan import (
     ScanWorkspace,
     page_mass,
@@ -31,7 +32,6 @@ from sglang.srt.runtime_context import get_parallel
 from sglang.srt.speculative.hidraft.config import (
     HIDRAFT_MAX_PICKED_PAGES,
     HIDRAFT_NUM_KEPT_QUERIES,
-    HIDRAFT_PAGE_SIZE,
     HiDraftConfig,
 )
 
@@ -113,7 +113,6 @@ class TargetPageScorer:
         verify_width: int,
         budget: int,
         min_pos: Optional[torch.Tensor] = None,
-        is_tree: bool = False,
         on_pick_selected: Optional[Callable[[torch.Tensor, torch.Tensor], None]] = None,
         on_slot_reset: Optional[Callable[[int], None]] = None,
     ) -> None:
@@ -121,7 +120,6 @@ class TargetPageScorer:
         self.tmr = target_model_runner
         self.device = target_model_runner.device
         self.B = int(verify_width)
-        self.is_tree = bool(is_tree)
         self.budget = int(budget)
         self.recent = int(cfg.recent)
         self.far = self.budget - self.recent
@@ -428,7 +426,6 @@ class TargetPageScorer:
                 act,
                 budget=self.budget,
                 recent=self.recent,
-                is_tree=self.is_tree,
             )
             self._run_pick(rpi, nk, cut, act, bs)
         if stream is not cur:
