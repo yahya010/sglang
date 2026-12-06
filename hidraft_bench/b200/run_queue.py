@@ -19,6 +19,7 @@ ap.add_argument("--log", default="queue_logs")
 ap.add_argument("--wait-free", action="store_true",
                 help="before each job, wait until the GPU has been idle for 90 s")
 a = ap.parse_args()
+ENV_SH = "/data/ml4/hidraft/env.sh"
 log = Path(a.log)
 log.mkdir(parents=True, exist_ok=True)
 
@@ -61,6 +62,9 @@ def worker(gpu: int) -> None:
         except queue.Empty:
             return
         cmd = cmd.replace("{gpu}", str(gpu)).replace("{port}", str(32000 + gpu))
+        # Every job gets the project environment (caches/tmp on /data, CUDA_HOME),
+        # whatever shell started the queue.
+        cmd = f"source {ENV_SH} && {cmd}"
         print(f"[gpu {gpu}] start {name}", flush=True)
         with open(log / f"{name}.out", "w") as f:
             rc = subprocess.call(["bash", "-c", cmd], stdout=f, stderr=subprocess.STDOUT)
