@@ -777,7 +777,7 @@ Pass overrides as JSON or a path to a JSON file with `--hidraft-config`:
 | `recent` | `512` | Most-recent tokens always kept. |
 | `pick_layer` | `-1` (auto) | Target full-attention layer that scores pages; auto picks the middle full-attention layer. |
 | `offload` | `true` | Keep the full draft KV in a pinned host page pool behind a bounded GPU ring (DFlash/DSpark). |
-| `host_memory_gb` | `0` (auto) | Pinned host pool per TP rank. Auto sizes it from the target KV capacity, capped at a quarter of host RAM per rank. |
+| `host_memory_gb` | `0` (auto) | Pinned host pool per TP rank. Auto sizes it from the target KV capacity (the HiCache host pool when `--enable-hierarchical-cache` is on), capped at a quarter of host RAM per rank. |
 | `stage_memory_mb` | `0` (auto) | GPU staging pool for active long requests, one group each. Auto holds up to 64 (at least 32) within a quarter of the GPU memory left after the KV pools; beyond that, long requests fall back to the native draft window (still lossless, but full-context drafters such as DSpark lose some acceptance). Raise it for very high concurrency at long context. |
 | `overlap` | `true` | Run the target page scorer on a side stream inside the verify graph. Turning it off roughly doubles the scorer's verify overhead. |
 | `compact_rope` | `auto` | Re-rotate far pages next to the recent run for short-window drafts; absolute RoPE for MTP/NEXTN and Standalone. |
@@ -789,6 +789,8 @@ Pass overrides as JSON or a path to a JSON file with `--hidraft-config`:
 - Parallelism:
   - **Works with** tensor parallelism (`--tp-size`), expert parallelism (`--ep-size`) and data-parallel replicas (`--dp-size` without DP attention).
   - **Not yet supported:** DP attention (`--attn-dp-size`), PD disaggregation, decode or attention context parallelism, and pipeline parallelism. These are rejected at launch with an error.
+- Works with the hierarchical cache (`--enable-hierarchical-cache`): prefixes reloaded from HiCache's host pool are exact, and HiDraft's draft prefix cache is sized to the HiCache host pool so their draft KV is restored too. Only host memory is used for draft pages; HiCache storage backends (file, Mooncake, 3FS) do not hold draft pages yet.
+- On unified-memory systems where the GPU and CPU share one memory pool (for example DGX Spark / GB10), the host page tier frees no memory, so set `--hidraft-config '{"offload": false}'`. The draft keeps its regular KV pool and still attends to the target-selected pages. Discrete-GPU NVLink-C2C systems (GH200, GB200) are the best case for the default host tier.
 - The draft KV ring needs a draft attention backend that reads rows by position (`trtllm_mha`, `fa3`, `fa4`). For DSpark, HiDraft picks `fa4` (Blackwell) or `fa3` (Hopper) automatically when no `--speculative-draft-attention-backend` is given; otherwise it warns that no draft memory is freed.
 - Greedy outputs match native speculative decoding wherever the engine's verify is bit-stable. On targets whose verify numerics depend on the accept pattern (for example Qwen3.8-Flash-Next with QSA), native decoding itself changes at near-tie tokens when only the draft changes, and HiDraft behaves the same way.
 

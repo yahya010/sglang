@@ -61,6 +61,36 @@ def auto_stage_groups(group_bytes: int, free_bytes: int) -> int:
     return max(_MIN_AUTO_STAGE_GROUPS, min(_MAX_AUTO_STAGE_GROUPS, fit))
 
 
+def default_host_pages(
+    *,
+    cache_tokens: int,
+    live_pages: int,
+    page_bytes: int,
+    ram_bytes: int,
+    tp_size: int = 1,
+    host_memory_gb: float = 0.0,
+    hicache: bool = False,
+) -> int:
+    """Pinned host pool pages: the live requests' spilled pages plus the draft
+    prefix cache, which restores draft KV on radix-cache prefix hits.
+
+    ``host_memory_gb`` > 0 sets the pool size; otherwise it holds the target
+    cache's ``cache_tokens`` plus 25%, within a quarter of available host RAM
+    per TP rank. Without HiCache, cached prefixes live in the GPU KV pool and
+    the pool is capped at the live requests' ``live_pages``. With HiCache, the
+    target keeps prefixes in host memory well beyond that; a draft prefix
+    cache that evicts them earlier loses the draft KV of reloaded prefixes
+    (outputs stay exact, acceptance drops), so that cap does not apply.
+    """
+    if host_memory_gb > 0:
+        pages = int(host_memory_gb * (1 << 30)) // page_bytes
+    else:
+        want = -(-int(cache_tokens) * 5 // 4 // PAGE_SIZE)
+        pages = min(want, ram_bytes // (4 * max(1, tp_size)) // page_bytes)
+    pages = max(64, pages)
+    return pages if hicache else min(int(live_pages), pages)
+
+
 class DraftPageTier:
     """Pooled pinned host DRAM page store + shared GPU LRU staging pool."""
 
@@ -83,6 +113,7 @@ class DraftPageTier:
         min_pos: torch.Tensor,
         target_tokens: int = 0,
         tp_size: int = 1,
+        hicache: bool = False,
     ) -> None:
         self.cfg = cfg
         self.R = int(max_reqs)
@@ -106,17 +137,17 @@ class DraftPageTier:
         elem_bytes = torch.empty((), dtype=dtype).element_size()
         self.page_bytes = self.L * 2 * PAGE_SIZE * self.KVH * self.D * elem_bytes
 
-        # Host pool: explicit GiB, or the target KV capacity + 25% for the prefix
-        # cache, capped at a quarter of available host RAM per TP rank.
-        if cfg.host_memory_gb > 0:
-            host_pages = int(cfg.host_memory_gb * (1 << 30)) // self.page_bytes
-        else:
-            ram = os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
-            want = -(
-                -int(target_tokens or 8 * self.R * PAGE_SIZE) * 5 // 4 // PAGE_SIZE
-            )
-            host_pages = min(want, ram // (4 * max(1, tp_size)) // self.page_bytes)
-        self.host_cap = min(self.R * self.P_MAX, max(64, host_pages))
+        # Host pool: explicit GiB, or the target cache (GPU KV pool, or HiCache's
+        # host pool) + 25% for the draft prefix cache; see default_host_pages.
+        self.host_cap = default_host_pages(
+            cache_tokens=int(target_tokens or 8 * self.R * PAGE_SIZE),
+            live_pages=self.R * self.P_MAX,
+            page_bytes=self.page_bytes,
+            ram_bytes=os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE"),
+            tp_size=tp_size,
+            host_memory_gb=cfg.host_memory_gb,
+            hicache=hicache,
+        )
 
         # GPU staging groups from stage_memory_mb, or auto (32-64 groups).
         slots_per_group = int(cfg.stage_slots)
