@@ -17,7 +17,8 @@ ap.add_argument("jobs")
 ap.add_argument("--gpus", required=True)
 ap.add_argument("--log", default="queue_logs")
 ap.add_argument("--wait-free", action="store_true",
-                help="before each job, wait until the GPU has been idle for 90 s")
+                help="before each job, wait until the GPU has been idle for --quiet seconds")
+ap.add_argument("--quiet", type=int, default=90)
 a = ap.parse_args()
 ENV_SH = "/data/ml4/hidraft/env.sh"
 log = Path(a.log)
@@ -56,7 +57,7 @@ def wait_free(gpu: int, quiet_sec: int = 90) -> None:
 def worker(gpu: int) -> None:
     while True:
         if a.wait_free:
-            wait_free(gpu)
+            wait_free(gpu, a.quiet)
         try:
             name, cmd = q.get_nowait()
         except queue.Empty:

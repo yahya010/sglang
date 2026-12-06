@@ -45,8 +45,10 @@ def speed_cells(name, suite):
     d = load(D / "speed" / f"{name}_{suite}.json")
     if not d:
         return {}
+    rep = load(D / "speed" / f"{name}_rep_{suite}.json")  # extra repeats of headline cells
+    cells = d["cells"] + (rep["cells"] if rep else [])
     out = defaultdict(list)
-    for c in d["cells"]:
+    for c in cells:
         if c.get("rc") != 0:
             continue
         key = (c["bucket"], c["entropy"], c["conc"]) if suite == "thr" else (c["category"], c["conc"])
