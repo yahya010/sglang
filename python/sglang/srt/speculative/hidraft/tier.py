@@ -42,6 +42,25 @@ from sglang.srt.speculative.hidraft.config import (
 logger = logging.getLogger(__name__)
 
 
+# Default GPU staging pool: one group per concurrent long-context request.
+_MIN_AUTO_STAGE_GROUPS = 32
+_MAX_AUTO_STAGE_GROUPS = 64
+_AUTO_STAGE_FREE_FRACTION = 0.25
+
+
+def auto_stage_groups(group_bytes: int, free_bytes: int) -> int:
+    """Default number of GPU staging groups when ``stage_memory_mb`` is 0.
+
+    Long requests beyond the pool fall back to the native draft window, which
+    costs full-context drafters (DSpark) acceptance under high concurrency. Hold
+    up to 64 concurrent long requests, within a quarter of the GPU memory still
+    free when the tier is built (the KV pools are already allocated), and never
+    fewer than 32 groups (the previous default).
+    """
+    fit = int(free_bytes * _AUTO_STAGE_FREE_FRACTION) // max(1, int(group_bytes))
+    return max(_MIN_AUTO_STAGE_GROUPS, min(_MAX_AUTO_STAGE_GROUPS, fit))
+
+
 class DraftPageTier:
     """Pooled pinned host DRAM page store + shared GPU LRU staging pool."""
 
@@ -99,13 +118,15 @@ class DraftPageTier:
             host_pages = min(want, ram // (4 * max(1, tp_size)) // self.page_bytes)
         self.host_cap = min(self.R * self.P_MAX, max(64, host_pages))
 
-        # GPU staging groups from stage_memory_mb (default: up to 32 groups).
+        # GPU staging groups from stage_memory_mb, or auto (32-64 groups).
         slots_per_group = int(cfg.stage_slots)
         group_bytes = slots_per_group * self.page_bytes
         if cfg.stage_memory_mb > 0:
             max_groups = max(1, (cfg.stage_memory_mb * (1 << 20)) // group_bytes)
         else:
-            max_groups = 32
+            max_groups = auto_stage_groups(
+                group_bytes, torch.cuda.mem_get_info(device)[0]
+            )
         self.num_groups = min(self.R, max(1, max_groups))
         self.slots_per_group = slots_per_group
 

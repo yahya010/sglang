@@ -222,6 +222,17 @@ def test_page_mass_and_select_matches_dense_reference(fp8_kv: bool):
     assert pages == sorted(pages)
 
 
+def test_auto_stage_groups_sizing():
+    """Default staging pool: up to 64 groups in 25% of free GPU memory, never < 32."""
+    from sglang.srt.speculative.hidraft.tier import auto_stage_groups
+
+    gib, group = 1 << 30, 60 << 20  # ~60 MiB per group (Qwen3.8-27B DFlash2/DSpark)
+    assert auto_stage_groups(group, 15 * gib) == 64  # B200 headroom: full 64
+    assert auto_stage_groups(group, 10 * gib) == 42  # partial: 2.5 GiB / 60 MiB
+    assert auto_stage_groups(group, 2 * gib) == 32  # tight: keep the old floor
+    assert auto_stage_groups(group, 0) == 32
+
+
 def test_pooled_tier_lazy_spill_and_graceful_fallback():
     torch.manual_seed(1)
     dev = torch.device("cuda")
