@@ -1,0 +1,209 @@
+{
+ "name": "hicache_native",
+ "cmd": [
+  "/data/ml4/hidraft/venv-sgl/bin/python",
+  "-m",
+  "sglang.launch_server",
+  "--model-path",
+  "/data/ml4/hidraft/hf/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "--port",
+  "34004",
+  "--host",
+  "127.0.0.1",
+  "--trust-remote-code",
+  "--context-length",
+  "40960",
+  "--mem-fraction-static",
+  "0.2",
+  "--speculative-algorithm",
+  "DFLASH",
+  "--speculative-draft-model-path",
+  "/data/ml4/hidraft/hf/hub/models--z-lab--Qwen3-8B-DFlash-b16/snapshots/9b41424b7109f9c5413454f481b09a82b85333f4",
+  "--enable-hierarchical-cache",
+  "--max-running-requests",
+  "8"
+ ],
+ "requests": [
+  {
+   "phase": "first",
+   "idx": 0,
+   "text": "trust, and now kept them in her castle. I was determined to recover\r\nthe sword, and, having obtained the fairy's permission, I set out on my\r\nway. I found the castle, and, after many trials, succeeded in gaining\r\nentrance. I was received with great courtesy, and, after a long\r\nexamination, was allowed to see the treasure. I was so struck with the\r\nbeauty of the arms, and especially with the sword, that I resolved to\r\ntake it, and, in the act of doing so, the fairy, who had been watching\r\nme, appeared, and, with",
+   "cached": 0,
+   "tok": 128,
+   "verify": 99,
+   "alive": true
+  },
+  {
+   "phase": "first",
+   "idx": 1,
+   "text": " and, in his reign, the\r\nFrench king was the most powerful enemy of the Reformation. He was\r\nalso the most cruel and the most ambitious of the kings of his age,\r\nand his reign was marked by the most bloody and cruel wars, and by the\r\nmost violent and arbitrary measures. He was the first of the French\r\nmonarchs who had the ambition to be the master of the whole of\r\nFrance, and to make it a great and powerful kingdom. He was the first\r\nto attempt to subdue the nobles, and to make them dependent on the\r\ncrown. He was the first to attempt to",
+   "cached": 0,
+   "tok": 128,
+   "verify": 102,
+   "alive": true
+  },
+  {
+   "phase": "first",
+   "idx": 2,
+   "text": "entement, et, sans bruit, s'approcha de la porte de la chambre. Corcoran\r\nlui jeta un morceau de sucre, et elle s'approcha encore. Il lui jeta un\r\nautre morceau, et elle s'approcha encore. Il lui jeta un troisi\u00e8me, et\r\nelle s'approcha jusqu'au seuil de la porte. Corcoran, qui avait une\r\npetite lampe \u00e0 l'huile sur la table, alluma la lumi\u00e8re, et, en m\u00eame\r\ntemps, il siffla \u00e0",
+   "cached": 0,
+   "tok": 128,
+   "verify": 104,
+   "alive": true
+  },
+  {
+   "phase": "first",
+   "idx": 3,
+   "text": " the searchlight swept the\r\ndeck, he felt a new and deeper fear. He had no idea what was in the\r\nsatchel, but he had a very strong suspicion that it was something which\r\nmight bring them both to a sudden and violent end. And he had no idea\r\nwhat the official named Mitchell, or Mr. Gr\u00e4tz, had done to the satchel\r\nwhen he had marked it with chalk. He had only a very strong suspicion\r\nthat the chalk mark was a warning to the British authorities that the\r\nsatchel was to be searched, and that the contents might be of a very\r\ndanger",
+   "cached": 0,
+   "tok": 128,
+   "verify": 112,
+   "alive": true
+  },
+  {
+   "phase": "first",
+   "idx": 4,
+   "text": ", hogy a szeg\u00e9ny k\u00e1ntor, aki a szomj\u00fas\u00e1ga\r\nmiatt a dinnye\u00e9r\u00e9s ut\u00e1n k\u00edv\u00e1nt egy kis kholer\u00e1t, most a kholera miatt\r\nk\u00edv\u00e1nt egy kis szomj\u00fas\u00e1got. A szomj\u00fas\u00e1g \u00e9s a kholera k\u00e9t k\u00fcl\u00f6n\r\nk\u00e1ros\u00edt\u00f3, de mindkett\u0151 a szomj\u00fas\u00e1g \u00e9s a kholera k\u00e1ros\u00edt\u00f3ja. A kholera\r\nk\u00e1ros\u00edtja a szomj\u00fas\u00e1got, a sz",
+   "cached": 0,
+   "tok": 128,
+   "verify": 108,
+   "alive": true
+  },
+  {
+   "phase": "first",
+   "idx": 5,
+   "text": "\"I have no doubt,\" said Sir John, \"that he was in love with some one\r\nelse, and that he had a child by her. But I do not believe that this\r\nwoman is his wife.\"\r\n\r\n\"Then, Sir John,\" said Lady Thesiger, \"you are the only one who has not\r\nseen the truth. I have always suspected that she was his wife, and I\r\nhave always been afraid of her.\"\r\n\r\n\"Then, if you have always suspected it, why did you not say so?\" asked\r\nSir John, with a frown. \"Why did you not warn me?\"\r\n\r\n\"I",
+   "cached": 0,
+   "tok": 128,
+   "verify": 114,
+   "alive": true
+  },
+  {
+   "phase": "first",
+   "idx": 6,
+   "text": " Which is the thinnest? Which is\r\n  the longest? Which is the shortest? Which is the most flexible? Which\r\n  is the most rigid? What is the use of the climbing pads (Fig. 126)?\r\n\r\n=The =wings= of insects are of two kinds: (1) the =fore wings=, which are\r\nusually hard and leathery, and (2) the =hind wings=, which are usually\r\nmembranous and flexible. The fore wings are called =elytra=, and the\r\nhind wings are called =hind wings=, or =hind",
+   "cached": 0,
+   "tok": 128,
+   "verify": 95,
+   "alive": true
+  },
+  {
+   "phase": "first",
+   "idx": 7,
+   "text": "antage is there in using two phase systems?=\r\n\r\nAns. The advantage is that the current in the neutral is reduced to a\r\nminimum, and the current in the line is reduced to about 1.414 times\r\nthe current in a single phase system, and the current in the line is\r\nreduced to about 1.732 times the current in a single phase system for\r\nthree phase systems. This is due to the fact that the current in the\r\nneutral is the vector sum of the currents in the two or three phases,\r\nand the current in the line is the vector sum of the currents in the",
+   "cached": 0,
+   "tok": 128,
+   "verify": 93,
+   "alive": true
+  },
+  {
+   "phase": "first",
+   "idx": 8,
+   "text": ", wo er, mit\r\nschmerzhaften Augen, die Blumen und B\u00e4ume anblickte, als ob sie\r\nseine verlorene Welt w\u00e4ren.  Die Wunde, die er erlitten, war\r\nunheilbar, und die Schmerzen, die er litt, waren unertr\u00e4glich.  Doch\r\nes war nicht die physische Qual, die ihn am meisten bedr\u00e4ngte, sondern\r\ndie Qual der Seele, die in der Dunkelheit seines Geistes sich\r\nverlor, und die er nicht mehr fassen konnte, obwohl",
+   "cached": 0,
+   "tok": 128,
+   "verify": 112,
+   "alive": true
+  },
+  {
+   "phase": "first",
+   "idx": 9,
+   "text": " straat geweest, en dan had 'k 't niet meer kunnen\r\ndoen, want 't is 'n mens, die 't werk doet, dat 't werk doet, en 't is\r\n'n mens, die 't werk niet doet, dat 't werk niet doet. En 't is 'n mens,\r\ndie 't werk doet, die 't werk doet, en 't is 'n mens, die 't werk niet\r\ndoet, dat 't werk niet doet. En 't is 'n mens, die 't werk doet,",
+   "cached": 0,
+   "tok": 128,
+   "verify": 104,
+   "alive": true
+  },
+  {
+   "phase": "first",
+   "idx": 10,
+   "text": " burning house who\r\nwas in danger of death. I went in, and I found her. She was a poor\r\nwoman, and I could not leave her. I tried to carry her out, but the\r\nhouse was too heavy. I had to make a ladder of the bed, and I carried\r\nher out. But in the process I was burned on the arm. I was not afraid\r\nof the fire, but I was afraid of the woman. I could not leave her. I\r\nwas not afraid of the fire, but I was afraid of the woman. I could not\r\nleave her. I was not afraid of",
+   "cached": 0,
+   "tok": 128,
+   "verify": 95,
+   "alive": true
+  },
+  {
+   "phase": "first",
+   "idx": 11,
+   "text": "de,\r\nwho was now at the point of firing. \u201cI am not going to die, I am going to\r\nlive. I am going to live to see you die, and I am going to live to see the\r\nday when you are no longer a man, but a ghost, and I am going to live to\r\nsee the day when you are no longer a man, but a ghost, and I am going to\r\nlive to see the day when you are no longer a man, but a ghost, and I am\r\ngoing to live to see the day when you are no longer a man, but a ghost.\u201d",
+   "cached": 0,
+   "tok": 128,
+   "verify": 79,
+   "alive": true
+  },
+  {
+   "phase": "first",
+   "idx": 12,
+   "text": " paint\r\nWashington. He had already painted a portrait of him, but it was not\r\nsatisfactory, and he was determined to do better. He had the good\r\nfortune to find a patron, a wealthy Bostonian, who was willing to pay\r\nfor the work, and he set to work. The result was the famous \"Lansdowne\r\nPortrait,\" which is now in the British Museum. It is a masterpiece of\r\nportraiture, and is the only one of his works which is now in England.\r\n\r\nHe was not content with this, however, and in 1797, he returned to\r\n",
+   "cached": 0,
+   "tok": 128,
+   "verify": 109,
+   "alive": true
+  },
+  {
+   "phase": "first",
+   "idx": 13,
+   "text": " slacht,\r\n    Mijn vader, die mij at,\r\n    Mijn zusje Marleentje\r\n    Zij zocht al mijn beentjes\r\n    Legt ze in een zijden doek\r\n    Onder den amandelboom,\r\n    Kiewit, kiewit, wat een mooie vogel ben ik.\u00ab\r\n\r\n\r\nToen vloog de vogel naar een kapper, ging op het dak zitten en zong:\r\n\r\n\r\n    \u00bbMijn moeder, die mij slacht,\r\n    Mijn vader, die mij at,\r\n    Mijn zusje Marleentje\r\n",
+   "cached": 0,
+   "tok": 128,
+   "verify": 91,
+   "alive": true
+  },
+  {
+   "phase": "first",
+   "idx": 14,
+   "text": " ab, und\r\nder Weg, den wir genommen hatten, f\u00fchrte uns nun in das Gebiet des\r\nH\u00fcgellandes zur\u00fcck. Ich sah, da\u00df der Weg, den wir genommen hatten, in\r\nder Richtung, in welcher ich hergekommen war, weiterging, und ich\r\nerkannte, da\u00df ich in demselben, wenn ich willens war, wieder zur\u00fcck\r\nkehren k\u00f6nnte. Ich war aber nicht in der Absicht, zur\u00fcckzukehren, und\r\ndachte vielmehr an die R\u00fcckkehr nach Hause, die ich in der Nacht\r\nvora",
+   "cached": 0,
+   "tok": 128,
+   "verify": 112,
+   "alive": true
+  },
+  {
+   "phase": "first",
+   "idx": 15,
+   "text": ", and had never been known to\r\nhave a steady girl. He had, however, a very good character, and was\r\nrespected by all who knew him. He had been in the habit of making a\r\ngreat deal of money in Kingston, and had been able to afford to live in\r\na house of his own, and to keep a number of servants. He had been a\r\nregular visitor at the houses of the wealthy, and had been known to\r\ndance with the daughters of the rich. He had been a man of some\r\nimportance, and had been able to afford to be generous. But now he was",
+   "cached": 0,
+   "tok": 128,
+   "verify": 103,
+   "alive": true
+  },
+  {
+   "phase": "repeat",
+   "idx": 0,
+   "text": "trust, and now kept them in her castle. I was determined to recover\r\nthe sword, and, having obtained the fairy's permission, I set out on my\r\nway. I found the castle, and, after many trials, succeeded in gaining\r\nentrance. I was received with great courtesy, and, after a long\r\nexamination, was allowed to see the treasure. I was so struck with the\r\nbeauty of the arms, and especially with the sword, that I resolved to\r\ntake it, and, in the act of doing so, the fairy, who had been watching\r\nme, appeared, and, with",
+   "cached": 0,
+   "tok": 128,
+   "verify": 99,
+   "alive": true
+  },
+  {
+   "phase": "repeat",
+   "idx": 1,
+   "text": " and, in his reign, the\r\nFrench king was the most powerful enemy of the Reformation. He was\r\nalso the most cruel and the most ambitious of the kings of his age,\r\nand his reign was marked by the most bloody and cruel wars, and by the\r\nmost violent and arbitrary measures. He was the first of the French\r\nmonarchs who had the ambition to be the master of the whole of\r\nFrance, and to make it a great and powerful kingdom. He was the first\r\nto attempt to subdue the nobles, and to make them dependent on the\r\ncrown. He was the first to attempt to",
+   "cached": 0,
+   "tok": 128,
+   "verify": 102,
+   "alive": true
+  },
+  {
+   "phase": "repeat",
+   "idx": 2,
+   "text": "entement, et, sans bruit, s'approcha de la porte de la chambre. Corcoran\r\nlui jeta un morceau de sucre, et elle s'approcha encore. Il lui jeta un\r\nautre morceau, et elle s'approcha encore. Il lui jeta un troisi\u00e8me, et\r\nelle s'approcha jusqu'au seuil de la porte. Corcoran, qui avait une\r\npetite lampe \u00e0 l'huile sur la table, alluma la lumi\u00e8re, et, en m\u00eame\r\ntemps, il siffla \u00e0",
+   "cached": 0,
+   "tok": 128,
+   "verify": 104,
+   "alive": true
+  },
+  {
+   "phase": "repeat",
+   "idx": 3,
+   "text": " the searchlight swept the\r\ndeck, he felt a new and deeper fear. He had no idea what was in the\r\nsatchel, but he had a very strong suspicion that it was something which\r\nmight bring them both to a sudden and violent end. And he had no idea\r\nwhat the official named Mitchell, or Mr. Gr\u00e4tz, had done to the satchel\r\nwhen he had marked it with chalk. He had only a very strong suspicion\r\nthat the chalk mark was a warning to the British authorities that the\r\nsatchel was to be searched, and that the contents might be of a very\r\ndanger",
+   "cached": 0,
+   "tok": 128,
+   "verify": 112,
+   "alive": true
+  }
+ ],
+ "server_alive_at_end": true
+}

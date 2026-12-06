@@ -1,0 +1,64 @@
+{
+ "name": "gpu_native",
+ "cmd": [
+  "/data/ml4/hidraft/venv-sgl/bin/python",
+  "-m",
+  "sglang.launch_server",
+  "--model-path",
+  "/data/ml4/hidraft/hf/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "--port",
+  "34004",
+  "--host",
+  "127.0.0.1",
+  "--trust-remote-code",
+  "--context-length",
+  "40960",
+  "--mem-fraction-static",
+  "0.2",
+  "--speculative-algorithm",
+  "DFLASH",
+  "--speculative-draft-model-path",
+  "/data/ml4/hidraft/hf/hub/models--z-lab--Qwen3-8B-DFlash-b16/snapshots/9b41424b7109f9c5413454f481b09a82b85333f4",
+  "--max-running-requests",
+  "8"
+ ],
+ "requests": [
+  {
+   "phase": "first",
+   "idx": 0,
+   "text": "trust, and now kept them in her castle. I was determined to recover\r\nthe sword, and, having obtained the fairy's permission, I set out on my\r\nway. I found the castle, and, after many trials, succeeded in gaining\r\nentrance. I was received with great courtesy, and, after a long\r\nexamination, was allowed to see the treasure. I was so struck with the\r\nbeauty of the arms, and especially with the sword, that I resolved to\r\ntake it, and, in the act of doing so, the fairy, who had been watching\r\nme, appeared, and, with",
+   "cached": 0,
+   "tok": 128,
+   "verify": 99,
+   "alive": true
+  },
+  {
+   "phase": "first",
+   "idx": 1,
+   "text": " and, in his reign, the\r\nFrench king was the most powerful enemy of the Reformation. He was\r\nalso the most cruel and the most ambitious of the kings of his age,\r\nand his reign was marked by the most bloody and cruel wars, and by the\r\nmost violent and arbitrary measures. He was the first of the French\r\nmonarchs who had the ambition to be the master of the whole of\r\nFrance, and to make it a great and powerful kingdom. He was the first\r\nto attempt to subdue the nobles, and to make them dependent on the\r\ncrown. He was the first to attempt to",
+   "cached": 0,
+   "tok": 128,
+   "verify": 102,
+   "alive": true
+  },
+  {
+   "phase": "repeat",
+   "idx": 0,
+   "text": "trust, and now kept them in her castle. I was determined to recover\r\nthe sword, and, having obtained the fairy's permission, I set out on my\r\nway. I found the castle, and, after many trials, succeeded in gaining\r\nentrance. The fairy, however, was not so easily deceived as I had\r\nexpected, and, having discovered my design, she made me a prisoner, and\r\nplaced me in a dungeon, where I remained for many months, until I was\r\ndiscovered by a knight, who, having heard of my misfortune, came to my\r\nrescue. He was the son",
+   "cached": 29952,
+   "tok": 128,
+   "verify": 101,
+   "alive": true
+  },
+  {
+   "phase": "repeat",
+   "idx": 1,
+   "text": " and, in the year 1562, the\r\nfirst of the great religious wars broke out in France, which was to\r\nlast for thirty years, and to end in the establishment of the\r\nabsolute monarchy of the house of Bourbon. The history of England is\r\nalso the history of Henry VIII., and of the great changes which he\r\neffected in the state and religion of his country. The history of the\r\nsixteenth century is, in a great measure, the history of the English\r\nmonarch, and of the great events which he occasioned, and which were\r\nthe result of his ambition, his character",
+   "cached": 29952,
+   "tok": 128,
+   "verify": 107,
+   "alive": true
+  }
+ ],
+ "server_alive_at_end": true
+}

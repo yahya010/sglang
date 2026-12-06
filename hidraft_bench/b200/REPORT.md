@@ -358,3 +358,21 @@ Same budget (2,047) with `recent` 1,024 instead of 512:
 | EAGLE tree drafting (`--speculative-eagle-topk > 1`) | ❌ rejected at launch | Removed in #9; MTP, DFlash and DSpark draft chains. |
 
 Every unsupported mode fails fast with a clear error at argument resolution, before any model loads. The logs are in `parallel/reject_*.log`.
+
+## 17. HiCache (`--enable-hierarchical-cache`) compatibility
+
+Qwen3-8B + DFlash (z-lab b16), B200 TP1, `--mem-fraction-static 0.2 --max-running-requests 8 --enable-hierarchical-cache --hicache-ratio 4 --hicache-write-policy write_through`. `hicache_check.py`: 8 distinct 30K-token prompts (more than the GPU KV pool holds), then the first 4 again, each reloading 29,952 cached tokens from HiCache's host pool. Greedy, 128 tokens. Results in `hicache/`.
+
+| Arm | First-pass τ (req 0–3) | Repeat τ (host reload) |
+|---|---|---|
+| Native DFlash + HiCache | 1.29 / 1.25 / 1.23 / 1.14 | 1.27 / 1.20 / 1.22 / 1.14 |
+| HiDraft + HiCache, feat/hidraft@97529d9a42 (2,528 draft host pages) | 1.66 / 1.56 / 1.66 / 1.64 | 1.52 / 1.36 / 1.52 / 1.62 |
+| HiDraft + HiCache, `host_memory_gb: 12` (5,778 pages) | same | 1.58 / 1.52 / 1.58 / 1.62 |
+| HiDraft + HiCache, PR #15 default (10,110 pages) | same | 1.58 / 1.52 / 1.58 / 1.62 |
+| HiDraft, GPU-resident prefix hit (no HiCache) | same | 1.58 / 1.52 |
+
+- Correct and stable in every arm: output text identical to native, servers alive, 0 CUDA errors or tracebacks. With HiDraft on, HiCache skips its SIDECAR draft host pool (native allocates 9.5 GB for it), so nothing is allocated twice.
+- The gap before #15: HiDraft's draft prefix cache was sized from the GPU KV pool and capped at the live requests' pages, so it evicted draft pages of prefixes HiCache still held. #15 sizes it from HiCache's host capacity (ratio 4: 517,632 estimated vs 517,696 allocated tokens; `--hicache-size 30`: ~203.4K vs 203,456).
+- The small remaining dip on a prefix hit also happens natively, so it is not caused by HiDraft or HiCache.
+- Test pitfall: a first version sent 16 × 30K prompts, which overflowed HiCache's host pool (ratio 2), so nothing was reusable and every arm showed 0 cached tokens.
+- Not covered: HiCache storage backends (file / Mooncake / 3FS) do not hold HiDraft draft pages; see the RFC follow-up on HiCache integration.
