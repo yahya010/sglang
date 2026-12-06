@@ -4,3 +4,4 @@
 *_traces/
 *.server.log
 micro/*.log
+speed/queue_logs/*.done
