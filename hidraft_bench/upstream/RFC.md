@@ -92,46 +92,38 @@ It is opt-in and inert when off: all code lives in `kernels/ops/speculative/hidr
 
 ### Results
 
-All runs use the real engine, with identical flags in native and HiDraft arms apart from `--enable-hidraft`. Decoding is greedy, RadixCache is on, with overlap scheduling and CUDA graphs. ± is the std over 3 runs.
+Real engine, identical flags in both arms apart from `--enable-hidraft`: greedy decoding, RadixCache on, overlap scheduling and CUDA graphs.
 
-**Losslessness:** byte-identical outputs to native on cold prompts for 27B DFlash2, DSpark and MTP, including RULER 64K at 150/150 per row. For 8B and Flash-Next, native output itself changes when only the draft changes; every HiDraft token is the target's argmax or a near-tie inside native's own variation.
+<img src="https://raw.githubusercontent.com/yahya010/sglang/585de5851e05f76b74233d360f4fc77fdf1ae36d/hidraft_bench/upstream/figures/ruler64k_tau.png" width="860" alt="Acceptance length on RULER 64K, native drafter vs HiDraft, for Qwen3.8-27B with DFlash2, DSpark and MTP and Qwen3.8-Flash-Next with DFlash2 and MTP">
 
-NVIDIA B200, `--context-length 131072 --mem-fraction-static 0.85`:
+*Acceptance length on RULER 64K: mean over six tasks (NIAH single / multi-key / multi-value, variable tracking, QA ×2), 25 samples each, NVIDIA B200. For the three Qwen3.8-27B rows, outputs and RULER accuracy are identical to native.*
 
-| Target + drafter | Draft KV on GPU, native → HiDraft | Target KV tokens | SPEED-Bench short (11 categories): τ / decode Δ | SPEED-Bench 32K c1: τ / decode Δ | RULER 64K: τ / decode Δ per task | Draft step @32K bs8 |
-|---|---|---|---|---|---|---|
-| Qwen3.8-27B + DFlash2 | ring in both arms (0.67 GB, default since #56848); HiDraft adds ~1 GB staging | equal | 4.23 → 4.26 / +0.0 ± 0.6% | 3.67 → 4.13 / +12.7 ± 0.3% | 3.42 → 8.05 / +35% … +265% | 1.26 → 1.33 ms |
-| Qwen3.8-27B + DSpark | 35.1 → 1.9 GB | 1.84M → 2.92M (+59%) | 3.85 → 3.80 / +0.9 ± 2.6% | 3.54 → 3.63 / +3.9 ± 0.4% | 5.29 → 5.38 / −4% … +26% | 2.04 → 1.16 ms |
-| Qwen3.8-27B + MTP (built-in) | resident (unchanged) | unchanged | 2.88 → 2.87 / −1.1 ± 0.3% | 2.89 → 2.88 / −0.8 ± 0.3% | 3.68 → 3.67 / −1% … +3% | 1.96 → 1.62 ms |
-| Qwen3.8-Flash-Next + DFlash2 (QSA) | ring in both arms by default (not re-measured on B200 since #56848) | equal (expected) | 2.78 → 2.79 / −0.4 ± 1.5% | 2.60 → 2.71 / +2.5 ± 1.5% | 3.21 → 3.64 / +3% … +39% | 0.77 → 0.78 ms |
-| Qwen3.8-Flash-Next + MTP (QSA, sparse-index mode) | resident (unchanged) | unchanged | 2.84 → 2.83 / −0.8 ± 1.2% | 2.79 → 2.75 / −2.5 ± 0.8% | 3.69 → 3.64 / −15% … +5% | 1.98 → 1.97 ms |
-| Qwen3-8B + DFlash (full attention) | 16.3 → 2.0 GB | 0.85M → 0.96M (+12%) | 3.11 → 3.12 / −1.0 ± 0.2% | 1.55 → 2.53 / +75.8% (n=1) | — (40K context) | — |
+**Lossless.** HiDraft changes only what the drafter proposes; verification is untouched.
+- **Qwen3.8-27B rows:** outputs are byte-identical to native on cold prompts.
+- **Flash-Next:** native output itself varies when only the draft changes, and HiDraft stays within that variation.
 
-**DFlash2 against today's ring default** (current `main` + HiDraft, H100 80GB, Qwen3.8-27B-NVFP4, 64K context, byte-identical outputs in every cell):
-- code editing over 16K / 32K of source: +82% / +89% decode (τ 4.27 → 7.82, 4.06 → 7.76);
-- quoting from a 32K document: +18%;
-- multi-turn: +6%;
-- short prompts and story continuation: ±0% to +2%.
+**Memory** (B200, 128K context):
 
-The B200 SPEED-Bench and RULER rows above for DFlash2 predate #56848, but the attention window is the same in both baselines, so τ and decode speed are unaffected; only the memory comparison changed.
+| Target + drafter | GPU draft KV, native | GPU draft KV, HiDraft | Target KV capacity, native | Target KV capacity, HiDraft |
+|---|---:|---:|---:|---:|
+| Qwen3.8-27B + DSpark | 35.1 GB | 1.9 GB | 1.84M tokens | 2.92M tokens |
+| Qwen3-8B + DFlash (full attention) | 16.3 GB | 2.0 GB | 0.85M tokens | 0.96M tokens |
+| DFlash2 (sliding window) | ring, default since #56848 | same ring, plus 1 GB staging | unchanged | unchanged |
+| Built-in MTP heads | resident | resident | unchanged | unchanged |
 
-**Concurrency:**
-- 27B DSpark: 39 → 59 concurrent 32K requests at equal GPU memory.
-- DFlash2: no capacity change. Sliding-window DFlash drafts already use the bounded ring by default (#56848), so HiDraft's DFlash2 gain is acceptance only.
-- At 32K–64K on B200, decode is KV-bandwidth bound, so the extra capacity shows up as more concurrent requests and less queueing rather than higher aggregate tok/s (+1% to +3%).
+**Where it helps:**
+- DFlash2 code editing over 16K and 32K of source decodes 1.8× and 1.9× as fast as native: acceptance length goes from about 4.1–4.3 to 7.8 (current `main` against the ring default, H100).
+- 27B DSpark serves 59 concurrent 32K requests instead of 39 at the same GPU memory.
+- Short prompts fit inside the budget, so the drafter reads the same tokens and speed is unchanged.
 
-**Draft step vs context:** native full-attention draft steps grow with context (27B DSpark batch 8: 1.25 ms at 4K → 4.76 ms at 128K); HiDraft's stays flat (about 1.16 ms), up to 4.1× cheaper.
-
-**Overhead:**
-- Verify-step scorer: +0.5% to +6.2% with overlap; prefill TTFT +2–8% at long context.
-- Pinned host memory: about the target KV capacity × the draft's per-token KV size, plus 25%.
-- GPU staging: about 60 MiB per concurrent long request on 27B.
-
-**Known limits:**
-- Flash-Next DFlash2 on short high-entropy prompts: −5.5%, because HiDraft's 512-token recent window is smaller than the drafter's 2K window; `recent` 1024–1536 recovers most of it.
+**Costs and limits:**
+- Page scoring runs overlapped with verification and adds 0.5% to 6% to a verify step. Time to first token is 2% to 8% higher at long context.
+- Pinned host memory is about the target's KV capacity times the draft's per-token KV size, plus a quarter: 21 GiB for 27B DFlash2 at 64K context.
+- Flash-Next DFlash2 is 5.5% slower on short high-entropy prompts. A larger `recent` window (1024 to 1536) recovers most of it.
+- The Flash-Next QSA MTP head gains nothing: its own indexer already bounds the draft.
 - Beyond 64 concurrent long requests, the default stage pool falls back to the native window. It's configurable.
 
-Full tables, H100 results, plots and reproduction scripts: https://github.com/yahya010/sglang/tree/hidraft-bench/hidraft_bench
+Full tables, H100 results and reproduction scripts: https://github.com/yahya010/sglang/tree/hidraft-bench/hidraft_bench
 
 ### PR plan
 
@@ -157,4 +149,5 @@ Opened as stacked drafts. Each targets `main` and includes the PRs below it; rev
 - Paper: Po-Shen Chen, Brian J Chan, Chi-Chih Chang, Yahya Emara, Hen-Hsen Huang, Mohamed Abdelfattah, Kai-Chiang Wu. *HiDraft: Long Context Speculative Decoding with Hierarchical Drafter KV.* arXiv:2612.14420, 2026. https://arxiv.org/abs/2612.14420
 - Code: https://github.com/sharar-project/HiDraft
 - Related SGLang features: DFlash draft KV ring (#56848), HiSparse, HiCache.
+
 
