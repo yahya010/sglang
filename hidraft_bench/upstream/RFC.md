@@ -31,22 +31,6 @@ Acceptance length of native DFlash2 (2K window) at 256K, relative to short conte
 
 *DFlash2 acceptance length across context lengths. Blue: native 2K window; orange: target-guided selection within the same 2K budget. Paper, Figure 3.*
 
-<details><summary>Cost of full-attention drafters (paper, Figure 2)</summary>
-
-<img src="https://raw.githubusercontent.com/yahya010/sglang/35f63488b614532e8e3fc091ed07c65b33e38944/hidraft_bench/upstream/figures/fig2_cost.png" width="560" alt="Drafter KV on GPU and draft time per step vs context length for EAGLE-3, MTP, DSpark, DFlash2 and DFlash2 + HiDraft">
-
-*Qwen3.8-27B, eight concurrent requests: (a) GPU drafter KV, (b) draft time per step. Full-attention drafters grow with context; DFlash2 and DFlash2 + HiDraft stay flat within the 2K budget.*
-
-</details>
-
-The method and evaluation are in [arXiv:2612.14420](https://arxiv.org/abs/2612.14420), over eleven drafter–target pairs, implemented in SGLang:
-- up to 2.6× faster decoding than the sliding window;
-- DFlash2's speedup over the target raised from 2.82× to 4.04×;
-- DSpark 45% faster at 256K;
-- 2.2× more concurrent requests than GPU-resident selection.
-
-HiDraft is training-free and lossless: verification is untouched.
-
 ### Proposal
 
 A self-contained speculative-decoding subsystem, enabled with two flags. They follow the `--enable-hisparse` / `--hisparse-config` convention:
@@ -149,5 +133,6 @@ Opened as stacked drafts. Each targets `main` and includes the PRs below it; rev
 - Paper: Po-Shen Chen, Brian J Chan, Chi-Chih Chang, Yahya Emara, Hen-Hsen Huang, Mohamed Abdelfattah, Kai-Chiang Wu. *HiDraft: Long Context Speculative Decoding with Hierarchical Drafter KV.* arXiv:2612.14420, 2026. https://arxiv.org/abs/2612.14420
 - Code: https://github.com/sharar-project/HiDraft
 - Related SGLang features: DFlash draft KV ring (#56848), HiSparse, HiCache.
+
 
 
