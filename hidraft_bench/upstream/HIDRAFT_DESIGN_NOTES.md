@@ -15,7 +15,7 @@
   - Ship HiDraft for DFlash2 with **no offload** first. It reuses the full draft pool, so radix cache and HiCache work through existing code.
   - Then ask maintainers to decide the offload design, likely **HiCache-backed**, together with the HiSparse/HiCache owners.
 
-<img src="https://raw.githubusercontent.com/yahya010/sglang/f2b6cbe4c8b23b679035b430251f8f186238fad1/hidraft_bench/upstream/figures/ring_modes.png" width="900" alt="Draft KV modes: full-length pool reads everything; the ring keeps only the newest pages; HiDraft phase 1 keeps the full pool and reads newest plus selected pages; HiDraft with offload keeps a GPU ring and every page in host memory">
+<img src="https://raw.githubusercontent.com/yahya010/sglang/76d65f7e6fdeb766235c364a85743a3c5a86bc34/hidraft_bench/upstream/figures/ring_modes.png" width="900" alt="Draft KV modes: full-length pool reads everything; the ring keeps only the newest pages; HiDraft phase 1 keeps the full pool and reads newest plus selected pages; HiDraft with offload keeps a GPU ring and every page in host memory">
 
 *What each mode keeps and what the drafter reads (one cell = a 64-token page; illustrative).*
 
