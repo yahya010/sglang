@@ -120,7 +120,52 @@ That's the conflict with the ring: the ring has already thrown the far pages awa
 
 **Phase 3: more drafters as adapters:** DSpark, full-attention DFlash, MTP heads, QSA/DSA MTP heads.
 
-## 7. Questions for maintainers
+## 7. Phase 2 in detail: the ring plus HiCache-backed draft pages
+
+In phase 2 the ring comes back on, and HiCache holds the rest. GPU memory stays what it is with today's ring, and the far pages live in host memory under HiCache.
+
+### What lives where
+
+| Where | What it holds | Who owns it |
+|---|---|---|
+| GPU: draft KV ring | each request's newest ~2K tokens of draft KV, as today | existing `DFlashDraftKVRing` |
+| GPU: small stage buffer | the far pages selected for the current step (a few dozen pages per long request) | HiDraft |
+| Host: HiCache's host pool | **every** page of draft KV for each request | HiCache |
+
+### One speculative step
+
+1. **Verify.** The target verifies the draft as usual. On a side CUDA stream inside the verify graph, HiDraft scores 64-token pages at a middle target layer and picks the far pages for the next draft.
+2. **Fetch.** While verification is still running, HiDraft copies the selected pages from HiCache's host pool into the GPU stage buffer. Pages already in the stage from earlier steps are reused.
+3. **Draft.** The drafter attends over the newest 512 tokens (from the ring) plus the selected pages (from the stage), within the same ~2K budget.
+4. **Commit.** The newly accepted tokens' draft KV goes into the ring as today, and is also written to HiCache's host pool, so they can be selected later once they age out of the ring.
+
+### What HiCache would need to support
+
+These are the parts to agree with the HiCache owners:
+- **A live working set, not just finished prefixes.** Today HiCache backs up KV when a prefix enters the radix tree, mostly after a request finishes. Here, a *running* request's draft KV has to reach host memory as it's produced, because the ring will overwrite it.
+- **A draft host pool for ring drafts.** The `sidecar` mode already backs up a full-length draft pool, but a ring currently gets `none` ("a ring holds no prefix"). Phase 2 gives ring drafts a sidecar-style host pool as well.
+- **Per-step random page reads.** HiDraft reads an arbitrary set of pages every step, from inside the CUDA graph. HiCache's pinned host buffers can be read directly by the GPU (our prototype does this), given a per-request page lookup table.
+- **Shared accounting and eviction.** One host-memory budget for target and draft pages, with HiCache's eviction deciding what stays.
+
+### What this fixes beyond memory
+
+**Prefix hits get their draft context back.** If the radix tree owns the draft pages, a prefix hit, whether from GPU or host, restores the draft's context instead of starting it empty at the suffix. Native DFlash2 with the ring doesn't get that today.
+
+### Relation to what we built
+
+It's the same data flow as our prototype tier (option 4: ring + host pool + stage + prefix cache). The only difference is that host storage and prefix ownership move into HiCache instead of a private pool. That's also the direction HiSparse is taking in #35488, where HiCache is the place non-hot KV lives.
+
+### Summary
+
+| | Phase 1 | Phase 2 |
+|---|---|---|
+| Ring | off | on |
+| Draft KV on GPU | full-length pool | ring + small stage |
+| Far pages read from | the full pool on GPU | HiCache's host pool, fetched into the stage each step |
+| Prefix hits | draft KV reused (shared slots); HiCache sidecar restores it | radix-owned draft pages restore it |
+| New memory system | none | none: it extends HiCache |
+
+## 8. Questions for maintainers
 
 1. Is phase 1 acceptable as v1, given that it trades draft memory for acceptance (the ring is off when HiDraft is on)?
 2. For offload: HiCache-backed (option 2, alongside #35488), HiSparse's components (option 3b), or a dedicated tier (option 4)?
